@@ -37,6 +37,8 @@ body:has(.cx) { background: #f4f3ef; }
 .cx-hero p { margin-top: 12px; max-width: 62ch; font-size: 18px; color: var(--cx-muted); }
 
 .cx-list { list-style: none; padding: 0; }
+/* 380 cards on one page: the browser lays out only the ones near the viewport. */
+.cx-list > li { content-visibility: auto; contain-intrinsic-size: auto 300px; }
 .cx-card { padding: 26px 0 28px; border-bottom: 1px solid var(--cx-rule); }
 .cx-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; letter-spacing: .3px; color: var(--cx-muted); }
 .cx-meta span::before { content: "·"; margin-right: 14px; }

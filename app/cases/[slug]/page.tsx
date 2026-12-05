@@ -24,12 +24,25 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function CasePage({ params }: { params: Promise<{ slug: string }> }) {
   const item = findCase((await params).slug);
   if (!item) notFound();
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: item.title,
+    description: item.points[0],
+    datePublished: /^\d{4}-\d{2}-\d{2}$/.test(item.date) ? item.date : undefined,
+    inLanguage: "en",
+    mainEntityOfPage: `https://coin.im/cases/${item.slug}`,
+    about: { "@type": "Organization", name: item.company, ...(item.ticker ? { tickerSymbol: item.ticker } : {}) },
+    publisher: { "@type": "Organization", name: "Coin.im", url: "https://coin.im" },
+    ...(item.source ? { isBasedOn: item.source.url } : {}),
+  };
   return (
     <div className="cx">
       <a className="cx-skip" href="#case">Skip to text</a>
       <SaleNotice />
       <CasesHeader />
       <main>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <article className="cx-article" id="case">
           <p className="cx-meta">
             <time dateTime={item.date}>{formatDate(item.date)}</time>

@@ -1,6 +1,13 @@
 # coin.im
 
-An English crypto trade-planning assistant: shared trade brief, deterministic decimal spot/cash scenarios, a hypothetical linear USD call at expiry, and a real server-side streaming language-model adapter. No database, account, wallet connection, execution or conversation persistence.
+An English reading feed of corporate fraud cases exposed by short sellers, investigative reporters and regulators:
+what the report found, what the stock did, what the company answered. Cases live in `lib/cases-edited.json`
+(hand-edited) and `lib/cases-data.json` (imported); pages are `app/page.tsx` and `app/cases/[slug]`.
+Agents: read `AGENTS.md` for adding a case, checks and the one-command release. Machine-readable outputs:
+`/llms.txt`, `/cases.json`, `/feed.xml`, `/sitemap.xml`.
+
+The repository also keeps the earlier trade-planning assistant and COIN sale code (`app/home.tsx`, `lib/trade.ts`,
+`contracts/`), no longer routed from `/`; the sections below describe it.
 
 ## Local setup
 

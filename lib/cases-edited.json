@@ -1,0 +1,113 @@
+[
+  {
+    "slug": "freedom-holding-sec",
+    "date": "2026-12-04",
+    "company": "Freedom Holding",
+    "ticker": "FRHC",
+    "investigator": "SEC",
+    "status": "Company denies",
+    "title": "The SEC says Freedom Holding sold its clients US shares it never bought",
+    "points": [
+      "The SEC says Freedom had no access to the US IPO shares it sold to clients from 2019 to 2022, Airbnb included.",
+      "US shares owed to customers grew from about $400 million in 2020 to almost $4 billion in 2026, the complaint says, and none of it was shown as a liability.",
+      "The stock fell about 27% on December 4. Freedom calls the allegations false and says the positions were fully backed by liquid assets."
+    ],
+    "body": [
+      "Freedom Holding is a Nasdaq-listed broker and bank run from Almaty, Kazakhstan. Its pitch to retail customers in Central Asia and Europe: through us you can buy American stocks, and even get into American IPOs at the offering price. Founder and chief executive Timur Turlov owns about 70% of the company, which the market valued at about $11.2 billion.",
+      "On December 4, 2026, the SEC sued Freedom and Turlov in federal court in Manhattan. The complaint says the product that made the company famous did not exist.",
+      "Shares in an American IPO are handed out by the underwriting banks. According to the SEC, Freedom had no relationship with them and never received shares in any major US IPO. Customers still applied, paid a commission and saw the shares on their account statements. The Freedom24 website counted 265 such IPOs, Airbnb among them. Brokerage accounts grew from 115,000 in fiscal 2019 to about 410,000 in fiscal 2022.",
+      "The scheme also fed the company's own stock. The allocation formula favored clients who held Freedom shares: the more FRHC in the portfolio, the bigger the promised slice of a hot IPO.",
+      "The IPO product ended in 2023. The SEC says the same method is still used for ordinary US-listed stocks: when it suited Freedom, it took the order, charged the commission and did not buy the shares. The customer has a line on a statement; the broker has a promise to deliver. When the stock goes up, the promise gets more expensive. By the SEC's count the shares owed were worth about $400 million in 2020 and almost $4 billion in 2026, while annual reports called such liabilities not material.",
+      "Auditors ask where the shares are. The complaint describes two answers: first a Belize broker owned personally by Turlov and kept outside Freedom's accounts, later a 'market maker' said to sell the shares short to clients. The SEC says the first held no such shares and the second never had a securities license.",
+      "The victim in this lawsuit is not the brokerage customer. It is the buyer of Freedom's own stock, who paid for a fast-growing broker without being told about a debt of almost $4 billion in shares. That is more than a third of the company's market value.",
+      "Freedom's chief legal officer Jason Kerr called the allegations false and said the case is about short sales fully backed by liquid assets. Turlov told clients the case is civil, not criminal, and not an existential threat. The stock fell about 27% on December 4, from $175.62 to roughly $128. Several plaintiff law firms announced shareholder 'investigations' the same day; that is how such firms look for clients, and no class action had been filed by December 5.",
+      "The case has a history. In August 2023 the short seller Hindenburg Research accused Freedom of fake revenue and of dodging sanctions. The company called it speculation, and the shares went on to multiply. Hindenburg closed in January 2025. Now a regulator has put a similar picture into a court filing, and asks a jury for penalties and a ban on Turlov running a public company, including the one he owns 70% of."
+    ],
+    "source": {
+      "label": "SEC complaint against Freedom Holding Corp. and Timur Turlov (PDF)",
+      "url": "https://www.sec.gov/files/litigation/complaints/2026/comp-pr2026-121.pdf"
+    }
+  },
+  {
+    "slug": "arm-holdings-hunterbrook",
+    "date": "2026-12-03",
+    "company": "Arm Holdings",
+    "ticker": "ARM",
+    "investigator": "Hunterbrook",
+    "status": "Company disputes",
+    "title": "Hunterbrook says Arm's best customer is its own parent, SoftBank",
+    "points": [
+      "Sales to SoftBank-controlled companies rose from $4.4 million in Arm's IPO year to about $700 million two years later, Hunterbrook says.",
+      "Those sales were 14% of revenue but 61% of revenue growth last fiscal year. Without them Arm grew 9%, not 23%.",
+      "Arm fell 10.15% to $161.39 the next day, when chip stocks also dropped. Arm calls the comparison incomplete."
+    ],
+    "body": [
+      "Arm designs the processor architecture inside almost every smartphone and earns license fees and royalties from chipmakers. SoftBank owns 86% of the company. The stock trades at about 34 times sales, a price that assumes fast growth for years.",
+      "On December 3, 2026, Hunterbrook published a report asking where that growth comes from. Its affiliated fund, Hunterbrook Capital, is short Arm, so it profits if the shares fall.",
+      "The mechanics are simple. SoftBank-controlled companies pay Arm for chip design work, and Arm books the payments as revenue. Hunterbrook counts $4.4 million of such sales in the fiscal year of Arm's IPO and about $700 million two years later; the current rate is $800 million a year. Last fiscal year this was 14% of Arm's revenue and 61% of its revenue growth. Take it out, and Arm grew 9% instead of the reported 23%.",
+      "The second claim is about costs. SoftBank also owns the chip companies Graphcore and Ampere, which work on Arm-related projects. Graphcore's headcount went from 373 to nearly 1,000. SoftBank's AI computing segment lost about $2 billion before tax in six months, while Arm showed a $461 million profit. Hunterbrook's reading: revenue lands at the listed company, expenses stay with the parent.",
+      "The parent has a reason to care about the share price. According to the report, SoftBank borrowed $25 billion against 769 million Arm shares, about five of every six it owns.",
+      "None of the sales are hidden: Arm reports related-party revenue as a separate line, and Hunterbrook's arithmetic starts from those filings. The dispute is about what they mean. SoftBank says it pays Arm on market terms and that its chip investments follow their own commercial goals. Arm says the comparison with the parent's losses is incomplete and does not show that Graphcore or Ampere took over its costs.",
+      "Arm closed up 3.3% on the day of the report and fell 10.15% the next day, to $161.39. That same day the Nasdaq lost more than 2% on reports that Nvidia would delay a quarterly filing, so the report explains only part of the drop."
+    ],
+    "source": {
+      "label": "Hunterbrook: Far From Arm's Length",
+      "url": "https://hntrbrk.com/investigations/arm"
+    }
+  },
+  {
+    "slug": "ohb-grizzly-research",
+    "date": "2026-12-02",
+    "company": "OHB",
+    "ticker": "OHB",
+    "investigator": "Grizzly Research",
+    "status": "Company examining",
+    "title": "Grizzly Research says OHB's sixfold rally ran on SpaceX hype",
+    "points": [
+      "OHB shares went from about €33 at the start of 2023 to about €205, while total operating performance grew about 5.5% in two years.",
+      "Grizzly says the guidance already counts on a German military satellite contract that OHB has not won.",
+      "The shares fell as much as 11% on December 2 and recovered most of it. OHB said it was examining the allegations."
+    ],
+    "body": [
+      "OHB is a German satellite maker from Bremen. Its shares cost about €33 at the start of 2023 and about €205 at the start of December 2026, a rise of more than 500%.",
+      "On December 2, 2026, Grizzly Research published a report arguing that the business did not grow with the price. Grizzly publishes short-biased research and says its associates hold short positions in the companies it covers.",
+      "The comparison is the core of it. OHB's total operating performance, its measure of output, was €1.18 billion in 2023 and €1.25 billion in 2025, about 5.5% more. The 2026 guidance is €1.4 billion; in January 2024 the company had aimed at €1.6 to 1.7 billion. Grizzly's explanation for the share price is SpaceX, which went public on June 12, 2026, and pulled every listed space company up with it.",
+      "The sellers, by the report's account, were closer to the company than the buyers. After the SpaceX listing OHB issued about 1.6 million new shares at €300, and KKR, its second-largest shareholder, sold about 1.4 million existing shares at a 26% discount.",
+      "Then the forecast. OHB's order backlog stood at €3.94 billion at the end of September. Grizzly says management's numbers already include a contribution from SATCOMBw 4, a German armed forces program of about 600 satellites that has not been awarded. If OHB does not get it, the guidance has to come down. The report also recalls SARah, a 2013 radar satellite contract that was due to be fully working in 2019 and is now expected by the end of 2026.",
+      "The stock fell as much as 11% during the day and recovered most of the loss by the close. OHB said it was aware of the report, was examining the allegations and would issue a statement. A week earlier chief executive Marco Fuchs had called the stock undervalued.",
+      "The check is close and simple: the SATCOMBw 4 decision. An award makes the report a footnote; a loss turns the guidance question into the main one."
+    ],
+    "source": {
+      "label": "Grizzly Research report on OHB",
+      "url": "https://grizzlyreports.com/ohb/"
+    }
+  },
+  {
+    "slug": "abivax-scorpion-capital",
+    "date": "2026-11-20",
+    "company": "Abivax",
+    "ticker": "ABVX",
+    "investigator": "Scorpion Capital",
+    "status": "Company denies",
+    "title": "A short seller paid for its own lab tests on Abivax's colitis pill",
+    "points": [
+      "Scorpion Capital says obefazimod absorbs UVA light at 8.4 times the ICH photosafety threshold.",
+      "Its lab work found cell toxicity at 0.38 µM, against Abivax's claim of no toxicity below 60 µM.",
+      "The ADRs fell 12.4% in a day. Abivax calls the report inaccurate and keeps its FDA timeline."
+    ],
+    "body": [
+      "Abivax is a French biotech company with one big bet: obefazimod, an oral pill for moderate to severe ulcerative colitis. The drug is in Phase 3, the last stage of trials before a company asks regulators for approval. For a company like this, the share price is mostly a forecast of one future FDA decision.",
+      "On November 20, 2026, Scorpion Capital published a report on Abivax and disclosed a short position. A short seller makes money when the shares fall, so the report is both research and a trade. Scorpion called it an 11-month investigation, its longest to date.",
+      "The unusual part is how the evidence was made. Most short reports are built from filings, court records and interviews. Scorpion commissioned its own laboratory studies, including fluorescence absorption and LC-MS/MS assays, and released four scientific abstracts. In effect, it ran a small piece of the safety testing itself and published the results against the company.",
+      "The report makes three claims. First, that obefazimod absorbs UVA light at 8.4 times the ICH photosafety screening threshold and may be a photocarcinogen, which matters because skin cancers appeared in the Phase 3 trials. Second, that the drug is toxic to cells at far lower doses than Abivax says: in Scorpion's tests a 0.38 µM concentration already produced a 10% cytotoxicity signal, while Abivax describes the drug as non-toxic below 60 µM. Scorpion calls that threshold inflated 154-fold. Third, that former employees raised concerns about how adverse events were reported.",
+      "The market answered the same day. Abivax American depositary receipts fell 12.4% on November 20, and the shares dropped more than 9% in wider trading.",
+      "That evening Abivax called the report factually inaccurate and misleading. The company said it stood behind its Phase 3 ABTECT trials and still expected to file its new drug application with the FDA by the end of the year.",
+      "So the dispute now has a clear referee. If the application goes in and the safety data holds up, the report becomes an expensive lab bill. If regulators start asking about light sensitivity or adverse events, a short seller will have done part of their work in advance."
+    ],
+    "source": {
+      "label": "Scorpion Capital report on Abivax (PDF)",
+      "url": "https://scorpionreports.s3.us-east-2.amazonaws.com/ABVX.pdf"
+    },
+    "replaces": "abivax"
+  }
+]

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { headers, cookies } from "next/headers";
+import { after } from "next/server";
 import { TrafficSignals } from "./traffic-signals";
 import { recordPageVisit } from "@/lib/insights";
 import { cases, formatDate } from "@/lib/cases";
@@ -12,8 +13,8 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Coin.im — Corporate fraud, exposed",
   description:
-    "Corporate fraud cases exposed by short sellers and investigative reporters in 2025–2026, retold in plain English from the original report.",
-  alternates: { canonical: "/" },
+    "Corporate fraud cases exposed by short sellers, investigative reporters and regulators in 2025–2026, retold in plain English from the original report.",
+  alternates: { canonical: "/", types: { "application/rss+xml": "/feed.xml" } },
   openGraph: {
     type: "website",
     url: "/",
@@ -29,7 +30,9 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  await recordPageVisit(await headers(), await cookies());
+  // The country lookup can take up to 900 ms; record the visit after the response is sent.
+  const [requestHeaders, requestCookies] = [await headers(), await cookies()];
+  after(() => recordPageVisit(requestHeaders, requestCookies));
   return (
     <div className="cx">
       <TrafficSignals />
@@ -40,7 +43,7 @@ export default async function Page() {
         <section className="cx-hero" aria-labelledby="cx-title">
           <h1 id="cx-title">Corporate fraud, exposed.</h1>
           <p>
-            Short sellers and investigative reporters publish the evidence. We retell each case in plain English: what the report
+            Short sellers, investigative reporters and regulators publish the evidence. We retell each case in plain English: what the report
             found, what the stock did, what the company answered. {cases.length} cases from 2025–2026, newest first.
           </p>
         </section>
