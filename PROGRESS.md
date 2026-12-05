@@ -222,3 +222,11 @@ Implementation: extend shared typed inputs with an explicitly chosen commitment 
 
 - Added separate estimated macOS and iOS/iPadOS browser counts to the private insights dashboard. Client-side classification handles iPadOS reporting a Mac-like user agent using touch capability; it is an estimate and starts only with this update. Only the category and keyed browser identifier are retained, not raw user agents.
 - Commit `8b5fa30` is deployed at `/opt/coin-im-planner/releases/20261106-8b5fa30`. TypeScript, ESLint, 42 tests and local/Linux builds passed. Isolated public Chromium with simulated macOS and iPadOS browser properties returned 204 for JS and interaction signals; the stored categories each increased by one synthetic browser. The private dashboard returned 200 with OS counts, service is active, and the previous release and staging were removed. Real Apple devices and Mobile Safari were not tested.
+
+## Three new cases and agent workflow — 2026-12-05
+
+- Added Freedom Holding (SEC complaint 1:26-cv-10652, December 4), Arm Holdings (Hunterbrook, December 3) and OHB (Grizzly Research, December 2), each written from the original document and checked against news coverage; 380 cases.
+- Agents now add a case in `lib/cases-edited.json`, run the checks and release with `scripts/deploy/deploy.sh`; the rules are in `AGENTS.md`. CI runs on every push.
+- Added robots, sitemap, RSS, llms.txt, cases.json and JSON-LD; visit recording no longer delays the homepage; Next.js 16.5.0.
+- Release `20261205-1443-5ad9f14` is live and is the only release on the server. Desktop Chromium check passed; mobile not tested; R2 snapshot not refreshed.
+- Open: the homepage still sends all 380 cards (about 1 MB of HTML, 197 KB gzipped); paging it is a product decision. Automatic deploy from GitHub Actions needs a server deploy key stored in GitHub secrets and was not set up.
