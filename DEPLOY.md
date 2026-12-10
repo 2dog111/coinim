@@ -78,3 +78,7 @@ Only these two parts of the same legacy retirement set are stored under the R2 r
 ## Verified release: crypto forecasts post, 2026-12-10
 
 `/opt/coin-im-planner/releases/20261210-0529-ce8ce22` is the active and only code release, made with `scripts/deploy/deploy.sh`. Commit `ce8ce22` adds the crypto forecasts post to the homepage above the cases and at `/crypto-forecasts`, plus sitemap and llms.txt entries. Typecheck, ESLint, 45 tests, local and Linux builds and CI passed. Public `/`, `/crypto-forecasts`, `/llms.txt`, `/sitemap.xml` and the deploy script's page set returned 200; desktop Chromium 1440×900 showed no console or HTTP errors and no horizontal overflow. Mobile not tested; R2 snapshot not refreshed.
+
+## Verified release: all 147 people with dated statements, 2026-12-10
+
+`/opt/coin-im-planner/releases/20261210-0827-346a9fb` is the active and only code release, made with `scripts/deploy/deploy.sh`. Between `ce8ce22` and it, `5bedee8` tightened the post and added social texts, `d873701` listed all 147 people at `/crypto-forecasts` with a homepage link, `c9945f5` and `346a9fb` added statements found with Market Scan. Typecheck, ESLint, 45 tests, local and Linux builds and CI passed. Public `/`, `/crypto-forecasts` (147 people, 427 statements) and the deploy script's page set returned 200; desktop Chromium 1440×900 and a 390px viewport showed no console or HTTP errors and no horizontal overflow. Real mobile devices not tested; R2 snapshot not refreshed.
