@@ -15,19 +15,20 @@ export const peopleGroups: PeopleGroup[] = [
         role: "Binance co-founder",
         said: [
           "May 2025: bitcoin at $500,000–$1 million.",
-          "January 2026, Davos: bitcoin would probably break its four-year cycle in 2026, a “supercycle”.",
+          "January 2026, Davos: bitcoin probably breaks its four-year cycle in 2026.",
           "Autumn 2026: $1 million well within 25 years; bitcoin overtakes gold in the next bull market.",
           "2026: a reserve basket of 50% bitcoin and 10–20% each in ether and BNB.",
+          "December 7, 2026: had bought bitcoin almost daily for a month, spot only, no selling or leverage, until his stablecoins ran out.",
         ],
       },
       {
         who: "Vitalik Buterin",
         role: "Ethereum co-founder",
         said: [
-          "Gives no price targets.",
           "February 2025: political memecoins can work as a vehicle for bribery.",
-          "July–October 2026: the “Lean Ethereum” plan: up to 10,000 transactions per second by 2030, built-in privacy, quantum resistance.",
-          "December 2026: a post-quantum plan (EIP-8141); 2027–2028 is the last window for major core upgrades; warned about risky crypto platforms.",
+          "May 24, 2026: the Ethereum Foundation will shrink and sell less ether.",
+          "July–October 2026: “Lean Ethereum”: up to 10,000 transactions per second by 2030, built-in privacy, quantum resistance.",
+          "December 2026: a post-quantum plan (EIP-8141); 2027–2028 is the last window for major core upgrades.",
         ],
       },
       {
@@ -44,7 +45,7 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Phong Le",
         role: "Strategy CEO",
-        said: ["February 2026: at least $1 million by February 2033; a $1.44 billion cash reserve lets Strategy ride out drops without forced sales."],
+        said: ["February 2026: at least $1 million by February 2033; $1.44 billion in cash means no forced sales in a drop.", "September 2, 2026, Bloomberg TV: Strategy runs a two-way bitcoin strategy; at times selling bitcoin makes sense."],
       },
       {
         who: "Brian Armstrong",
@@ -52,16 +53,17 @@ export const peopleGroups: PeopleGroup[] = [
         said: [
           "January 2025: “many millions” per bitcoin over time.",
           "August 2025: $1 million by 2030.",
+          "August 22, 2026: the CLARITY Act would protect consumers and settle what the SEC and the CFTC oversee.",
           "Autumn 2026: $400,000 by 2030; bitcoin has probably bottomed for this cycle.",
-          "December 2026: bitcoin will be ready for quantum and AI threats before they arrive.",
+          "December 2026: a “code red” at Coinbase to speed up post-quantum defenses; bitcoin will be ready for quantum and AI threats before they arrive.",
         ],
       },
       {
         who: "Pavel Durov",
         role: "Telegram founder",
         said: [
-          "Autumn 2025, on Lex Fridman’s podcast: bitcoin to $1 million as fiat money keeps being printed.",
-          "April–July 2026: the “Make TON Great Again” plan: Telegram takes over the network, the token is renamed Gram, zero-fee transfers for over a billion users.",
+          "Autumn 2025, Lex Fridman podcast: $1 million as fiat money keeps being printed.",
+          "April–July 2026: “Make TON Great Again”: Telegram takes over the network, the token becomes Gram, free transfers for over a billion users.",
         ],
       },
       {
@@ -74,7 +76,9 @@ export const peopleGroups: PeopleGroup[] = [
           "November 2025: “I think $80,000 holds.”",
           "Late 2025: Zcash is his family office’s second-largest holding after bitcoin.",
           "June 2026: sold all his Zcash after a flaw in its shielded pool.",
-          "2026: bitcoin targets of $125,000–$500,000; warned that AI could set off a liquidity crisis; November 2026: tail risk down to $10,000.",
+          "2026: $125,000–$500,000.",
+          "August 24, 2026: $126,000 by the end of 2026, on the growing global debt problem.",
+          "Late 2026: an AI credit crunch could send bitcoin to $10,000, which he called unlikely: the authorities would step in.",
         ],
       },
       {
@@ -82,7 +86,9 @@ export const peopleGroups: PeopleGroup[] = [
         role: "Cardano founder",
         said: [
           "November 2025, CNBC: bitcoin at $250,000 by the end of 2026.",
-          "2026: denied promising that cardano would overtake bitcoin; promoted Midnight, a privacy sidechain.",
+          "2026: promoted Midnight, a privacy sidechain.",
+          "November 25, 2026: bitcoin could have reached $250,000 had the CLARITY Act passed.",
+          "December 4, 2026: Satoshi Nakamoto’s 1.1 million bitcoin are doomed to be stolen.",
           "December 2026: on-chain governance leaves Cardano better prepared for post-quantum upgrades than bitcoin.",
         ],
       },
@@ -91,6 +97,7 @@ export const peopleGroups: PeopleGroup[] = [
         role: "Solana co-founder",
         said: [
           "December 2025: the stablecoin market passes $1 trillion in 2026.",
+          "December 3, 2026: crypto is fighting the Fed; in a bear market, startups should guard their runway.",
           "December 2026: use the panic as a window for quantum upgrades; Solana targets protection on mainnet by March 31, 2027.",
         ],
       },
@@ -100,26 +107,26 @@ export const peopleGroups: PeopleGroup[] = [
         said: [
           "January 2026: TRON does better in 2026 than in 2025, on stablecoins.",
           "November 2026: TRON’s market value will soon pass JD.com’s.",
-          "December 2026: crypto has at least three years before AI threatens its cryptography.",
+          "December 2026: crypto has at least three years before AI threatens its cryptography; a full post-quantum solution for TRON by the first quarter of 2027.",
         ],
       },
       {
         who: "Brad Garlinghouse",
         role: "Ripple CEO",
-        said: ["2024: XRP could reach $5–$10 after a win over the SEC.", "December 2025: bitcoin at $180,000 by the end of 2026."],
+        said: ["2024: XRP could reach $5–$10 after a win over the SEC.", "December 2025: bitcoin at $180,000 by the end of 2026.", "December 5, 2026: 2028 is no longer soon enough for quantum-safe XRP; it is the top priority for 2027."],
       },
       {
         who: "David Schwartz",
         role: "Ripple CTO emeritus",
-        said: ["2026: a higher XRP price makes payments cheaper.", "November 2026: cooled talk of XRP at $1,000; said he had sold most of his XRP and nearly all his bitcoin and ether."],
+        said: ["2026: had sold nearly all his bitcoin early, and 40,000 ether at about $1.", "November 16, 2026: sold about 2.5 million XRP in 2025 and paid about $1.7 million in capital-gains tax.", "2026: cooled talk of XRP at $1,000."],
       },
       {
         who: "Tyler and Cameron Winklevoss",
         role: "Gemini founders",
         said: [
           "September 2025, at Gemini’s IPO: $1 million within ten years, bitcoin as “gold 2.0”.",
-          "2025–2026, Cameron: backed Cypherpunk Technologies, a listed company buying Zcash; Gemini moved into prediction markets.",
-          "December 2026, Tyler: a 40% fall makes sense only if no one believes in a quantum upgrade within a year; expects a quick rebound; bitcoin is “alive and well”.",
+          "2025–2026, Cameron: backed Cypherpunk Technologies, a listed company buying Zcash.",
+          "December 2026, Tyler: a 40% fall makes sense only if no one believes in a quantum upgrade within a year; bitcoin is “alive and well”.",
         ],
       },
       {
@@ -162,7 +169,7 @@ export const peopleGroups: PeopleGroup[] = [
         who: "Jeremy Allaire",
         role: "Circle CEO",
         said: [
-          "2025–2026: the GENIUS Act speeds up regulated USDC; 2026 a turning point for the “internet financial system”; about 40 emerging markets; USDC for payments between AI agents.",
+          "2025–2026: the GENIUS Act speeds up USDC; 2026 is a turning point for the “internet financial system”; USDC for payments between AI agents.",
         ],
       },
       {
@@ -173,32 +180,32 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Haipo Yang",
         role: "CoinEx and ViaBTC founder",
-        said: ["December 6, 2026: a bitcoin bottom at $20,000–$30,000, most likely in the third quarter of 2027; no new high is certain even after the 2028 halving."],
+        said: ["November 30, 2026: the altcoin market may have peaked in 2021; bitcoin’s 2025 high was a double top below its peak.", "December 6, 2026: a bitcoin bottom at $20,000–$30,000, most likely in the third quarter of 2027; no new high is certain even after the 2028 halving."],
       },
       {
         who: "Sergey Nazarov",
         role: "Chainlink co-founder",
-        said: ["January and October 2026: 2026 is the year traditional finance and DeFi merge, with tokenized stocks and real-world assets."],
+        said: ["January and October 2026: 2026 is the year traditional finance and DeFi merge, with tokenized stocks and real-world assets.", "October 31, 2026: tokenization will multiply the money moving on-chain tenfold."],
       },
       {
         who: "Erik Voorhees",
         role: "ShapeShift and Venice AI founder",
-        said: ["2024–2026: argued against the regulation and ETF consensus; January 2025 launched Venice AI’s VVV token."],
+        said: ["2024–2026: argued against the push for regulation and ETFs.", "December 2, 2025: opposes a US strategic bitcoin reserve and crypto lobbying."],
       },
       {
         who: "Yoni Assia",
         role: "eToro CEO",
-        said: ["November 2026: $250,000 for bitcoin as AI trading and tokenized markets grow."],
+        said: ["November 12, 2026: $250,000 by 2030, as AI trading and tokenized markets grow."],
       },
       {
         who: "David Bailey",
         role: "Bitcoin Conference organizer, KindlyMD CEO",
-        said: ["January 2025: $1 million by January 21, 2029."],
+        said: ["November 2, 2024: $200,000–$300,000 under Trump, $900,000–$1 million by the end of his term.", "January 2025: $1 million by January 21, 2029."],
       },
       {
         who: "Cory Klippsten",
         role: "Swan Bitcoin CEO",
-        said: ["September 2024: at least $1 million by the end of 2030."],
+        said: ["September 2024: at least $1 million by the end of 2030.", "August 15, 2026: a bottom around October at $53,000–$57,000, then $130,000 before the 2028 halving; altcoins are dead as rivals to bitcoin as money.", "September 1, 2026: bitcoin would trade higher if spot ETFs had never launched."],
       },
     ],
   },
@@ -211,6 +218,7 @@ export const peopleGroups: PeopleGroup[] = [
         role: "BlackRock CEO",
         said: [
           "2024–2026: every stock and bond will be tokenized on one ledger.",
+          "March 2025, annual letter: if US deficits keep growing, the dollar could lose its reserve role to digital assets like bitcoin.",
           "January 2025, Davos: $700,000 if sovereign funds put 2% into bitcoin.",
         ],
       },
@@ -221,6 +229,7 @@ export const peopleGroups: PeopleGroup[] = [
           "2024: $1.5 million by 2030 in the bull case, up to $3.8 million.",
           "2025: $120,000 for 2025; bitcoin at $250,000 and ether at $8,000 in 2026.",
           "November 2025: the 2030 bull case cut to $1.2 million; stablecoins took part of bitcoin’s role in payments.",
+          "January 2026: 2030 scenarios at $300,000, $710,000 and $1.5 million; a crypto market of $28 trillion by 2030.",
           "December 2025: the four-year cycle is breaking.",
           "July 2026: bitcoin has bottomed. December 4, 2026: bitcoin has bottomed against gold.",
         ],
@@ -233,6 +242,8 @@ export const peopleGroups: PeopleGroup[] = [
           "2025: $200,000–$250,000 by the end of 2025.",
           "December 2025–October 2026: the end-2026 target went from $300,000 to $200,000–$250,000, $150,000–$200,000 and $100,000.",
           "July 2026: $2 million in the long run; a new record in 2027.",
+          "August 29, 2026: ether at $6,000 by year-end if bitcoin reaches $150,000.",
+          "September 12, 2026: a “really bullish” 12 months ahead; the worst of the liquidations is behind.",
           "October 2026: ether above $5,000 by the end of 2026, $25,000–$50,000 over the cycle.",
         ],
       },
@@ -243,6 +254,7 @@ export const peopleGroups: PeopleGroup[] = [
           "December 2024, for 2025: bitcoin above $200,000, ether $7,000, solana $750.",
           "December 2025: bitcoin breaks the four-year cycle and sets a new high in 2026.",
           "October 2026: $1.6 million by 2036, up from $1.3 million by 2035.",
+          "November 10, 2026: the market bottomed in June; a multi-year bull market is in its early stages.",
         ],
       },
       {
@@ -256,13 +268,15 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Ryan Rasmussen",
         role: "Bitwise head of research",
-        said: ["For 2026: record open interest on Polymarket; half of the Ivy League endowments invest in crypto."],
+        said: ["For 2026: record open interest on Polymarket; half of the Ivy League endowments invest in crypto.", "October 18, 2026: bitcoin could end the year above $100,000 on institutional buying, ETF demand and regulatory clarity."],
       },
       {
         who: "Geoffrey Kendrick",
         role: "Standard Chartered",
         said: [
           "2024–2025: $200,000 for 2025 and $300,000 for 2026.",
+          "January 12, 2026: 2026 is the year of ether: $7,500 by the end of the year.",
+          "August 21, 2026: bitcoin could near its $126,000 record by year-end; the $100,000 target may prove too low.",
           "December 2025: $150,000 for 2026; then $100,000.",
           "December 4, 2026: $60,000 for the end of 2026, $100,000 for 2027, $250,000 for 2030.",
         ],
@@ -273,7 +287,8 @@ export const peopleGroups: PeopleGroup[] = [
         said: [
           "For 2025: a first-quarter top with bitcoin at $180,000, ether above $6,000, solana above $500.",
           "2025: warned about the fragility of corporate bitcoin treasuries.",
-          "2026: ether $5,500 for 2026; bitcoin $2.9 million by 2050.",
+          "January 2026: the four-year cycle makes 2026 a consolidation year rather than a big rally or a collapse; ether $5,500 for 2026; bitcoin $2.9 million by 2050.",
+          "September 2026: bitcoin has entered an accumulation phase; big further declines remain possible.",
         ],
       },
       {
@@ -289,6 +304,7 @@ export const peopleGroups: PeopleGroup[] = [
         role: "Bernstein",
         said: [
           "2024–2025: $200,000 by the end of 2025, $1 million by 2033.",
+          "February 9, 2026: kept $150,000 for 2026; called the downturn the weakest bitcoin bear case in history.",
           "June 2026: $150,000 for the end of 2026; August–October 2026: $125,000.",
         ],
       },
@@ -298,6 +314,8 @@ export const peopleGroups: PeopleGroup[] = [
         said: [
           "For 2025: $150,000–$185,000; bitcoin miners move into AI.",
           "For 2026: too chaotic to call, an options range of $50,000–$250,000; $250,000 by the end of 2027.",
+          "October 22, 2026: the bear market ended in June; bitcoin is in an accumulation phase.",
+          "November 25, 2026: withdrew the June-bottom call; a daily close below $58,525 points to a lower low.",
         ],
       },
       {
@@ -376,7 +394,7 @@ export const peopleGroups: PeopleGroup[] = [
         role: "Bridgewater founder",
         said: [
           "July 2025: 15% in gold or bitcoin, preferring gold; doubts central banks will hold bitcoin.",
-          "May–August 2026: 1% of his portfolio in bitcoin, which moves with tech stocks; with US debt above $40 trillion, “non-government money like gold and bitcoin” will do relatively well.",
+          "May–August 2026: 1% of his portfolio in bitcoin; with US debt above $40 trillion, “non-government money like gold and bitcoin” will do relatively well.",
         ],
       },
       {
@@ -385,28 +403,29 @@ export const peopleGroups: PeopleGroup[] = [
         said: [
           "December 2025: $100,000 bitcoin is “ridiculous”, worse than tulips.",
           "Early 2026: a fall to $50,000 and miner bankruptcies.",
-          "December 2026: bitcoin is “rat poison”, not worth even $1,000; warned of quantum panic and tax-loss selling of BlackRock’s bitcoin ETF.",
+          "February 2, 2026: a purely speculative asset, not a hedge against debasement; a long slide could set off a death spiral.",
+          "December 6–9, 2026: not worth “anywhere near $40,000. Or even $1,000”; bitcoin is “rat poison”; warned of quantum panic and tax-loss selling of BlackRock’s bitcoin ETF.",
         ],
       },
       {
         who: "Jim Chanos",
         role: "Kynikos Associates",
-        said: ["2025: short Strategy, long bitcoin, betting the premium of Strategy’s shares over its bitcoin would shrink; closed in November 2025.", "August 2026: pointed again to an $80 billion arbitrage in Strategy."],
+        said: ["May 2025: bitcoin could trade at $100,000, $1 million or $10,000, nobody knows; the premium of bitcoin treasury companies measures speculation.", "2025: short Strategy, long bitcoin, a bet on Strategy’s premium shrinking; closed in November 2025.", "August 2026: pointed again to an $80 billion arbitrage in Strategy."],
       },
       {
         who: "Jeremy Grantham",
         role: "GMO co-founder",
-        said: ["June 2026: bitcoin is “useless nonsense” and a leaky battery, fit for speculation and crime; crypto will quietly fade away and one day go to zero."],
+        said: ["June 2026: bitcoin is “useless nonsense”, fit for speculation and crime; crypto will fade away “not with a bang, but with a whimper” and one day go to zero."],
       },
       {
         who: "Paul Tudor Jones",
         role: "Tudor Investment",
-        said: ["2024–2026: bitcoin and gold as macro hedges; raised his bitcoin exposure by 19% in the second quarter of 2026."],
+        said: ["2024–2026: bitcoin and gold as macro hedges; raised his bitcoin exposure by 19% in the second quarter of 2026.", "April 29, 2026: bitcoin is “unequivocally” the best inflation hedge."],
       },
       {
         who: "Stanley Druckenmiller",
         role: "macro investor",
-        said: ["2024, widely quoted: bitcoin is a store of value for young people; “I don’t own any bitcoin. I wish I did.”"],
+        said: ["2024: bitcoin is a store of value for young people; “I don’t own any bitcoin. I wish I did.”", "March 13, 2026: payments will run on stablecoins in 10–15 years; crypto is “a solution looking for a problem”, and he is sad it became a store of value."],
       },
       {
         who: "Mark Cuban",
@@ -422,20 +441,21 @@ export const peopleGroups: PeopleGroup[] = [
         role: "Social Capital, All-In",
         said: [
           "2024: $500,000 by October 2025; $1 million by 2040–2042.",
-          "November 27, 2026: an essay asking whether AI will break bitcoin’s cryptography.",
+          "November 27, 2026, essay “Will Bitcoin inevitably go to zero?”: crypto is capped, partly because AI could break bitcoin’s cryptography.",
           "December 5, 2026, All-In: believing today’s encryption cannot be broken is an illusion.",
         ],
       },
       {
         who: "Jason Calacanis",
         role: "angel investor, All-In",
-        said: ["October 2026: sell bitcoin for AI; a brutal year for bitcoin is only beginning; it will not pass its record again."],
+        said: ["October 27, 2026: sell bitcoin for AI; it retests $57,000 within 12 months and never passes its record again."],
       },
       {
         who: "Kevin O’Leary",
         role: "investor, Shark Tank",
         said: [
           "2026: no more than 5% in any asset; owning power generation is worth more than bitcoin until regulation is done.",
+          "September 24, 2026: bitcoin reaches $1 million once the industry deals with quantum security.",
           "December 2026: 2027 is the turning point when utility beats speculation, as the CLARITY Act passes.",
         ],
       },
@@ -443,6 +463,7 @@ export const peopleGroups: PeopleGroup[] = [
         who: "Mike Novogratz",
         role: "Galaxy Digital CEO",
         said: [
+          "June 12, 2025: $1 million if adoption keeps spreading to young investors, companies and sovereign funds.",
           "August 2025: $1 million within a year would mean a US collapse; “I prefer a lower bitcoin price in a stable America.”",
           "Late 2025: $120,000–$125,000.",
           "September–October 2026: $100,000 is likelier than $50,000, with a risk of falling below $79,000–$80,000.",
@@ -452,12 +473,12 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Tim Draper",
         role: "Draper Associates",
-        said: ["2024, 2025 and January 2026: $250,000; called 2026 a “bonanza year”."],
+        said: ["2024, 2025 and January 2026: $250,000; called 2026 a “bonanza year”.", "March 31, 2026: “Two years, $250,000.”"],
       },
       {
         who: "Anthony Scaramucci",
         role: "SkyBridge Capital",
-        said: ["2024: bitcoin is the year’s top asset.", "February 2025: $200,000 in 2025; criticized the Trump memecoins.", "2026: retail apathy signals a bottom before a year-end rally."],
+        said: ["2024: bitcoin is the year’s top asset.", "February 2025: $200,000 in 2025; criticized the Trump memecoins.", "2026: retail apathy signals a bottom before a year-end rally.", "October 27, 2026: $300,000 would be fair, at 30% of gold’s market value.", "November 9, 2026: bitcoin should be worth $200,000; still believes in the four-year cycle."],
       },
       {
         who: "Raoul Pal",
@@ -466,6 +487,7 @@ export const peopleGroups: PeopleGroup[] = [
           "2024: ether at $12,000 by the end of 2025.",
           "May 2025: bitcoin up to $450,000 in the first half of 2026 if the ISM index reaches 57.",
           "Early 2026: a five-year cycle; the crypto market from $3 trillion to $100 trillion.",
+          "October 6, 2026: a weaker dollar gives crypto the green light; high bond yields and a strong dollar choke liquidity.",
         ],
       },
       {
@@ -473,6 +495,7 @@ export const peopleGroups: PeopleGroup[] = [
         role: "Multicoin Capital co-founder",
         said: [
           "February 2026: leaving Multicoin, disappointed with Web3 apps.",
+          "September 18, 2026: bitcoin’s bottom is in; no retest of the lows.",
           "September 2026: few use Ethereum beyond stablecoins; solana passes ether in market value this cycle.",
         ],
       },
@@ -480,6 +503,7 @@ export const peopleGroups: PeopleGroup[] = [
         who: "Chris Burniske",
         role: "Placeholder",
         said: [
+          "February 9, 2025: the correction looks like the 2021 mid-cycle pullback, not a cycle top.",
           "October–November 2025: a 65–70% chance of a 12-month bear market, toward the 200-week average at $50,000–$58,000.",
           "January 2026: buy levels at $74,000, $70,000, $58,000 and under $50,000.",
         ],
@@ -487,17 +511,17 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Dan Morehead",
         role: "Pantera Capital",
-        said: ["$740,000 by April 2028."],
+        said: ["November 26, 2024: $740,000 by April 2028 if bitcoin keeps its historical growth rate.", "February 5, 2026: a path to $750,000; institutional adoption is still early.", "March 30, 2026: six to eight more months before a big rally; the bottom may be close."],
       },
       {
         who: "Dan Tapiero",
         role: "10T Holdings",
-        said: ["$180,000 for 2026."],
+        said: ["$180,000 for 2026.", "October 23, 2026: $1 million eventually, $200,000–$300,000 nearer term; no more 100x returns."],
       },
       {
         who: "Mark Yusko",
         role: "Morgan Creek Capital",
-        said: ["$150,000 in 2025."],
+        said: ["$150,000 in 2025.", "September 16, 2026: undervalued at about $75,000 against a fair value of $105,000 by Metcalfe’s law.", "October 13, 2026: a $15 trillion asset within five to ten years."],
       },
       {
         who: "Grant Cardone",
@@ -552,6 +576,7 @@ export const peopleGroups: PeopleGroup[] = [
         role: "NYU Stern",
         said: [
           "September 2025: money will not be revolutionized.",
+          "June 23, 2026: co-authored the whitepaper for USAFi, a tokenized reserve asset planned under Dubai’s VARA rules.",
           "February 2026, “The Coming Crypto Apocalypse”: the GENIUS Act and Trump’s policy risk banking chaos.",
         ],
       },
@@ -560,6 +585,7 @@ export const peopleGroups: PeopleGroup[] = [
         role: "Nobel laureate",
         said: [
           "December 2024: “Crypto Is for Criming”; a crash under Trump’s second term.",
+          "June 2025: crypto is predatory finance that adds to inequality; stablecoins shift risk onto taxpayers.",
           "August and November 2025: bitcoin is economically useless; its fall is the unwinding of the “Trump trade”.",
         ],
       },
@@ -587,17 +613,17 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Jeffrey Gundlach",
         role: "DoubleLine CEO",
-        said: ["September 2025 and May 2026: gold is the “true monetary asset”; 20–25% in real assets and gold instead of crypto."],
+        said: ["September 22, 2025: bitcoin has lost momentum and is not a very good investment; crypto treasury companies are a gimmick.", "May 2026: gold is the “true monetary asset”; 20–25% in real assets and gold instead of crypto."],
       },
       {
         who: "Aswath Damodaran",
         role: "NYU Stern",
-        said: ["December 2025–January 2026: bitcoin cannot be valued by discounted cash flow; in 2025 it traded like stocks, not like a hedge against the dollar."],
+        said: ["July 18, 2025: companies should not hold bitcoin as cash; it can be priced, not valued.", "December 2025–January 2026: bitcoin cannot be valued by discounted cash flow; in 2025 it traded like stocks, not like a hedge against the dollar."],
       },
       {
         who: "Jim Rickards",
         role: "economist, author",
-        said: ["December 2025: bitcoin has peaked; crypto and AI are “false narratives”; gold to $10,000."],
+        said: ["December 2025: bitcoin has peaked; crypto and AI are “false narratives”; gold to $10,000.", "October 5, 2026: stablecoins are the biggest threat to the bond market; gold at $10,000 by mid-2027."],
       },
       {
         who: "Harry Dent",
@@ -610,17 +636,17 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Henrik Zeberg",
         role: "macroeconomist",
-        said: ["December 9, 2026: after the December hike the Fed cuts in 2027, setting off a rally in bitcoin and altcoins."],
+        said: ["August 12, 2025: the crypto bubble grows another 400%, to $12 trillion, before it bursts.", "March 1, 2026: bitcoin at $110,000–$120,000 in March.", "December 9, 2026: after the December hike the Fed cuts in 2027, setting off a rally in bitcoin and altcoins."],
       },
       {
         who: "Warren Buffett",
         role: "Berkshire Hathaway",
-        said: ["Called bitcoin “rat poison squared” (2018) and a gambling token with no intrinsic value; never bet against it."],
+        said: ["2018: bitcoin is “rat poison squared”, a gambling token with no intrinsic value; he would never short it."],
       },
       {
         who: "Jamie Dimon",
         role: "JPMorgan CEO",
-        said: ["2025: sees no value in bitcoin; softer on blockchain."],
+        said: ["May 2025: JPMorgan lets clients buy bitcoin; he personally opposes it.", "2025: sees no value in bitcoin; softer on blockchain."],
       },
     ],
   },
@@ -670,17 +696,17 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Howard Lutnick",
         role: "US commerce secretary",
-        said: ["2025: led work on a US sovereign wealth fund that could include bitcoin."],
+        said: ["May 8, 2025: bitcoin looks more like gold, a countercyclical asset, than a speculation.", "2025: led work on a US sovereign wealth fund that could include bitcoin."],
       },
       {
         who: "Cynthia Lummis",
         role: "US senator",
-        said: ["2024–2026: pushed to write the bitcoin reserve into law and to pass the CLARITY Act."],
+        said: ["2024–2026: pushed to write the bitcoin reserve into law and to pass the CLARITY Act.", "February 28, 2025: a state will set up a bitcoin reserve before the federal government; a surprise if bitcoin did not recover in the second quarter."],
       },
       {
         who: "Robert F. Kennedy Jr.",
         role: "former presidential candidate",
-        said: ["July 2024, Nashville: the US should buy 550 bitcoin a day until it holds about a fifth of all coins; bitcoin will be worth hundreds of trillions of dollars."],
+        said: ["July 2024, Nashville: the US should buy 550 bitcoin a day until it holds at least four million; bitcoin will be worth hundreds of trillions of dollars."],
       },
       {
         who: "Elizabeth Warren",
@@ -690,12 +716,12 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Gary Gensler",
         role: "SEC chair until January 2025",
-        said: ["2024: warned about the risks of unregulated crypto exchanges."],
+        said: ["January 10, 2024: approving spot bitcoin ETFs is not an endorsement of bitcoin.", "2024: warned about the risks of unregulated crypto exchanges.", "November 14, 2024: bitcoin is not a security."],
       },
       {
         who: "Jerome Powell",
         role: "Fed chair",
-        said: ["December 2024: “We’re not allowed to own bitcoin”; the Fed is not seeking a change in the law."],
+        said: ["December 2024: “We’re not allowed to own bitcoin”; the Fed is not seeking a change in the law.", "January 29, 2025: banks can serve crypto clients if they manage the risks; a law from Congress would help."],
       },
       {
         who: "Christine Lagarde",
@@ -749,12 +775,12 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Edward Snowden",
         role: "activist",
-        said: ["July 2024, Nashville: vote, but don’t join a political cult.", "October 2024: Solana is centralized and used mostly for memecoins."],
+        said: ["July 26, 2024, Nashville: politicians courting bitcoin holders have their own interests; vote, but don’t join a cult.", "October 2024: Solana is centralized and used mostly for memecoins."],
       },
       {
         who: "Martin Shkreli",
         role: "former fund manager",
-        said: ["December 4, 2026: wrote on X, citing anonymous sources, that OpenAI had proved P = BQP, which would break bitcoin’s cryptography."],
+        said: ["April 1, 2024: a 75% chance of $1 million bitcoin by the end of the year.", "December 4, 2026: wrote on X, citing anonymous sources, that OpenAI had proved P = BQP, which would break bitcoin’s cryptography."],
       },
       {
         who: "Robert Kiyosaki",
@@ -762,6 +788,7 @@ export const peopleGroups: PeopleGroup[] = [
         said: [
           "2024: $100,000 (June), $350,000 (August). 2025: $500,000. 2026: $250,000. $1 million by 2030–2035, even $10 million.",
           "2026: more than a dozen calls to buy bitcoin.",
+          "November 20, 2026: “most excited” about bitcoin’s crash, waiting to buy more.",
           "December 6, 2026: “100% out of Crypto”, fearing AI could hack it. Four hours later he said he would buy again.",
         ],
       },
@@ -772,7 +799,8 @@ export const peopleGroups: PeopleGroup[] = [
           "January 2024: bitcoin will fall soon.",
           "September 2025: “buy crypto” with bitcoin at $111,908.",
           "January 2026: a bearish warning.",
-          "August 5, 2026: “I’m selling my bitcoin” at $63,500, after an IBM quantum warning.",
+          "August 2026: “I’m selling my bitcoin” at $63,500, after an IBM quantum warning; on August 20 told a caller to buy bitcoin.",
+          "October 20, 2026: prefers gold to bitcoin as portfolio insurance.",
           "December 5, 2026: bitcoin has a place in a portfolio.",
         ],
       },
@@ -819,13 +847,14 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Andrei Jikh",
         role: "YouTube",
-        said: ["January 2024: preferred the power-law model to stock-to-flow targets.", "2025–2026: warned about Wall Street’s grip on bitcoin and an AI bubble."],
+        said: ["January 2024: preferred the power-law model to stock-to-flow targets.", "July 2025: bitcoin and other hard assets will go much higher in the long run.", "2025–2026: warned about Wall Street’s grip on bitcoin and an AI bubble."],
       },
       {
         who: "Coffeezilla",
         role: "YouTube investigator",
         said: [
           "February 2024: called Shiba Inu a “cult of exit liquidity”.",
+          "February 2025: told creators not to launch their own coins.",
           "December 2024: investigated the Hawk Tuah token launch.",
           "November 2026: investigated the Trump family’s crypto ventures: $TRUMP, $MELANIA, World Liberty Financial.",
         ],
@@ -833,17 +862,17 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Molly White",
         role: "Citation Needed",
-        said: ["October 2025: crypto’s ties to traditional finance will carry its crashes far beyond crypto.", "2025–2026: tracked political memecoins and crypto lobbying."],
+        said: ["October 2025: crypto’s ties to traditional finance will carry its crashes far beyond crypto.", "2025–2026: tracked political memecoins and crypto lobbying.", "January 2026: another crypto boom and bust is only a matter of time."],
       },
       {
         who: "Patrick Boyle",
         role: "YouTube, former fund manager",
-        said: ["October 2024: how crypto bought the election.", "November 2026: the Binance hack shows crypto’s dependence on centralized exchanges and stablecoins."],
+        said: ["October 2024: how crypto bought the election.", "February 21, 2026: institutional adoption tied bitcoin to traditional financial risks, so it no longer moves on its own.", "November 2026: the Binance hack shows crypto’s dependence on centralized exchanges and stablecoins."],
       },
       {
         who: "ZachXBT",
         role: "on-chain investigator",
-        said: ["2025–2026: warned about social-engineering thefts, bought X accounts used for fake giveaways and AI scams."],
+        said: ["2025–2026: warned of social-engineering thefts and bought X accounts used for fake giveaways and AI scams."],
       },
       {
         who: "Guy Turner",
@@ -916,7 +945,7 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Cobie",
         role: "Echo founder",
-        said: ["2025: sold Echo to Coinbase for $375 million.", "April 2026: a K-shaped market with no simple trends; young retail money is moving from crypto to AI."],
+        said: ["April 2026: a K-shaped market with no simple trends; young retail money is moving from crypto to AI."],
       },
       {
         who: "Willy Woo",
@@ -925,7 +954,7 @@ export const peopleGroups: PeopleGroup[] = [
           "2024: $150,000 by the end of 2024; $1 million by 2035.",
           "2026: a bear market until the fourth quarter of 2026, with risk to $30,000.",
           "September 2026: a 6–8-year cycle; $220,000–$600,000 within 3–5 years.",
-          "December 5, 2026: reports citing his newsletter said he had sold 80% of his bitcoin.",
+          "December 5, 2026: reports citing his newsletter said he had sold 80% of his bitcoin over AI-driven quantum risk.",
         ],
       },
       {

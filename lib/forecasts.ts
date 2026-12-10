@@ -29,12 +29,12 @@ export const forecastsPost = {
     {
       heading: "The four-year cycle",
       intro:
-        "Every four years the halving cuts new bitcoin supply in half; the last was in April 2024. The 2013, 2017 and 2021 peaks each came within 18 months of a halving.",
+        "Every four years the halving cuts new bitcoin supply in half, most recently in April 2024. The 2013, 2017 and 2021 peaks each came within 18 months of one.",
       items: [
         { who: "Michael Saylor", tag: "Strategy, June 2025", said: "“Winter is not coming back.”" },
         { who: "Bitwise", tag: "December 2025", said: "ETFs have broken the cycle; bitcoin sets a new high in 2026." },
         { who: "Jurrien Timmer", tag: "Fidelity, December 2025", said: "2026 could be a “year off”, with support at $65,000–$75,000." },
-        { who: "Changpeng Zhao", tag: "Binance founder, January 2026", said: "with the US this pro-crypto, bitcoin breaks the cycle in 2026." },
+        { who: "Changpeng Zhao", tag: "Binance founder, January 2026", said: "bitcoin probably breaks the cycle in 2026." },
         { who: "Peter Brandt", tag: "trader, July 2026", said: "a bottom at $40,000–$50,000 in October, then above $250,000 by 2029." },
       ],
     },
@@ -51,7 +51,7 @@ export const forecastsPost = {
         {
           who: "Cathie Wood",
           tag: "ARK Invest, November 2025",
-          said: "2030 bull case cut from $1.5 million to $1.2 million; stablecoins took part of bitcoin’s role in payments.",
+          said: "2030 bull case cut from $1.5 million to $1.2 million.",
         },
         { who: "Brian Armstrong", tag: "Coinbase", said: "$1 million by 2030 in August 2025, $400,000 by 2030 in 2026." },
       ],
