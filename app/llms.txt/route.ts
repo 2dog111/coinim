@@ -23,6 +23,7 @@ export function GET() {
     "",
     "## Other",
     "",
+    "- [Bitcoin in 2026: forecasts from $10,000 to $1.33 million](https://coin.im/crypto-forecasts): who said what about crypto in 2024–2026, and when",
     "- [Crypto incident research](https://coin.im/blog)",
     "- The domain coin.im is for sale: 8@111.bz, Telegram @simvim",
     "",

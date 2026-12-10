@@ -6,6 +6,7 @@ import { TrafficSignals } from "./traffic-signals";
 import { recordPageVisit } from "@/lib/insights";
 import { cases, formatDate } from "@/lib/cases";
 import { CasesFooter, CasesHeader, SaleNotice } from "./cases-chrome";
+import { ForecastsPost } from "./forecasts-post";
 import "./cases.css";
 
 export const dynamic = "force-dynamic";
@@ -47,6 +48,7 @@ export default async function Page() {
             found, what the stock did, what the company answered. {cases.length} cases from 2025–2026, newest first.
           </p>
         </section>
+        <ForecastsPost />
         <ol className="cx-list" id="cases">
           {cases.map((item) => (
             <li key={item.slug}>

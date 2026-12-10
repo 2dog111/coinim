@@ -59,6 +59,23 @@ body:has(.cx) { background: #f4f3ef; }
 .cx-article .cx-source a, .cx-back a { text-decoration: underline; text-underline-offset: 3px; display: inline-block; padding: 10px 0; }
 .cx-back { font-size: 17px !important; margin-top: 10px !important; }
 
+/* Crypto forecasts post: a white sheet on the paper, near-black ink, one size up from the case cards. */
+.fx { margin: 28px 0 6px; padding: 30px 34px 34px; background: #fff; color: #0f100d; border-top: 4px solid var(--cx-ink); box-shadow: 0 1px 0 var(--cx-rule); }
+.fx a { text-decoration: none; }
+.fx a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.fx-kicker { font-size: 15px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: #33362e; }
+.fx #fx-title { margin-top: 10px; font-size: clamp(32px, 4.6vw, 46px); line-height: 1.08; font-weight: 400; letter-spacing: -1.4px; }
+.fx-lead { margin-top: 14px !important; max-width: 66ch; font-size: 21px; line-height: 1.55; }
+.fx-lead + .fx-lead { margin-top: 8px !important; }
+.fx-section { margin-top: 28px; padding-top: 22px; border-top: 1px solid #deded6; }
+.fx-section > h2, .fx-section > h3 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -.4px; }
+.fx-intro { margin-top: 10px !important; max-width: 66ch; font-size: 19px; line-height: 1.55; color: #33362e; }
+.fx-section ul { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.fx-section li { position: relative; padding-left: 22px; max-width: 70ch; font-size: 20px; line-height: 1.55; }
+.fx-section li::before { content: ""; position: absolute; left: 0; top: .78em; width: 9px; height: 2px; background: #0f100d; }
+.fx-section strong { font-weight: 700; }
+.fx .cx-back { margin-top: 30px !important; }
+
 .cx-footer { border-top: 1px solid var(--cx-rule); margin-top: -1px !important; padding-top: 26px; padding-bottom: 40px; font-size: 15px; color: var(--cx-muted); }
 .cx-footer p + p { margin-top: 10px; }
 .cx-footer a { text-decoration: underline; text-underline-offset: 2px; }
@@ -66,4 +83,8 @@ body:has(.cx) { background: #f4f3ef; }
 @media (max-width: 560px) {
   .cx-header nav { gap: 14px; font-size: 15px; }
   .cx-article > p:not(.cx-meta) { font-size: 19px; }
+  .fx { margin-top: 20px; padding: 22px 18px 26px; }
+  .fx-lead { font-size: 19px; }
+  .fx-section > h2, .fx-section > h3 { font-size: 23px; }
+  .fx-section li { font-size: 19px; padding-left: 18px; }
 }
