@@ -24,14 +24,17 @@ export function CasesHeader() {
   );
 }
 
-export function CasesFooter() {
+// `cases` adds the line about short sellers' reports; pages without cases leave it out.
+export function CasesFooter({ cases = true }: { cases?: boolean }) {
   return (
     <footer className="cx-footer">
       <p>Coin.im · Corporate fraud, exposed.</p>
-      <p>
-        A short seller&apos;s report is an allegation by an investor who profits when the shares fall. Each case says what the report
-        claims, what happened to the stock and what the company answered.
-      </p>
+      {cases ? (
+        <p>
+          A short seller&apos;s report is an allegation by an investor who profits when the shares fall. Each case says what the report
+          claims, what happened to the stock and what the company answered.
+        </p>
+      ) : null}
       <p>
         Domain sale and contact: <a href="mailto:8@111.bz">8@111.bz</a> ·{" "}
         <a href="https://t.me/simvim" rel="noopener noreferrer">Telegram @simvim</a>
