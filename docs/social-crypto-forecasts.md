@@ -10,7 +10,7 @@ December 9: $49,000.
 Saylor, June 2025: “Winter is not coming back.”
 Kiyosaki, December 6: “100% out of Crypto.” Four hours later he said he’d buy again.
 
-Who said what, with dates: coin.im/crypto-forecasts
+147 people, what each said and when: coin.im/crypto-forecasts
 
 ## Short post, RU
 
@@ -20,7 +20,7 @@ Who said what, with dates: coin.im/crypto-forecasts
 Сэйлор, июнь 2025: «Зима не вернётся».
 Кийосаки, 6 декабря: «На 100% вышел из крипты». Через четыре часа сказал, что купит снова.
 
-Кто что говорил и когда: coin.im/crypto-forecasts
+147 человек — кто что говорил и когда: coin.im/crypto-forecasts
 
 ## Thread, EN
 
@@ -41,7 +41,7 @@ The four-year cycle: every four years the halving cuts new supply in half.
 Saylor, June 2025: “Winter is not coming back.”
 Bitwise, December 2025: ETFs broke the cycle, new high in 2026.
 Fidelity’s Jurrien Timmer, December 2025: 2026 a “year off”, support at $65,000–$75,000.
-CZ, January 2026: the cycle breaks this year.
+CZ, January 2026: the cycle probably breaks this year.
 
 4/
 A million dollars, later.
@@ -62,10 +62,11 @@ December 9, 2026: ether $1,470, solana $62.
 December 2026.
 Mark Cuban, on smart contracts producing a crypto App Store: “I was wrong. It never happened.”
 Robert Kiyosaki: “100% out of Crypto”, fearing AI. Four hours later he said he’d buy again.
+CZ, December 7: had bought bitcoin almost daily for a month, until his stablecoins ran out.
 CoinEx founder Haipo Yang: a bottom at $20,000–$30,000 in Q3 2027.
 
 7/
-The full list with dates: coin.im/crypto-forecasts
+All 147 people, with dates: coin.im/crypto-forecasts
 
 ## Thread, RU
 
@@ -86,7 +87,7 @@ Standard Chartered, цель на конец 2026-го: $300 тыс. → $150 т
 Сэйлор, июнь 2025: «Зима не вернётся».
 Bitwise, декабрь 2025: ETF сломали цикл, новый рекорд в 2026-м.
 Юрриен Тиммер из Fidelity, декабрь 2025: 2026-й — «год паузы», поддержка $65–75 тыс.
-CZ, январь 2026: в этом году цикл сломается.
+CZ, январь 2026: в этом году цикл, вероятно, сломается.
 
 4/
 Миллион долларов, но позже.
@@ -107,7 +108,8 @@ Bitwise на 2025-й: эфир выше $7000, солана выше $750.
 Декабрь 2026.
 Марк Кьюбан о том, что смарт-контракты дадут крипте свой App Store: «Я ошибся. Этого так и не случилось».
 Роберт Кийосаки: «На 100% вышел из крипты» из страха перед ИИ. Через четыре часа сказал, что купит снова.
+CZ, 7 декабря: месяц покупал биткоин почти каждый день, пока не кончились стейблкоины.
 Основатель CoinEx Хайпо Ян: дно $20–30 тыс. в третьем квартале 2027-го.
 
 7/
-Полный список с датами: coin.im/crypto-forecasts
+Все 147 человек, с датами: coin.im/crypto-forecasts

@@ -144,7 +144,8 @@ export const peopleGroups: PeopleGroup[] = [
         role: "Blockstream CEO",
         said: [
           "November 2024: “get ready for seven-figure bitcoin this cycle”, if the US builds a reserve.",
-          "2026: $1 million and more in the long run.",
+          "May 2025: $500,000–$1 million this cycle.",
+          "April 2026: current demand is almost enough to push bitcoin to $1 million.",
           "December 2026: bitcoin’s post-quantum response is under control.",
         ],
       },
@@ -154,6 +155,7 @@ export const peopleGroups: PeopleGroup[] = [
         said: [
           "June and December 2024: $1 million by June, then by December 2025.",
           "January 10, 2026: $1.33 million in 2026.",
+          "June 28, 2026: the bottom is in; the four-year cycle has sped up.",
           "December 2026: $1.33 million moved to the end of 2027; $1 million by February 2031.",
         ],
       },
@@ -162,6 +164,7 @@ export const peopleGroups: PeopleGroup[] = [
         role: "Tether CEO",
         said: [
           "July 2025, after the GENIUS Act: a separate US stablecoin; USDT as “money for the people”.",
+          "December 2025: the main risk for bitcoin in 2026 is an AI bubble in stocks; bitcoin is still too tied to markets.",
           "2026: bringing USDT back to the bitcoin network.",
         ],
       },
@@ -334,18 +337,19 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Sean Farrell",
         role: "Fundstrat",
-        said: ["December 2025: $65,000 or lower in the first half of 2026, then $115,000 by the end of the year."],
+        said: ["December 2025: $65,000 or lower in the first half of 2026, then $115,000 by the end of the year.", "November 2, 2026: near the $73,000–$75,000 moving averages, the near-term odds turn favorable."],
       },
       {
         who: "Mike McGlone",
         role: "Bloomberg Intelligence",
-        said: ["February 2026: $50,000.", "2026: $10,000 in 2026 unless bitcoin holds $75,000."],
+        said: ["January 23, 2026: bitcoin’s investment case has changed; sell rallies in risk assets in 2026.", "February 2026: $50,000.", "2026: $10,000 in 2026 unless bitcoin holds $75,000."],
       },
       {
         who: "Eric Balchunas",
         role: "Bloomberg ETF analyst",
         said: [
           "2024–2025: bitcoin ETFs succeed and calm volatility.",
+          "July 17, 2026: bitcoin ETFs may go through big gains, deep drawdowns and long stagnation, as gold ETFs did.",
           "September 2026: bitcoin ETFs could grow to three times the size of gold funds within five years.",
           "December 2026: would not guess a bottom; his horizon is 2040.",
         ],
@@ -354,6 +358,7 @@ export const peopleGroups: PeopleGroup[] = [
         who: "Jim Bianco",
         role: "Bianco Research",
         said: [
+          "July 5, 2024: only about $3 billion of bitcoin ETF inflows was new money.",
           "November 2025: ETF buyers’ average entry price is about $90,000.",
           "December 2026: ETF holders are down over $28 billion at an average cost near $84,000.",
         ],
@@ -361,27 +366,27 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "James Butterfill",
         role: "CoinShares",
-        said: ["January 2026: $120,000 by the end of 2026, tied to the Fed chair change and US crypto law."],
+        said: ["January 2026: $120,000 by the end of 2026, tied to the Fed chair change and US crypto law.", "November 8, 2026: bitcoin could end 2026 above $64,000; the March–June lows may have been the bottom.", "November 25, 2026: the bear market is near its end, a range of $60,000–$90,000; no broad altcoin season ahead."],
       },
       {
         who: "Markus Thielen",
         role: "Matrixport",
-        said: ["November 2, 2026: at least $90,000 by the end of 2026."],
+        said: ["November 2, 2026: at least $90,000 by the end of 2026, possibly after a dip into the $70,000s; bitcoin beats ether."],
       },
       {
         who: "André Dragosch",
         role: "crypto analyst",
-        said: ["November 24, 2026: bitcoin trades at fire-sale valuations ahead of a likely Fed turn."],
+        said: ["November 11, 2026: $197,000 in the long run if bitcoin catches up with the global money supply.", "November 24, 2026: bitcoin trades at fire-sale valuations ahead of a likely Fed turn.", "December 1, 2026: a relief rally into year-end is plausible; if support fails, $53,500, then $47,000."],
       },
       {
         who: "James Check",
         role: "Glassnode",
-        said: ["July–August 2025: easy money for new bitcoin treasury companies is over."],
+        said: ["July–August 2025: easy money for new bitcoin treasury companies is over.", "September 18, 2026: the cycle bottom may be in, near $58,000.", "October 1, 2026: $100,000 by the end of 2026."],
       },
       {
         who: "Gary Black",
         role: "Future Fund",
-        said: ["December 2026: the main risk for bitcoin and Strategy is that they have no intrinsic value."],
+        said: ["January 21, 2024: bitcoin could fall 70% as institutional demand fails to show up.", "December 2026: the main risk for bitcoin and Strategy is that they have no intrinsic value."],
       },
     ],
   },
@@ -393,6 +398,7 @@ export const peopleGroups: PeopleGroup[] = [
         who: "Ray Dalio",
         role: "Bridgewater founder",
         said: [
+          "December 11, 2024: prefers hard money such as gold and bitcoin to bonds.",
           "July 2025: 15% in gold or bitcoin, preferring gold; doubts central banks will hold bitcoin.",
           "May–August 2026: 1% of his portfolio in bitcoin; with US debt above $40 trillion, “non-government money like gold and bitcoin” will do relatively well.",
         ],
@@ -516,12 +522,12 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Dan Tapiero",
         role: "10T Holdings",
-        said: ["$180,000 for 2026.", "October 23, 2026: $1 million eventually, $200,000–$300,000 nearer term; no more 100x returns."],
+        said: ["April 2025 and January 2026: $180,000.", "October 23, 2026: $1 million eventually, $200,000–$300,000 nearer term; no more 100x returns."],
       },
       {
         who: "Mark Yusko",
         role: "Morgan Creek Capital",
-        said: ["$150,000 in 2025.", "September 16, 2026: undervalued at about $75,000 against a fair value of $105,000 by Metcalfe’s law.", "October 13, 2026: a $15 trillion asset within five to ten years."],
+        said: ["March 2024: $150,000 by the end of 2024, after the halving.", "September 16, 2026: undervalued at about $75,000 against a fair value of $105,000 by Metcalfe’s law.", "October 13, 2026: a $15 trillion asset within five to ten years."],
       },
       {
         who: "Grant Cardone",
@@ -529,6 +535,7 @@ export const peopleGroups: PeopleGroup[] = [
         said: [
           "December 2025: accumulate 3,000 bitcoin through real estate by the end of 2026; reached it by September 2026, new goal 25,000.",
           "May 2026: $189,425 by the end of 2026; bitcoin beats real estate by 500% over ten years.",
+          "June 26, 2026: will keep buying bitcoin as it falls, with cash flow from his real estate.",
         ],
       },
       {
@@ -537,6 +544,8 @@ export const peopleGroups: PeopleGroup[] = [
         said: [
           "2024: $250,000 in 2025.",
           "December 2025: a calmer 2026, no 70–80% crash.",
+          "September 8, 2026: bitcoin appears to have bottomed.",
+          "December 4, 2026: bought more bitcoin in the sell-off.",
           "December 2026: bitcoin is defense, AI is offense.",
         ],
       },
@@ -569,7 +578,7 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Nassim Nicholas Taleb",
         role: "author of The Black Swan",
-        said: ["July 2025: bitcoin is an “electronic tulip”, a “manic cult”, not a currency.", "March 2026: X Money is “much smarter” than bitcoin."],
+        said: ["August 6, 2024: bitcoin again showed it is no hedge against inflation; it is speculative.", "July 2025: bitcoin is an “electronic tulip”, a “manic cult”, not a currency.", "March 2026: X Money is “much smarter” than bitcoin."],
       },
       {
         who: "Nouriel Roubini",
@@ -661,7 +670,9 @@ export const peopleGroups: PeopleGroup[] = [
           "July 2024: make the US the crypto capital of the planet, build a national bitcoin reserve, ban a US central bank digital currency; bitcoin will probably overtake gold.",
           "January 2025: launched the $TRUMP memecoin.",
           "March 6, 2025: signed the order for a Strategic Bitcoin Reserve; July 2025: the GENIUS Act on stablecoins.",
+          "July 6, 2026: bitcoin and crypto “have a lot of life”; he backs crypto partly because of the race with China.",
           "August 2026: urged Congress to pass the CLARITY Act.",
+          "August 19, 2026: crypto has taken pressure off the dollar; would consider advice to buy bitcoin.",
         ],
       },
       {
@@ -676,22 +687,22 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Donald Trump Jr.",
         role: "American Bitcoin, World Liberty Financial",
-        said: ["May 2025, Bitcoin 2025 in Las Vegas: above $170,000 by the end of 2026."],
+        said: ["May 28, 2025, Bitcoin 2025 in Las Vegas: $150,000–$175,000 by the end of 2026."],
       },
       {
         who: "JD Vance",
         role: "US vice president",
-        said: ["May 2025, Bitcoin 2025: soon 100 million Americans will own bitcoin and states will race for it; disclosed $250,000–$500,000 of his own."],
+        said: ["May 28, 2025, Bitcoin 2025: bitcoin is a strategic asset for the US against China; 100 million Americans will soon own it; disclosed $250,000–$500,000 of his own."],
       },
       {
         who: "David Sacks",
         role: "White House crypto czar",
-        said: ["February and May 2025: the US can grow its bitcoin reserve in budget-neutral ways and set up a sovereign wealth fund; “bitcoin to the moon”."],
+        said: ["February 4, 2025: bitcoin is an excellent store of value; a strategic reserve is a priority.", "February and May 2025: the US can grow its bitcoin reserve in budget-neutral ways and set up a sovereign wealth fund; “bitcoin to the moon”.", "January 21, 2026: banks will fully enter crypto once the market-structure law passes."],
       },
       {
         who: "Scott Bessent",
         role: "US Treasury secretary",
-        said: ["February 2026: the US stopped selling seized bitcoin and keeps over 200,000 coins in the reserve."],
+        said: ["February 2026: the US stopped selling seized bitcoin and keeps over 200,000 coins in the reserve.", "October 27, 2026: digital assets will reinforce the dollar’s global dominance."],
       },
       {
         who: "Howard Lutnick",
@@ -731,12 +742,12 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Nayib Bukele",
         role: "president of El Salvador",
-        said: ["2024–2026: kept buying for the national reserve, 7,764 bitcoin by September 2026, after dropping bitcoin as legal tender for an IMF loan in 2025."],
+        said: ["March 4, 2025: El Salvador will not stop buying bitcoin despite its IMF deal.", "2024–2026: kept buying for the national reserve, 7,764 bitcoin by September 2026, after dropping bitcoin as legal tender for an IMF loan in 2025."],
       },
       {
         who: "Javier Milei",
         role: "president of Argentina",
-        said: ["February 14, 2025: promoted the $LIBRA token on X as funding for Argentine small businesses, then deleted the post."],
+        said: ["February 14, 2025: promoted the $LIBRA token on X as funding for Argentine small businesses, then deleted the post: he “was not familiar with the details”."],
       },
     ],
   },
@@ -750,12 +761,13 @@ export const peopleGroups: PeopleGroup[] = [
         said: [
           "2024–2025: the D.O.G.E. acronym, hints at payments on X, the DOGE-1 mission.",
           "December 3–5, 2026: bitcoin’s design is “excellent”, coins are safe “for now”; the currency of the future is measured in energy; backed a quick rebound after a quantum upgrade.",
+          "December 7, 2026: bitcoin will be fine; there is plenty of time to deal with cryptographic threats.",
         ],
       },
       {
         who: "Jack Dorsey",
         role: "Block CEO",
-        said: ["May 2024: at least $1 million by 2030; bitcoin could replace the dollar.", "2025–2026: “bitcoin is money, not crypto”; skeptical of stablecoins."],
+        said: ["May 2024: at least $1 million by 2030; bitcoin could replace the dollar.", "October 19, 2025: “Bitcoin is money. Bitcoin is not crypto.”", "2025–2026: skeptical of stablecoins."],
       },
       {
         who: "Sam Altman",
@@ -807,7 +819,7 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Dave Ramsey",
         role: "The Ramsey Show",
-        said: ["2024: crypto is like Beanie Babies.", "2025: sell crypto now.", "November 2026: called crypto investors stupid."],
+        said: ["2024: crypto is like Beanie Babies.", "May 26, 2025: bitcoin is here to stay, but it is still speculation.", "November 19, 2025: crypto is “stupid”; sell it and pay off debt.", "November 2026: called crypto investors stupid."],
       },
       {
         who: "Suze Orman",
@@ -815,6 +827,8 @@ export const peopleGroups: PeopleGroup[] = [
         said: [
           "November 2024: likes bitcoin, with money you can afford to lose.",
           "January 2026: hold on tight, at $90,900.",
+          "February 1, 2026: not putting any more money into bitcoin.",
+          "June 1, 2026: a fan of bitcoin; would buy it in regular amounts through the IBIT ETF.",
           "December 6, 2026: bitcoin is a big gamble now; it may be time to take the loss.",
         ],
       },
@@ -824,25 +838,28 @@ export const peopleGroups: PeopleGroup[] = [
         said: [
           "May 2025: “What if XRP is the new bitcoin?” Sold his XRP at $2.40 in June 2025.",
           "2026: bought bitcoin near $100,000 and XRP near $1.79; will hold bitcoin “to zero”.",
+          "June 2026: “There’s nothing I’ve been wrong about more than bitcoin.”",
+          "December 8, 2026: bitcoin is too big to fail; buy and hold through the crash.",
         ],
       },
       {
         who: "Andrew Tate",
         role: "media personality",
-        said: ["October 17, 2025: bitcoin to $26,000 before it steadies; the crowd is too optimistic."],
+        said: ["January 12, 2024: told followers to buy at $19,000.", "October 17, 2025: bitcoin to $26,000 before it steadies; the crowd is too optimistic.", "November 2025: holds over $1 million in crypto; does not care whether bitcoin goes up or down."],
       },
       {
         who: "Murad Mahmudov",
         role: "memecoin investor",
         said: [
           "September 2024, Token2049: a “memecoin supercycle”; his list: SPX6900, GIGA, MOG, APU, POPCAT; dogecoin at $1.",
+          "October 20, 2026: the market has not entered a bull cycle yet.",
           "October 2026, Token2049: a memecoin will outgrow its own chain, then bitcoin, then the stock market.",
         ],
       },
       {
         who: "Graham Stephan",
         role: "YouTube",
-        said: ["December 3, 2026: bought bitcoin at $52,000, his first purchase in a year: “Could it drop to $30K? Absolutely.” The fear around AI looks overblown to him."],
+        said: ["February 3, 2025: bullish on bitcoin long term; ETFs will bring in more buyers.", "December 3, 2026: bought bitcoin at $52,000, his first purchase in a year: “Could it drop to $30K? Absolutely.” The fear around AI looks overblown to him."],
       },
       {
         who: "Andrei Jikh",
@@ -885,27 +902,27 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Austin Arnold",
         role: "Altcoin Daily",
-        said: ["January 2026: an altcoin season; six altcoins for the year, including ether, solana, cardano and TAO; “trillions” of inflows; worst case for ether $1,800–$2,000."],
+        said: ["January 2026: an altcoin season; six altcoins for the year, including ether, solana, cardano and TAO; “trillions” of inflows; worst case for ether $1,800–$2,000.", "September 6, 2026: back at record highs much sooner than people expect."],
       },
       {
         who: "Ansem",
         role: "Solana trader",
-        said: ["January 28, 2026: at least $250,000 by the end of 2026.", "August 27, 2026: the bottom is in; nothing below $62,752 before November 25.", "December 2026: acknowledged the downtrend."],
+        said: ["January 28, 2026: at least $250,000 by the end of 2026.", "August 27, 2026: the bottom is in; nothing below $62,752 before November 25.", "October 26, 2026: bearish on bitcoin and ether in the near term.", "December 2026: acknowledged the downtrend."],
       },
       {
         who: "Lark Davis",
         role: "YouTube, newsletter",
-        said: ["Summer 2026: $59,000 is a generational entry point; bears would need a catastrophe to reach $40,000."],
+        said: ["Summer 2026: $59,000 is a generational entry point; bears would need a catastrophe to reach $40,000.", "October 9, 2026: $100,000 by the end of October.", "October 31, 2026: from $80,000 to $300,000 by 2028."],
       },
       {
         who: "James Wynn",
         role: "crypto trader",
-        said: ["January 2, 2026: a record rally in PEPE in 2026."],
+        said: ["January 2, 2026: a record rally in PEPE in 2026.", "November 5, 2026: no long positions until bitcoin is at $40,000–$50,000."],
       },
       {
         who: "Kaleo",
         role: "trader",
-        said: ["October 27, 2025: no daily close below $106,626 until the end of January 2026."],
+        said: ["October 27, 2025: no daily close below $106,626 until the end of January 2026.", "September 2026: $100,000 by the end of September, then by the end of October."],
       },
     ],
   },
@@ -920,7 +937,8 @@ export const peopleGroups: PeopleGroup[] = [
           "2024–May 2025: a cycle top at $120,000–$200,000.",
           "December 2025: a bottom near $60,000 in the third quarter of 2026; a risk of a 75–80% fall to $25,000–$31,500.",
           "July 2026: no new high in 2026; a bottom near $40,000–$50,000 in early October; the next top in 2029 at $250,000 or more; $1 million by 2032.",
-          "Later in 2026: no low came, so his understanding of bitcoin cycles is “now out the window”; no new high in 2027 either.",
+          "September 29, 2026: a good chance the low is in and a new bull cycle is starting; the next peak at $300,000–$600,000 in late 2029.",
+          "November 28, 2026: the four-year cycle is “out the window”; a fall to the low $30,000s would be “the doom of Bitcoin”; no new high in 2027.",
         ],
       },
       {
@@ -930,22 +948,23 @@ export const peopleGroups: PeopleGroup[] = [
           "2025: bullish on the dollar’s debasement.",
           "December 2025: cut his bitcoin; $40,000 possible in 2026 on no Fed money printing, lagging gold and quantum headlines.",
           "Late 2026: holds 3–4% in bitcoin, would add near $49,000.",
+          "December 2, 2026: bitcoin goes much lower until the Fed openly expands its balance sheet.",
         ],
       },
       {
         who: "Lyn Alden",
         role: "author of Broken Money",
-        said: ["August 2025: above $150,000 in a longer cycle.", "December 2025: most cryptocurrencies will not accrue value; stablecoins and bitcoin will, with $1 million around 2036."],
+        said: ["August 2025: above $150,000 in a longer cycle.", "December 2025: most cryptocurrencies will not accrue value; stablecoins and bitcoin will, with $1 million around 2036.", "October 27, 2026: bitcoin may have found its bottom; she leans toward higher prices in 2027.", "October 30, 2026: about $1 million by 2036 in the base case, $2 million in the bull case."],
       },
       {
         who: "Nic Carter",
         role: "Castle Island Ventures",
-        said: ["October 2025–2026: quantum computing threatens bitcoin signatures; migrate early."],
+        said: ["October 2025–2026: quantum computing threatens bitcoin signatures; migrate early.", "October 27, 2026: AI finding bugs in bitcoin is a nearer threat than quantum computing."],
       },
       {
         who: "Cobie",
         role: "Echo founder",
-        said: ["April 2026: a K-shaped market with no simple trends; young retail money is moving from crypto to AI."],
+        said: ["April 2026: a K-shaped market with no simple trends; young retail money is moving from crypto to AI.", "May 2026: cycles remain but grow milder and more tied to macro."],
       },
       {
         who: "Willy Woo",
@@ -954,6 +973,7 @@ export const peopleGroups: PeopleGroup[] = [
           "2024: $150,000 by the end of 2024; $1 million by 2035.",
           "2026: a bear market until the fourth quarter of 2026, with risk to $30,000.",
           "September 2026: a 6–8-year cycle; $220,000–$600,000 within 3–5 years.",
+          "October 18, 2026: capital flows into bitcoin bottomed on August 9; bears waiting for a lower low are wrong.",
           "December 5, 2026: reports citing his newsletter said he had sold 80% of his bitcoin over AI-driven quantum risk.",
         ],
       },
@@ -965,6 +985,7 @@ export const peopleGroups: PeopleGroup[] = [
           "August 2025: $300,000 by the end of 2026.",
           "October 2025: $126,000 is not the top; the peak comes in 2026–2028.",
           "June 1, 2026: $60,000 or lower by August 30.",
+          "November 1, 2026: monthly RSI above 50 for three months marks a new bull market.",
           "December 4, 2026: a buying zone before the 2028 halving.",
         ],
       },
@@ -973,7 +994,9 @@ export const peopleGroups: PeopleGroup[] = [
         role: "Into The Cryptoverse",
         said: [
           "2026: spot ETFs killed the altcoin season.",
+          "August 11, 2026: this cycle looks like 2018; October could mark the bottom.",
           "November 2026: a 20% drop to $62,500, then below the realized price of $54,000; $35,000–$40,000 as the tail risk.",
+          "November 25, 2026: near the four-year cycle low; four to seven more weeks of weakness, then a rally in March–June 2027.",
           "December 2026: on-chain risk at 0.09, a bottom starting to form.",
         ],
       },
@@ -982,13 +1005,14 @@ export const peopleGroups: PeopleGroup[] = [
         role: "cycle analyst",
         said: [
           "May 2025: a top in the fourth quarter of 2025, a bear market in 2026, a bottom in late 2026–2027.",
+          "September 28, 2026: a retest of $82,530 would confirm a breakout from the $60,000–$80,000 range.",
           "June and November–December 2026: a macro bottom at $46,900–$48,000.",
         ],
       },
       {
         who: "Ki Young Ju",
         role: "CryptoQuant CEO",
-        said: ["May 2024: $265,000.", "September 22, 2026: dropped his bearish view; a 3–5x cycle to $290,000."],
+        said: ["May 2024: $265,000.", "May 30, 2026: the bear market could last into early 2027.", "September 22, 2026: dropped his bearish view; a 3–5x cycle to $290,000.", "October 13, 2026: the bear cycle is over; up or sideways for 12–24 months."],
       },
       {
         who: "Gareth Soloway",
@@ -997,6 +1021,7 @@ export const peopleGroups: PeopleGroup[] = [
           "December 2024: gold is the best asset of 2025.",
           "September–December 2025: bitcoin to $69,000–$75,000 in early 2026.",
           "2026: stress in private credit; $160,000–$170,000 in 2027–2028.",
+          "December 3–5, 2026: a bottom possibly at $33,000–$35,000; buying up to $1 million of bitcoin below $50,000, adding at $45,000, $40,000 and $35,000.",
         ],
       },
       {
@@ -1005,6 +1030,7 @@ export const peopleGroups: PeopleGroup[] = [
         said: [
           "May 2025: a “great depression” in crypto in 2025–2026.",
           "December 2025–January 2026: a bounce to $100,000, then $50,000–$69,000, with altcoins down another 60–80%.",
+          "December 3, 2026: capitulation or a final bear trap; reclaiming $60,000 would be the first bullish sign.",
         ],
       },
       {
@@ -1013,33 +1039,34 @@ export const peopleGroups: PeopleGroup[] = [
         said: [
           "November 2024: 20 gaming and AI altcoins for 10–30x.",
           "August and October 11, 2025: “sell before the real crash”.",
+          "February 2026: a five-year cycle; $160,000 bitcoin and $8,000 ether if the parabolic phase starts.",
           "June 2026: a generational bottom below $60,000 bitcoin and $1,800 ether; $250,000 target.",
         ],
       },
       {
         who: "Michaël van de Poppe",
         role: "MN Fund",
-        said: ["March 2026: 2026 repeats 2018.", "November 2026: $98,000, then $70,000 by the end of the year."],
+        said: ["March 2026: 2026 repeats 2018.", "October 15, 2026: a new record within three to five months, after a sideways stretch.", "October 29, 2026: fully in altcoins with his own money.", "November 2026: $98,000, then $70,000 by the end of the year."],
       },
       {
         who: "Ali Martinez",
         role: "analyst",
-        said: ["January 2024: a correction to $34,000, then a rebound."],
+        said: ["January 2024: a correction to $34,000, then a rebound.", "January 12, 2026: a bottom at $38,000–$50,000 around October 2026, after a 364-day correction."],
       },
       {
         who: "Saifedean Ammous",
         role: "author of The Bitcoin Standard",
-        said: ["November 2026: AI is overvalued, bitcoin is near the bottom."],
+        said: ["November 2026: AI is overvalued, bitcoin is near the bottom.", "November 11, 2026: there is no crypto market, only bitcoin and knock-offs on their way to zero."],
       },
       {
         who: "Jeff Booth",
         role: "author",
-        said: ["December 3, 2026: dismissed the quantum threat to bitcoin."],
+        said: ["September 24, 2026: a $1 million target is thinking too small.", "December 3, 2026: dismissed the quantum threat to bitcoin."],
       },
       {
         who: "Max Keiser",
         role: "bitcoin advocate",
-        said: ["$220,000 for 2025; $2.2 million in the long run.", "November 2025: zcash falls 88%."],
+        said: ["March 12, 2024: raised his upper target for this cycle to $750,000.", "May and October 2024: $220,000 “in play”, then “very soon”.", "December 24, 2024: $2.2 million if major countries start buying.", "November 2025: zcash falls 88%."],
       },
       {
         who: "Aleksandr Kuptsikevich",
@@ -1049,17 +1076,17 @@ export const peopleGroups: PeopleGroup[] = [
       {
         who: "Anthony Di Pizio",
         role: "The Motley Fool",
-        said: ["September 30, 2026: dogecoin falls to $0.05."],
+        said: ["September 23, 2026: bitcoin lacks the fundamentals to go far past its record; he would not buy it even below $100,000.", "September 30, 2026: dogecoin falls to $0.05.", "November 17, 2026: will avoid bitcoin altogether; a full recovery may never come."],
       },
       {
         who: "Fred Krueger",
         role: "podcaster",
-        said: ["$420,000 for 2025."],
+        said: ["December 24, 2024: bitcoin ends 2025 at $420,000.", "February 27, 2025: $200,000 this year."],
       },
       {
         who: "John Deaton",
         role: "lawyer",
-        said: ["2025: XRP passes ether in market value by the end of 2025."],
+        said: ["February 17, 2025: 80% of his net worth is in bitcoin.", "2025: XRP passes ether in market value by the end of 2025."],
       },
     ],
   },
