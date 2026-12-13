@@ -1,0 +1,46 @@
+# AUDIT-LEDGER.md — coin.im (OptiFlow)
+
+Журнал проверок, найденных дефектов, исправлений, доказательств и открытых рисков проекта `coin.im` (`OptiFlow`, Next.js 16 + TypeScript + Institutional Quant/Risk/Execution/MCP).
+
+## Сессия аудита 2026-12-13 (Промты №1–№4 + Пре-релизный аудит)
+
+- **Область проверки:** ядро квантового ценообразования (`packages/quant-engine`), риск-ядро (`packages/risk-engine`), жизненный цикл позиций (`packages/lifecycle-engine`), двойная бухгалтерия (`packages/ledger-engine`), исполнение/SBE/DST/Zero-Trust (`packages/execution-engine`), MCP `2026-07-28` (`packages/mcp-server`), закрытые и публичные API (`app/api/*`, `lib/agent-auth.ts`, `lib/agent-advisor.ts`), интерфейс OptiFlow (`app/optiflow/*`, `app/optiflow.css`), контракт `contracts/ERC7715SessionEnforcer.sol` и скрипт выкладки `scripts/deploy/deploy.sh`.
+- **Инструменты и доказательства:**
+  - `npm run typecheck && npm run lint && npm test` — **84/84 PASS**, 0 ошибок TS/ESLint.
+  - `npm run test:pbt` — **7/7 PASS** (`fast-check`: Put–Call Parity `<= 1e-12`, SSVI Durrleman + calendar monotonicity, Inverse Coin Delta, Fee Caps & L2 VWAP monotonicity, Event Mixture martingale `< 1e-12`, Rockafellar–Uryasev discrete CVaR `$800.00`, Crisis Multi-Asset Kelly `20.87%`, DynamicRebalanceBuffer `$1,574.54`, Double-Entry `SUM=0`, HIP-4 bijection, BigInt JSON `> 2^53`).
+  - `npm run test:dst` — **500/500 PASS** (L2 WS sequence gap, 3-state idempotency `409 Conflict`, timeout `UNKNOWN`, cancel-vs-fill, Polymarket Phantom Fill Polygon reorg, Deribit 2-step ITM `0.20000000 BTC`, auto-reconciliation).
+  - `npm run test:contracts` — **4/4 PASS** (OKX SBE v3.0 `schemaId=3` fail-closed, Paradex SBE, Polymarket Dec 14 `asset_id requires market` & 50-token chunking, Kalshi Ed25519 vs RSA PKCS#8 PEM & `1 - NO_bid`, Hyperliquid HIP-4, Bybit EU MiCA Dec 14, Derive V3 stale flush & MMP 5-venue unit conversions).
+  - `npm run test:security` — **4/4 PASS** (MCP SHA-256 pinning fail-closed on 1-byte drift, Unicode TAG `U+E0001`, ShareLock split-payload, 15/15 Red-Team IPI `0%` unauthorized execution, Solidity `ERC7715SessionEnforcer.sol` compiled with `solc 0.8.38` and executed on `ganache 7.9.2` EVM, fail-closed `verifyOperatorAccess`).
+  - Playwright Chromium QA (`1440×900`, `1280×720`, эмуляция `390×844`): APCA (`apca-w3`, `0.98G-4g`) Dark `|Lc| = 100.0 / 99.4 / 73.9 / 63.4`, Light `|Lc| = 101.6 / 105.5 / 95.0 / 81.1`, HC `|Lc| = 107.9 / 107.9 / 90.4 / 74.2`; WCAG `>= 7.71:1`; `145/145` `tabular-nums`; `glassOverTables = false`; `CLS load = 0.0000`, `CLS ticks (100ms) = 0.0000`; `WS > 2s` banner disables order CTA (`disabled=true`).
+  - `npm run build` — **PASS** (395/395 static pages + all API routes).
+
+### Найденные и исправленные дефекты
+
+| # | Серьёзность | Файл | Дефект | Исправление и проверка |
+| --- | --- | --- | --- | --- |
+| 1 | **Critical** | `packages/quant-engine/black-scholes.ts` | Кламп `Math.max(rawPrice, intrinsic)` завышал глубоко ITM европейские путы при `r > 0` до недисконтированного `K - S` (нарушение Put–Call Parity), а `normCdf` (A&S 7.1.26) давал точность лишь `1.5e-7`. | Заменён на `Math.max(rawPrice, 0)` и точный `normCdf` (Hart Algorithm 5666, `~1e-16`). Подтверждено `PBT 1` (`<= 1e-12`) и `PBT 3`. |
+| 2 | **High** | `lib/agent-auth.ts` | Fail-open при незаданном `OPTIFLOW_OPERATOR_KEY`: внешние запросы к `/api/agent/*`, `/api/mcp`, `/api/ledger/reconcile` проходили без токена. | Переведён на строгий **fail-closed**: без ключа разрешены только прямые запросы на `localhost`/`127.0.0.1` без `X-Forwarded-For`; остальные получают `401`. Подтверждено `Security 4`. |
+| 3 | **High** | `packages/quant-engine/intent-parser.ts` | Регулярки активов использовали ASCII `\b` и `\w`, из-за чего кириллица (`биткоин`, `эфир`, `солана`) не распознавалась и падала в дефолтный `ETH`. | Переведено на Unicode-границы `(?<![\p{L}\p{N}])...(?![\p{L}\p{N}])` с флагом `/iu`. Подтверждено живым запросом BTC `$36,000` и unit-тестом. |
+| 4 | **High** | `app/api/options/orderbook/route.ts`, `app/api/lifecycle/positions/route.ts`, `app/api/agent/intent-check/route.ts`, `app/api/mcp/route.ts`, `app/api/agent/advise/route.ts` | Отсутствовала строгая валидация `venue`/`symbol` (риск подстановки в URL биржи), `asset`, JSON-RPC-структуры и `marginStress`-полей; отсутствовал `try/catch` и `Cache-Control: no-store` в части роутов. | Добавлены allowlist для `venue`/`asset`, regex `^[A-Za-z0-9._:-]{3,64}$` для `symbol`, Zod-схема для `intent-check`, JSON-RPC `-32600` и `try/catch` + `no-store`. |
+| 5 | **Medium** | `lib/agent-advisor.ts` | По умолчанию подмешивал `demo_snapshot` (`Bybit`/`Paradex`) впереди живых котировок (`3,823` контракта BTC). | Переключён на `includeDemoFallback: false` по умолчанию (демо только при 0 живых контрактов). |
+| 6 | **Medium** | `app/optiflow.css`, `app/optiflow/RegimeCompass.tsx`, `app/optiflow/LifecycleAgentOps.tsx`, `app/optiflow/TradeTicketDrawer.tsx`, `packages/quant-engine/advanced/gex.ts` | Dark `--text-muted` давал `|Lc|=58.2 < 60`; `gex.strikes` обрезался по 24 нижним страйкам вместо центра вокруг спота; `button` backdrop унаследовал `border-radius` (круглый артефакт); бейдж `RegimeCompass` обрезался на `390px`. | Поднят `--text-muted` (`|Lc|=63.4`), `gex.strikes` выбирает топ-24 по `|Net GEX|`, `borderRadius: 0` у backdrop, `whiteSpace: normal` у бейджа, однострочный хедер `1440px`. |
+| 7 | **Low** | `scripts/deploy/deploy.sh` | Пост-релизный smoke-check не проверял `/old` и `/crypto-forecasts`. | Добавлены `/old` и `/crypto-forecasts` в цикл проверки публичного сайта. |
+
+### Проверенные модули и статус
+
+- `packages/quant-engine/*` — проверен, все тесты и PBT зелёные.
+- `packages/risk-engine/*` — проверен, все формулы и стресс-фикстуры зелёные.
+- `packages/lifecycle-engine/*` — проверен, конечные разности `< 1e-6`, Optimal Stopping, Perp Lock зелёные.
+- `packages/ledger-engine/*` + `docs/migrations/001_double_entry_ledger.sql` — проверен, `SUM=0`, Deribit 2-step, 500 DST прогонов зелёные.
+- `packages/execution-engine/*` — проверен, 7 бирж + OKX SBE v3.0 + DST + Zero-Trust зелёные.
+- `packages/mcp-server/*` — проверен, MCP `2026-07-28`, SHA-256 pinning, Elicitation HITL зелёные.
+- `contracts/ERC7715SessionEnforcer.sol` — проверен, `solc 0.8.38 + ganache` EVM тест зелёный.
+- `lib/agent-auth.ts`, `lib/agent-advisor.ts`, `app/api/agent/*`, `app/api/mcp/route.ts`, `app/api/ledger/reconcile/route.ts`, `app/api/lifecycle/positions/route.ts`, `app/api/options/*`, `app/api/scan/cross-market/route.ts`, `app/api/sandbox/simulate/route.ts`, `app/api/intent/route.ts` — проверены, правки внесены и протестированы.
+- `app/optiflow/*`, `app/optiflow.css`, `app/page.tsx`, `app/old/page.tsx`, `scripts/deploy/deploy.sh` — проверены, визуальный Playwright QA и APCA/WCAG/CLS гейт пройдены.
+
+### Открытые вопросы и следующий шаг
+
+1. **Операторский ключ на сервере `ops`:** после деплоя `/api/agent/*`, `/api/mcp` и `/api/ledger/reconcile` будут возвращать `401` на внешние запросы до добавления `OPTIFLOW_OPERATOR_KEY` в `/etc/coin-im-planner/planner.env` (в рамках `AGENTS.md` каталог `/etc/coin-im-planner` автоматически не изменяется).
+2. **Персистентность БД:** миграция `docs/migrations/001_double_entry_ledger.sql` готова, но runtime-леджер и список позиций работают in-memory до подключения PostgreSQL/SQLite.
+3. **Непроверенные легаси-модули:** старые файлы из предыдущего сайта (`app/chat-design.css`, `lib/forecasts-people.ts`, `app/home.tsx`, `lib/server.ts` и др.) сохранены для `/old` и архива статей без изменений; плановый аудит легаси-очереди отслеживается через `~/.claude/bin/audit-coverage.py`.
+4. **Мобильный Safari:** `390×844` проверен в Chromium-эмуляции Playwright, реальный iPhone / Mobile Safari (`ios-safari-qa`) не запускался.

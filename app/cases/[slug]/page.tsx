@@ -63,7 +63,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
             </p>
           ) : null}
           <p className="cx-back">
-            <Link href="/">← All cases</Link>
+            <Link href="/old">← All cases</Link>
           </p>
         </article>
       </main>

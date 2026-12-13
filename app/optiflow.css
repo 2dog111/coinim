@@ -1,0 +1,275 @@
+@import "tailwindcss/theme.css";
+@import "tailwindcss/utilities.css";
+
+/* ============================================================================
+ * OptiFlow Design System — OKLCH Semantic Tokens (Dec 2026)
+ * Three first-class themes: Dark (default), Light, High-Contrast.
+ * Liquid Glass is restricted ONLY to .of-glass (floating header, AI intent bar,
+ * tooltips). Dense quote tables, matrices, and charts stay strictly solid.
+ * ========================================================================== */
+
+.of-root {
+  --bg-canvas: oklch(0.155 0.012 255);
+  --bg-surface: oklch(0.195 0.014 255);
+  --bg-surface-elevated: oklch(0.235 0.016 255);
+  --bg-surface-hover: oklch(0.26 0.018 255);
+  --bg-glass: oklch(0.19 0.015 255 / 0.8);
+  --border-subtle: oklch(0.3 0.015 255);
+  --border-strong: oklch(0.44 0.02 255);
+
+  --text-primary: oklch(0.965 0.006 250);
+  --text-secondary: oklch(0.84 0.01 250);
+  --text-muted: oklch(0.79 0.012 250);
+
+  --accent-primary: oklch(0.71 0.14 250);
+  --accent-primary-ink: oklch(0.14 0.015 255);
+  --accent-soft: oklch(0.27 0.05 250);
+
+  --signal-profit: oklch(0.75 0.15 155);
+  --signal-profit-soft: oklch(0.26 0.055 155);
+  --signal-loss: oklch(0.72 0.16 25);
+  --signal-loss-soft: oklch(0.27 0.06 25);
+  --signal-warn: oklch(0.8 0.14 80);
+  --signal-warn-soft: oklch(0.28 0.055 80);
+  --signal-demo: oklch(0.78 0.12 295);
+  --signal-demo-soft: oklch(0.26 0.055 295);
+
+  --shadow-soft: 0 12px 32px oklch(0.08 0.01 255 / 0.35);
+  --shadow-drawer: -12px 0 40px oklch(0.05 0.01 255 / 0.55);
+
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-hanken), system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+.of-root[data-theme="light"] {
+  --bg-canvas: oklch(0.98 0.004 250);
+  --bg-surface: oklch(1 0 0);
+  --bg-surface-elevated: oklch(0.955 0.006 250);
+  --bg-surface-hover: oklch(0.935 0.008 250);
+  --bg-glass: oklch(0.99 0.004 250 / 0.82);
+  --border-subtle: oklch(0.88 0.008 250);
+  --border-strong: oklch(0.72 0.014 250);
+
+  --text-primary: oklch(0.17 0.015 255);
+  --text-secondary: oklch(0.36 0.016 255);
+  --text-muted: oklch(0.41 0.014 255);
+
+  --accent-primary: oklch(0.47 0.16 255);
+  --accent-primary-ink: oklch(0.99 0 0);
+  --accent-soft: oklch(0.93 0.035 255);
+
+  --signal-profit: oklch(0.43 0.14 155);
+  --signal-profit-soft: oklch(0.94 0.04 155);
+  --signal-loss: oklch(0.48 0.18 25);
+  --signal-loss-soft: oklch(0.95 0.04 25);
+  --signal-warn: oklch(0.49 0.15 70);
+  --signal-warn-soft: oklch(0.95 0.05 80);
+  --signal-demo: oklch(0.46 0.14 295);
+  --signal-demo-soft: oklch(0.94 0.04 295);
+
+  --shadow-soft: 0 10px 28px oklch(0.2 0.01 255 / 0.08);
+  --shadow-drawer: -12px 0 36px oklch(0.2 0.01 255 / 0.16);
+}
+
+.of-root[data-theme="high-contrast"] {
+  --bg-canvas: oklch(0.06 0 0);
+  --bg-surface: oklch(0.11 0 0);
+  --bg-surface-elevated: oklch(0.16 0 0);
+  --bg-surface-hover: oklch(0.22 0 0);
+  --bg-glass: oklch(0.09 0 0 / 0.96);
+  --border-subtle: oklch(0.68 0 0);
+  --border-strong: oklch(0.94 0 0);
+
+  --text-primary: oklch(1 0 0);
+  --text-secondary: oklch(0.92 0 0);
+  --text-muted: oklch(0.84 0 0);
+
+  --accent-primary: oklch(0.84 0.17 240);
+  --accent-primary-ink: oklch(0.05 0 0);
+  --accent-soft: oklch(0.24 0.07 240);
+
+  --signal-profit: oklch(0.88 0.19 150);
+  --signal-profit-soft: oklch(0.2 0.07 150);
+  --signal-loss: oklch(0.82 0.21 25);
+  --signal-loss-soft: oklch(0.22 0.08 25);
+  --signal-warn: oklch(0.92 0.19 95);
+  --signal-warn-soft: oklch(0.24 0.07 95);
+  --signal-demo: oklch(0.86 0.16 300);
+  --signal-demo-soft: oklch(0.22 0.07 300);
+
+  --shadow-soft: none;
+  --shadow-drawer: none;
+}
+
+.of-root *,
+.of-root *::before,
+.of-root *::after {
+  box-sizing: border-box;
+}
+
+.of-root :focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Tabular figures on ALL financial numbers */
+.of-num {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+.of-mono {
+  font-family: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Restrained Liquid Glass — ONLY for floating nav, intent bar, tooltips */
+.of-glass {
+  background: var(--bg-glass);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+}
+
+/* Strictly solid surfaces for dense tables, cards, payoff charts, drawers */
+.of-surface {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.of-surface-elevated {
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Subtle 300ms digit highlight for streaming quote updates (no row flashing) */
+@keyframes ofDigitFade {
+  0% {
+    color: var(--accent-primary);
+  }
+  100% {
+    color: inherit;
+  }
+}
+
+.of-tick-fade {
+  animation: ofDigitFade 300ms ease-out;
+}
+
+/* Range inputs with accessible 44px hit zone */
+.of-range {
+  width: 100%;
+  height: 36px;
+  background: transparent;
+  cursor: pointer;
+  accent-color: var(--accent-primary);
+}
+
+.of-touch {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.of-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 100ms ease;
+  text-decoration: none;
+}
+
+.of-btn:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+}
+
+.of-btn:active {
+  transform: translateY(1px);
+}
+
+.of-btn-primary {
+  background: var(--accent-primary);
+  color: var(--accent-primary-ink);
+  border-color: transparent;
+}
+
+.of-btn-primary:hover {
+  filter: brightness(1.06);
+  background: var(--accent-primary);
+  border-color: transparent;
+}
+
+.of-btn-danger {
+  background: var(--signal-loss-soft);
+  color: var(--signal-loss);
+  border-color: var(--signal-loss);
+}
+
+.of-btn-danger-active {
+  background: var(--signal-loss);
+  color: oklch(0.99 0 0);
+  border-color: var(--signal-loss);
+}
+
+.of-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.of-badge-profit {
+  background: var(--signal-profit-soft);
+  color: var(--signal-profit);
+  border-color: color-mix(in oklch, var(--signal-profit) 35%, transparent);
+}
+
+.of-badge-loss {
+  background: var(--signal-loss-soft);
+  color: var(--signal-loss);
+  border-color: color-mix(in oklch, var(--signal-loss) 35%, transparent);
+}
+
+.of-badge-warn {
+  background: var(--signal-warn-soft);
+  color: var(--signal-warn);
+  border-color: color-mix(in oklch, var(--signal-warn) 40%, transparent);
+}
+
+.of-badge-demo {
+  background: var(--signal-demo-soft);
+  color: var(--signal-demo);
+  border-color: color-mix(in oklch, var(--signal-demo) 40%, transparent);
+}
+
+.of-badge-neutral {
+  background: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+  border-color: var(--border-subtle);
+}
+
+/* Smooth scrollbar only inside opt-in inner strips */
+.of-scroll-strip {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}

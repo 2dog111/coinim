@@ -56,7 +56,7 @@ echo "PREV=$PREV"
 REMOTE
 
 fail=0
-for path in / /cases.json /sitemap.xml /robots.txt /llms.txt /feed.xml /blog /api/status; do
+for path in / /old /cases.json /sitemap.xml /robots.txt /llms.txt /feed.xml /blog /crypto-forecasts /api/status; do
   code="$(curl -s -o /dev/null -w '%{http_code}' "$SITE$path")"
   echo "$code $path"
   [ "$code" = 200 ] || fail=1

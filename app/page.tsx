@@ -1,83 +1,223 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { headers, cookies } from "next/headers";
 import { after } from "next/server";
+import {
+  calibrateSsviSurface,
+  computeDealerGexProfile,
+  evaluateMertonJumpDiffusion,
+} from "@/packages/quant-engine";
+import {
+  computeBinaryOptionGreeks,
+  evaluateGammaScalping,
+  evaluateOptimalStopping,
+  evaluatePerpSyntheticLock,
+} from "@/packages/lifecycle-engine";
+import {
+  DeadManSwitchManager,
+  evaluateShadowGraduationGate,
+  PostOutageRefillGuard,
+  runTwoPhaseExecutionSaga,
+} from "@/packages/execution-engine";
 import { TrafficSignals } from "./traffic-signals";
 import { recordPageVisit } from "@/lib/insights";
-import { cases, formatDate } from "@/lib/cases";
-import { CasesFooter, CasesHeader, SaleNotice } from "./cases-chrome";
-import { ForecastsPost } from "./forecasts-post";
-import "./cases.css";
+import { getAggregatedMarket } from "@/lib/venues/aggregator";
+import { runOnDemandCrossMarketScan } from "@/lib/prediction-markets/aggregator";
+import { OptiFlowApp } from "./optiflow/OptiFlowApp";
+import "./optiflow.css";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Coin.im — Corporate fraud, exposed",
+  title: "Coin.im · OptiFlow — Криптоопционы Топ-10, Кросс-рыночные Вилки и AI-Агент",
   description:
-    "Corporate fraud cases exposed by short sellers, investigative reporters and regulators in 2025–2026, retold in plain English from the original report.",
-  alternates: { canonical: "/", types: { "application/rss+xml": "/feed.xml" } },
-  openGraph: {
-    type: "website",
-    url: "/",
-    siteName: "Coin.im",
-    title: "Coin.im — Corporate fraud, exposed",
-    description: "What the short seller found, what the stock did and what the company said.",
-  },
-  twitter: {
-    card: "summary",
-    title: "Coin.im — Corporate fraud, exposed",
-    description: "What the short seller found, what the stock did and what the company said.",
-  },
+    "Институциональный агрегатор криптоопционов Топ-10 и рынков предсказаний Топ-10: поверхность SSVI, Merton Jump-Diffusion, GEX/Gamma Flip, Optimal Stopping, Perp Delta-Hedge и MCP 2026-07-28.",
+  alternates: { canonical: "/" },
 };
 
-export default async function Page() {
-  // The country lookup can take up to 900 ms; record the visit after the response is sent.
-  const [requestHeaders, requestCookies] = [await headers(), await cookies()];
+export default async function HomePage() {
+  const [requestHeaders, requestCookies, initialSnapshot, initialCrossMarket] =
+    await Promise.all([
+      headers(),
+      cookies(),
+      getAggregatedMarket("ETH", { includeDemoFallback: true }),
+      runOnDemandCrossMarketScan({
+        asset: "ETH",
+        budgetUsd: 500,
+        targetPrice: 900,
+        horizonDays: 80,
+        includeDemoFallback: true,
+      }),
+    ]);
+
+  const nowMs = initialSnapshot.updatedAtMs;
+  const ssvi = calibrateSsviSurface(initialSnapshot.contracts, initialSnapshot.spotUsd, nowMs);
+  const gex = computeDealerGexProfile(initialSnapshot.contracts, initialSnapshot.spotUsd, { nowMs });
+  const tailStrikeUsd = Math.round(initialSnapshot.spotUsd * 0.55);
+  const mjd = evaluateMertonJumpDiffusion({
+    spot: initialSnapshot.spotUsd,
+    strike: tailStrikeUsd,
+    timeYears: 30 / 365,
+    totalVol: (gex.iv30dPct || 70.5) / 100,
+    lambda: 4,
+    muJ: -0.18,
+    sigmaJ: 0.18,
+  });
+
+  const dms = new DeadManSwitchManager(nowMs);
+  const outage = new PostOutageRefillGuard();
+  outage.setBaseline("deribit", 100_000);
+  const outageHealth = outage.evaluate("deribit", 94_000);
+
+  const graduation = evaluateShadowGraduationGate({
+    shadowTradesCount: 14,
+    brierScore: 0.142,
+    marketBenchmarkBrier: 0.189,
+    orphanLegCount: 0,
+    reconciliationErrors: 0,
+    avgLatencyMs: 312,
+    killSwitchDrillPassed: true,
+    dmsDrillPassed: true,
+  });
+
+  const earlyExitDecision = evaluateOptimalStopping({
+    entryCost: 0.9462,
+    mtmExitValue: 0.988,
+    targetBasePayout: 1.0,
+    daysElapsed: 40,
+    daysRemaining: 63,
+  });
+
+  const pinRiskBinary = computeBinaryOptionGreeks({
+    direction: "below",
+    spot: 900,
+    strike: 900,
+    timeYears: 1 / 365,
+    iv: 0.75,
+    shares: 1000,
+  });
+
+  const perpLock = evaluatePerpSyntheticLock({
+    contractsUnderlying: 7.2,
+    optionDelta: -0.6,
+    spotUsd: 1020,
+    optionMidUsd: 195,
+    optionSpreadPct: 5.5,
+  });
+
+  const gammaScalp = evaluateGammaScalping({
+    impliedVolPct: gex.iv30dPct,
+    realizedVolPct: gex.rv30dPct + 11,
+    gammaNotionalPer1PctUsd: 420,
+  });
+
+  const sampleSaga = runTwoPhaseExecutionSaga(
+    {
+      proposalId: "shadow-lock-eth-1000-900",
+      dryRun: true,
+      leg1Thin: {
+        venueId: "polymarket",
+        venueName: "Polymarket Int",
+        symbol: "ETH-CLOSE-900-NO",
+        side: "buy",
+        price: 0.76,
+        size: 500,
+        isMaker: false,
+        isDirectSelfHosted: true,
+      },
+      leg2Deep: {
+        venueId: "deribit",
+        venueName: "Deribit Block RFQ",
+        symbol: "ETH-26MAR27-1000-900-PS",
+        side: "buy",
+        price: 0.1844,
+        size: 5,
+        isMaker: false,
+        isDirectSelfHosted: true,
+      },
+      bufferToBreakevenCents: 5.3,
+      maxUnwindLossUsd: 25,
+      dmsArmedForMaker: true,
+      outageHealth,
+      killSwitchActive: false,
+      hitlApproved: true,
+    },
+    { leg1Fills: true, leg2Fills: true, leg2SlippageCents: 0.8 },
+    nowMs,
+  );
+
   after(() => recordPageVisit(requestHeaders, requestCookies));
+
   return (
-    <div className="cx">
+    <>
       <TrafficSignals />
-      <a className="cx-skip" href="#cases">Skip to cases</a>
-      <SaleNotice />
-      <CasesHeader />
-      <main>
-        <section className="cx-hero" aria-labelledby="cx-title">
-          <h1 id="cx-title">Corporate fraud, exposed.</h1>
-          <p>
-            Short sellers, investigative reporters and regulators publish the evidence. We retell each case in plain English: what the report
-            found, what the stock did, what the company answered. {cases.length} cases from 2025–2026, newest first.
-          </p>
-        </section>
-        <ForecastsPost />
-        <ol className="cx-list" id="cases">
-          {cases.map((item) => (
-            <li key={item.slug}>
-              <article className="cx-card">
-                <p className="cx-meta">
-                  <time dateTime={item.date}>{formatDate(item.date)}</time>
-                  <span>{item.investigator}</span>
-                  <span>
-                    {item.company}
-                    {item.ticker ? ` (${item.ticker})` : ""}
-                  </span>
-                </p>
-                <h2>
-                  <Link href={`/cases/${item.slug}`}>{item.title}</Link>
-                </h2>
-                <ul>
-                  {item.points.map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
-                <Link className="cx-read" href={`/cases/${item.slug}`} aria-label={`Read the case: ${item.title}`}>
-                  Read the case <span aria-hidden="true">→</span>
-                </Link>
-              </article>
-            </li>
-          ))}
-        </ol>
-      </main>
-      <CasesFooter />
-    </div>
+      <OptiFlowApp
+        initialSnapshot={initialSnapshot}
+        initialCrossMarket={initialCrossMarket}
+        initialRegime={{
+          gex,
+          ssviSummary: {
+            slicesCount: ssvi.slices.length,
+            allSlicesValid: ssvi.allSlicesValid,
+            calendarArbitrageFree: ssvi.calendarArbitrageFree,
+            minDurrlemanG:
+              ssvi.slices.length > 0
+                ? Math.min(...ssvi.slices.map((s) => s.durrleman.minG))
+                : 1,
+          },
+          mjdSummary: {
+            tailStrikeUsd,
+            bsProbPct: mjd.bsProbBelowStrike * 100,
+            mjdProbPct: mjd.probBelowStrike * 100,
+            tailMultiplier: mjd.tailMultiplierBelow,
+          },
+        }}
+        initialLifecycle={{
+          dmsStates: dms.getAll(),
+          outageHealth,
+          graduation,
+          positions: [
+            {
+              id: "shadow-pos-1",
+              mode: "SHADOW",
+              title: "Вилка Put Spread $1,000/$900 + Polymarket NO (103д)",
+              venueSummary: "Binance Options + Polymarket Int",
+              mtmPnlUsd: 22.1,
+              mtmPnlPct: 4.42,
+              optimalStopping: earlyExitDecision,
+              pinRiskAlert: false,
+              pinRiskLabel: "Низкий (63 дн.)",
+              perpLock: null,
+            },
+            {
+              id: "shadow-pos-2",
+              mode: "SHADOW",
+              title: "1,000 долей Binary Put $900 (экспирация через 24ч)",
+              venueSummary: "Polymarket Int · Binary Digital",
+              mtmPnlUsd: 184.0,
+              mtmPnlPct: 41.2,
+              optimalStopping: null,
+              pinRiskAlert: pinRiskBinary.pinRiskAlert,
+              pinRiskLabel: `CRITICAL · Δ ${pinRiskBinary.positionDeltaUnderlying.toFixed(2)} ETH`,
+              pinRiskMessage: pinRiskBinary.pinRiskMessage,
+              perpLock: null,
+            },
+            {
+              id: "shadow-pos-3",
+              mode: "SHADOW",
+              title: "7.20 ETH Put $1,100 (глубоко ITM · спред 5.5%)",
+              venueSummary: "Deribit + Hyperliquid Perp Lock",
+              mtmPnlUsd: 712.5,
+              mtmPnlPct: 142.5,
+              optimalStopping: null,
+              pinRiskAlert: false,
+              pinRiskLabel: "Средний",
+              perpLock,
+            },
+          ],
+          gammaScalp,
+          sampleSaga,
+        }}
+      />
+    </>
   );
 }

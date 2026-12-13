@@ -17,7 +17,7 @@ export function CasesHeader() {
     <header className="cx-header">
       <Link className="cx-wordmark" href="/">Coin.im</Link>
       <nav aria-label="Main navigation">
-        <Link href="/">Cases</Link>
+        <Link href="/old">Cases</Link>
         <Link href="/blog">Crypto research</Link>
       </nav>
     </header>

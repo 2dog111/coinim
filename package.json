@@ -8,6 +8,10 @@
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
+    "test:pbt": "tsx --test tests/pbt.test.ts",
+    "test:dst": "tsx --test tests/dst.test.ts",
+    "test:contracts": "tsx --test tests/contracts.test.ts",
+    "test:security": "tsx --test tests/security.test.ts",
     "lint": "eslint .",
     "coin:compile": "node scripts/coin/compile.cjs",
     "coin:test": "node tests/coin/contract.cjs && npx tsx --test tests/coin-sale-math.test.ts"
@@ -23,13 +27,17 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "apca-w3": "^0.1.9",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.0",
+    "fast-check": "^4.11.0",
     "ganache": "^7.9.2",
     "solc": "^0.8.38",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3"
   }

@@ -1,0 +1,67 @@
+{
+  "vintage": "2026-12-13",
+  "venues": {
+    "polymarket_v2": {
+      "collateral": "pUSD",
+      "eip712Version": "2",
+      "booksMaxChunkConservative": 50,
+      "dec14Breaking": {
+        "requireMarketWithAssetIdOnDataOrders": true,
+        "removedFields": ["associate_trades"]
+      },
+      "tickSizeThresholdHigh": "0.96",
+      "tickSizeThresholdLow": "0.04",
+      "fineTickSize": "0.001",
+      "normalTickSize": "0.01",
+      "requiresTransferSingleBeforeSell": true
+    },
+    "kalshi_v2": {
+      "host": "external-api.kalshi.com",
+      "orderEndpoint": "/trade-api/v2/portfolio/events/orders",
+      "retiredOrderEndpoint": "/trade-api/v2/portfolio/orders",
+      "bidOnlyOrderbook": true,
+      "pricePrecision": 4,
+      "qtyPrecision": 2,
+      "wsPingIntervalSec": 10,
+      "nonRetryableErrors": ["open_rfq_limit_exceeded"]
+    },
+    "hyperliquid_hip4": {
+      "bookPrefix": "#",
+      "balancePrefix": "+",
+      "encodingFormula": "10 * outcome + side",
+      "priceMaxDecimals": 5,
+      "integerSharesOnly": true,
+      "autoSettled": true,
+      "maxSafeDeployerFeeScale": 2
+    },
+    "deribit": {
+      "mmpTimeUnit": "seconds",
+      "removedSummaryFields": ["estimated_liquidation_ratio", "estimated_liquidation_ratio_map"],
+      "emergencyCancelCreditReserve": 500,
+      "twoStepItmSettlement": true,
+      "adlExemptPerps": ["BTC", "ETH", "SOL", "XRP", "HYPE", "AVAX", "TRX"]
+    },
+    "okx_v5": {
+      "mmpTimeUnit": "milliseconds",
+      "retiredWsPort": 8443,
+      "sbeProdDate": "2026-12-16",
+      "sbeSchemaId": 3,
+      "sbeTagBytes": 16,
+      "ctVal": { "BTC": "0.01", "ETH": "0.1" },
+      "wsPingIntervalSec": 15
+    },
+    "bybit_v5": {
+      "mmpTimeUnit": "milliseconds",
+      "euUsdtWindDownDate": "2026-12-14",
+      "settlementBlockWindowUtc": ["07:58", "08:05"],
+      "optionPublicWs": "wss://stream.bybit.com/v5/public/option"
+    },
+    "derive_v3": {
+      "mmpTimeUnit": "milliseconds",
+      "mmpFullUpsertRequired": true,
+      "retailBaseFeeUsd": "0.50",
+      "flushOnZeroSide": true,
+      "codes": { "minAmount": 11012, "mmpFrozen": 11015, "emptyProduct": 12001 }
+    }
+  }
+}
