@@ -34,6 +34,7 @@ import { UnifiedComparisonPanel } from "./UnifiedComparisonPanel";
 import { CrossMarketScanner } from "./CrossMarketScanner";
 import { RegimeCompass, type RegimeCompassData } from "./RegimeCompass";
 import { LifecycleAgentOps, type LifecycleOpsSnapshot } from "./LifecycleAgentOps";
+import { TelegramDaemonPanel } from "./TelegramDaemonPanel";
 
 type ThemeMode = "dark" | "light" | "high-contrast";
 
@@ -1121,6 +1122,9 @@ export function OptiFlowApp({
           }
           gexRegimeLabel={initialRegime.gex.regimeLabelRu}
         />
+
+        {/* Telegram Radar (@dronbanbot) & MILP Clever Arbitrage Sync Panel */}
+        <TelegramDaemonPanel asset={snapshot.asset} />
 
         {/* =================================================================
          * ZONE 3: AI AUTO-BUY AGENT SANDBOX (PHASE 2 CONTOUR)

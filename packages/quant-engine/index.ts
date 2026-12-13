@@ -7,3 +7,4 @@ export * from "./intent-parser";
 export * from "./optimizer";
 export * from "./cross-market";
 export * from "./advanced";
+export * from "./clever-arbitrage";

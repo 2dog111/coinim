@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>im.coin.optiflow-radar</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/npx</string>
+    <string>tsx</string>
+    <string>/Users/sergeiriazanov/Desktop/GeminiAi/coin-im-12-2026/packages/daemon/cli.ts</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/sergeiriazanov/Desktop/GeminiAi/coin-im-12-2026</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>TELEGRAM_BOT_MODE</key>
+    <string>shared_push_only</string>
+    <key>KALSHI_PERSONAL_MODE</key>
+    <string>1</string>
+    <key>DRY_RUN</key>
+    <string>true</string>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <false/>
+  <key>KeepAlive</key>
+  <false/>
+  <key>StartInterval</key>
+  <integer>45</integer>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/optiflow-radar.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/optiflow-radar.err.log</string>
+</dict>
+</plist>

@@ -48,3 +48,16 @@
 2. **Персистентность БД:** миграция `docs/migrations/001_double_entry_ledger.sql` готова, но runtime-леджер и список позиций работают in-memory до подключения PostgreSQL/SQLite.
 3. **Непроверенные легаси-модули:** старые файлы из предыдущего сайта (`app/chat-design.css`, `lib/forecasts-people.ts`, `app/home.tsx`, `lib/server.ts` и др.) сохранены для `/old` и архива статей без изменений; плановый аудит легаси-очереди отслеживается через `~/.claude/bin/audit-coverage.py`.
 4. **Мобильный Safari:** `390×844` проверен в Chromium-эмуляции Playwright, реальный iPhone / Mobile Safari (`ios-safari-qa`) не запускался.
+
+## Сессия аудита 2026-12-13 (Промт №5 — MILP Clever Arb + 2-Stage Radar + Telegram Bot API 10.5 `@dronbanbot`)
+
+- **Локальная Read-Only ревизия Mac:** подтверждены `~/antropic/eth-liq-watch-21-11-26`, `~/antropic/poly-scout-19-11-26`, `~/antropic/Dron-Ban-04-09-2026`. Выявлен критический конфликт: `Dron-Ban` держит активный `getUpdates`-опросчик на `@dronbanbot`, поэтому в `packages/telegram/bot-api-105.ts` внедрён жёсткий режим `shared_push_only` (запрет `getUpdates` с ошибкой `SHARED_BOT_GETUPDATES_FORBIDDEN`).
+- **Новые проверенные модули:**
+  - `packages/quant-engine/clever-arbitrage/*` (MILP-сетка разрывов `[0..3*S0]`, 5 связок, `NegRisk Partition Completeness Guard`, Polymarket V2/V3 Router, 4 фильтра анти-бумажного арбитража).
+  - `packages/telegram/*` (Bot API 10.5 `<blockquote expandable>`, `copy_text`, `style`, `has_topic_sidebar`, белый список `TELEGRAM_ALLOWED_USER_IDS`, дедупликация `sha256`).
+  - `packages/daemon/*` + `scripts/launchd/im.coin.optiflow-radar.plist` (2-ступенчатый радар, NTP Clock-Drift Watchdog `>500ms`, пул публичных RPC из `eth-liq-watch`).
+  - `app/api/scan/clever-arb/route.ts`, `app/api/daemon/status/route.ts`, `app/optiflow/TelegramDaemonPanel.tsx`.
+- **Доказательства:**
+  - `npm run typecheck && npm run lint && npm test && npm run test:pbt && npm run test:dst && npm run test:contracts && npm run test:security && npm run build` — **90/90 PASS**, exit code `0`.
+  - Живой E2E `[SELF-TEST]` отправлен в `@dronbanbot` (`message_id: 287`, `shared_push_only`, NTP drift `83 ms`, `.env.local` в `.gitignore` с `chmod 600`, 0 утечек секретов).
+  - Playwright проверка `TelegramDaemonPanel` — `0` ошибок консоли, `0px` переполнения, `CLS = 0.0144`.
