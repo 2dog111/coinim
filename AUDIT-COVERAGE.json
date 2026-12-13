@@ -15,6 +15,13 @@
    "lines": 124,
    "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
   },
+  "app/api/daemon/status/route.ts": {
+   "blob": "17fdc3223a4b78b49566163d07eb1375e83100bb",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 62,
+   "note": "Prompt #5 MILP clever arb, Telegram Bot API 10.5, 2-stage radar & live self-test verified (90/90 tests)"
+  },
   "app/api/intent/route.ts": {
    "blob": "4afc98f1b0e8eecfe60d373f45da322762a1dddd",
    "by": "antigravity",
@@ -64,6 +71,13 @@
    "lines": 85,
    "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
   },
+  "app/api/scan/clever-arb/route.ts": {
+   "blob": "503984af663a907c40b231a5fad571cebb354dbc",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 131,
+   "note": "Prompt #5 MILP clever arb, Telegram Bot API 10.5, 2-stage radar & live self-test verified (90/90 tests)"
+  },
   "app/api/scan/cross-market/route.ts": {
    "blob": "f65ec2731c9d6e55057ebd2e85d9284906781465",
    "by": "antigravity",
@@ -107,11 +121,11 @@
    "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
   },
   "app/optiflow/OptiFlowApp.tsx": {
-   "blob": "72227275e3f660b65f4ee72dd7d2a308246f5ce0",
+   "blob": "01cf6142b02c22facd11942b7b3c4850c0803dfa",
    "by": "antigravity",
    "date": "2026-12-13",
-   "lines": 1168,
-   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+   "lines": 1172,
+   "note": "Prompt #5 MILP clever arb, Telegram Bot API 10.5, 2-stage radar & live self-test verified (90/90 tests)"
   },
   "app/optiflow/PayoffVisualizer.tsx": {
    "blob": "c126ada2e8ad987449685fcb864079cd553ae53b",
@@ -126,6 +140,13 @@
    "date": "2026-12-13",
    "lines": 232,
    "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/optiflow/TelegramDaemonPanel.tsx": {
+   "blob": "e415f4578f692feafde4fc5000e5fa1fa085e899",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 199,
+   "note": "Prompt #5 MILP clever arb, Telegram Bot API 10.5, 2-stage radar & live self-test verified (90/90 tests)"
   },
   "app/optiflow/TermTooltip.tsx": {
    "blob": "ae0d84aa21384d1b256c175b76a6dd6843749ac7",
@@ -189,6 +210,27 @@
    "date": "2026-12-13",
    "lines": 55,
    "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/daemon/cli.ts": {
+   "blob": "c1d13fd3981b893f25a31044ace59d6f3b2413da",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 116,
+   "note": "Prompt #5 MILP clever arb, Telegram Bot API 10.5, 2-stage radar & live self-test verified (90/90 tests)"
+  },
+  "packages/daemon/index.ts": {
+   "blob": "879433219cd1c3c0509c9eb4458ead32d7799ac4",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 1,
+   "note": "Prompt #5 MILP clever arb, Telegram Bot API 10.5, 2-stage radar & live self-test verified (90/90 tests)"
+  },
+  "packages/daemon/radar.ts": {
+   "blob": "e2aa2a3559fd13f97359a4764a814d486343b383",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 259,
+   "note": "Prompt #5 MILP clever arb, Telegram Bot API 10.5, 2-stage radar & live self-test verified (90/90 tests)"
   },
   "packages/execution-engine/dst-simulator.ts": {
    "blob": "1a4d148b2000db279345a972acecb9cc5d46c176",
@@ -344,6 +386,48 @@
    "lines": 224,
    "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
   },
+  "packages/quant-engine/clever-arbitrage/filters.ts": {
+   "blob": "ec34ebffe20ffb764150047c4fa167047df8ad1d",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 161,
+   "note": "Prompt #5 MILP clever arb, Telegram Bot API 10.5, 2-stage radar & live self-test verified (90/90 tests)"
+  },
+  "packages/quant-engine/clever-arbitrage/index.ts": {
+   "blob": "4f0152c083519c66167b2e292642028177aa97f8",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 5,
+   "note": "Prompt #5 MILP clever arb, Telegram Bot API 10.5, 2-stage radar & live self-test verified (90/90 tests)"
+  },
+  "packages/quant-engine/clever-arbitrage/milp-solver.ts": {
+   "blob": "56e116dd26eb87571dd1df369270d97abfef63e8",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 321,
+   "note": "Prompt #5 MILP clever arb, Telegram Bot API 10.5, 2-stage radar & live self-test verified (90/90 tests)"
+  },
+  "packages/quant-engine/clever-arbitrage/polymarket-router.ts": {
+   "blob": "b9d621d2becb78a15fa1bc83ccbf15ebc28fd371",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 66,
+   "note": "Prompt #5 MILP clever arb, Telegram Bot API 10.5, 2-stage radar & live self-test verified (90/90 tests)"
+  },
+  "packages/quant-engine/clever-arbitrage/prescreeners.ts": {
+   "blob": "4a4bddc3c9a7c1531dfdc420058b295d6a45730a",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 544,
+   "note": "Prompt #5 MILP clever arb, Telegram Bot API 10.5, 2-stage radar & live self-test verified (90/90 tests)"
+  },
+  "packages/quant-engine/clever-arbitrage/types.ts": {
+   "blob": "7d71e27b81b0a98c55abc4a8020afebe9bf0c6e4",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 132,
+   "note": "Prompt #5 MILP clever arb, Telegram Bot API 10.5, 2-stage radar & live self-test verified (90/90 tests)"
+  },
   "packages/quant-engine/cross-market/compatibility.ts": {
    "blob": "23fa40932a9d07550ebf47414ace23c64424ce3b",
    "by": "antigravity",
@@ -394,11 +478,11 @@
    "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
   },
   "packages/quant-engine/index.ts": {
-   "blob": "30340ccc524ededa44197cf3db96ce3ec956fd0e",
+   "blob": "14f5e29bc21ed68c86dbe4985390fbe3f2a56cec",
    "by": "antigravity",
    "date": "2026-12-13",
-   "lines": 9,
-   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+   "lines": 10,
+   "note": "Prompt #5 MILP clever arb, Telegram Bot API 10.5, 2-stage radar & live self-test verified (90/90 tests)"
   },
   "packages/quant-engine/intent-parser.ts": {
    "blob": "1be51ea0ad290a19e24456a71aeeaa32d1c4bd5a",
@@ -462,6 +546,34 @@
    "date": "2026-12-13",
    "lines": 201,
    "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/telegram/bot-api-105.ts": {
+   "blob": "fd8aeea2678e183c30c651fa47327b246521c539",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 168,
+   "note": "Prompt #5 MILP clever arb, Telegram Bot API 10.5, 2-stage radar & live self-test verified (90/90 tests)"
+  },
+  "packages/telegram/cards.ts": {
+   "blob": "78f6223043240f0ebca1825771f0918e7a9ca5c2",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 172,
+   "note": "Prompt #5 MILP clever arb, Telegram Bot API 10.5, 2-stage radar & live self-test verified (90/90 tests)"
+  },
+  "packages/telegram/controller.ts": {
+   "blob": "48c40010145e832bb7a1085b89c57be0bdb94f74",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 276,
+   "note": "Prompt #5 MILP clever arb, Telegram Bot API 10.5, 2-stage radar & live self-test verified (90/90 tests)"
+  },
+  "packages/telegram/index.ts": {
+   "blob": "ec2bb90291819db7c530a2be56c305640b1a4ccc",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 3,
+   "note": "Prompt #5 MILP clever arb, Telegram Bot API 10.5, 2-stage radar & live self-test verified (90/90 tests)"
   },
   "scripts/deploy/deploy.sh": {
    "blob": "6af29b60371d8be4c7ff85cad4c07db88808d663",
