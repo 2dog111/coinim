@@ -1,7 +1,7 @@
 # AUDIT-LEDGER.md — coin.im (OptiFlow)
 
 <!-- audit-coverage:start -->
-**Покрытие аудита на 13.12.2026:** проверено 82 из 165 файлов кода (50 %), по строкам 55 %; частично 0; изменилось после проверки 0; не проверено 83. Считает `~/.claude/bin/audit-coverage.py status`; что дальше — `next`.
+**Покрытие аудита на 13.12.2026:** проверено 94 из 165 файлов кода (57 %), по строкам 65 %; частично 0; изменилось после проверки 0; не проверено 71. Считает `~/.claude/bin/audit-coverage.py status`; что дальше — `next`.
 <!-- audit-coverage:end -->
 
 Журнал проверок, найденных дефектов, исправлений, доказательств и открытых рисков проекта `coin.im` (`OptiFlow`, Next.js 16 + TypeScript + Institutional Quant/Risk/Execution/MCP).
@@ -61,3 +61,16 @@
   - `npm run typecheck && npm run lint && npm test && npm run test:pbt && npm run test:dst && npm run test:contracts && npm run test:security && npm run build` — **90/90 PASS**, exit code `0`.
   - Живой E2E `[SELF-TEST]` отправлен в `@dronbanbot` (`message_id: 287`, `shared_push_only`, NTP drift `83 ms`, `.env.local` в `.gitignore` с `chmod 600`, 0 утечек секретов).
   - Playwright проверка `TelegramDaemonPanel` — `0` ошибок консоли, `0px` переполнения, `CLS = 0.0144`.
+
+
+## 2026-12-13 — Полный перевод `/` на английский (стиль Горного), чистка нейрослопа, UI/UX стек, авто-обновление 60с и фикс OKX
+- **Область:** `app/layout.tsx`, `app/page.tsx`, `app/optiflow.css`, `app/optiflow/*.{ts,tsx}`, `app/api/lifecycle/positions/route.ts`, `lib/venues/*`, `lib/prediction-markets/*`, `lib/execution/*`, `packages/{quant-engine,lifecycle-engine,execution-engine}/*`, `tests/{quant-engine,prompt3-quant-lifecycle-execution}.test.ts`.
+- **Ключевые изменения и найденные баги:**
+  1. **100% английский публичный сайт (`/`):** переведены все UI-компоненты, метаданные (`<html lang="en">`), форматтеры (`en-US` + UTC) и все UI-тексты движков; проверка по всему `app/` и DOM `/` показала **0 символов кириллицы**. Парсер намерений `intent-parser.ts` по-прежнему понимает и EN, и RU.
+  2. **Стиль Горного + чистка нейрослопа:** убраны маркетинговые клише, шаблонные kickers/eyebrows над заголовками (`impeccable` craft-floor ban) и декоративные эмодзи-иконки; тексты переписаны на прямой разбор механики и чисел (`gorny_check.py --language en`: 0 стоп-слов).
+  3. **UI/UX стек (`impeccable`, `emil-design-eng`, `web-design-guidelines`, `vercel-react-best-practices`):** тема по умолчанию переведена на Light (с сохранением переключателя `Light / Dark / HC` через `useSyncExternalStore` без лишних рендеров); добавлены `--ease-out`, `:active { transform: scale(0.97) }`, `prefers-reduced-motion`, `overscroll-behavior: contain`, skip-link, явный `transition-[width]`; исправлено схлопывание шапки на `1440px` (1 строка `69px`, `0px` перекрытий). `impeccable detect --json --changed` вернул `[]`.
+  4. **Авто-обновление котировок каждые 60 секунд:** `OptiFlowApp.tsx` обновляет данные каждые 60с только при видимой вкладке (`visibilityState === "visible"`), с кнопкой паузы `Auto 60s` / `Paused` и мгновенным `Live X/10` поверх серверного кэша 15–25с.
+  5. **Фикс аномальных стаб-асков OKX/CEX (`lib/venues/adapters/cex.ts`):** добавлен `sanitizeOptionUsdPrice` по границам отсутствия арбитража (`Call <= spot`, `Put <= strike`), отсекающий мусорные ордера вроде `askPx = 1200 BTC`.
+- **Доказательства проверок:**
+  - `npm run typecheck && npm run lint && npm test && npm run test:pbt && npm run test:dst && npm run test:contracts && npm run test:security && npm run build` — **EXIT 0** (все тесты зелёные, `395/395` страниц собраны).
+  - Playwright QA (`1440×900` Light/Dark/HC + `390×844` Chromium emulation): `cyrCount = 0`, `CLS = 0.00`, `overflowX = 0px`, `0` ошибок консоли/сети, Stale-WS блокирует CTA, Light APCA `105.5 / 81.1` (WCAG `19.09 / 7.71`), Dark APCA `99.4 / 63.4` (WCAG `16.56 / 8.58`), HC APCA `107.9 / 74.2` (WCAG `20.50 / 11.86`).
