@@ -112,18 +112,20 @@ async function fetchPredictionSnapshotOnDemand(
       });
     } else if (res?.status === "live_snapshot") {
       // Endpoint reachable (200) but currently 0 contracts matching asset
-      pmLiveCount += 1;
-      if (includeDemo && demoList.length > 0) {
+      const usingDemo = includeDemo && demoList.length > 0;
+      if (usingDemo) {
         pmContracts.push(...demoList);
+      } else {
+        pmLiveCount += 1;
       }
       pmVenues.push({
         venueId: meta.id,
         venueName: meta.name,
         venueType: meta.type,
-        status: includeDemo && demoList.length > 0 ? "demo_snapshot" : "live_snapshot",
+        status: usingDemo ? "demo_snapshot" : "live_snapshot",
         latencyMs: res.latencyMs,
         liveContractCount: 0,
-        demoContractCount: includeDemo ? demoList.length : 0,
+        demoContractCount: usingDemo ? demoList.length : 0,
         note: res.note,
         fetchedAt: nowMs,
       });
@@ -223,8 +225,22 @@ export async function runOnDemandCrossMarketScan(input: {
       : {}),
   };
 
+  // Select nearest ATM option IV inside a 15–120d window rather than the first arbitrary row
+  let bestAtmDist = Infinity;
+  let bestAtmIv: number | null = null;
+  for (const c of optionsSnap.contracts) {
+    if (!c.markIv || c.markIv <= 0.15 || c.markIv > 3.0 || optionsSnap.spotUsd <= 0) continue;
+    const days = (c.expiryTimestampMs - nowMs) / 86_400_000;
+    if (days < 15 || days > 120) continue;
+    const dist = Math.abs(Math.log(c.strike / optionsSnap.spotUsd)) + Math.abs(days - 45) / 180;
+    if (dist < bestAtmDist) {
+      bestAtmDist = dist;
+      bestAtmIv = c.markIv;
+    }
+  }
   const atmIv =
-    optionsSnap.contracts.find((c) => c.markIv && c.markIv > 0.15)?.markIv ??
+    bestAtmIv ??
+    optionsSnap.contracts.find((c) => c.markIv && c.markIv > 0.15 && c.markIv <= 3.0)?.markIv ??
     (input.asset === "BTC" ? 0.58 : 0.705);
 
   const superReplicationLocks = scanSuperReplicationLocks({

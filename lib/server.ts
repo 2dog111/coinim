@@ -226,10 +226,11 @@ export async function readRequest(req: Request) {
       : "local";
   const now = Date.now();
   for (const [k, b] of buckets) if (b.until < now) buckets.delete(k);
+  if (!buckets.has(key) && buckets.size >= 5000) throw new Error("RATE");
   const bucket = buckets.get(key) || { count: 0, until: now + 60000 };
   bucket.count++;
   buckets.set(key, bucket);
-  if (bucket.count > 12 || buckets.size > 5000) throw new Error("RATE");
+  if (bucket.count > 12) throw new Error("RATE");
   const reader = req.body?.getReader();
   if (!reader) throw new Error("INPUT");
   let size = 0;
@@ -453,15 +454,20 @@ export async function handle(req: Request, analysis = false) {
           } catch (e) {
             const figures =
               e instanceof Error && e.message === "NARRATIVE_FIGURES";
-            if (!req.signal.aborted)
-              emit({
-                error: {
-                  code: figures ? "NARRATIVE_FIGURES" : "INTERRUPTED",
-                  message: figures
-                    ? "We couldn’t verify the explanation. Your calculated plan is still available. Try again."
-                    : "Connection interrupted. Your inputs are still here.",
-                },
-              });
+            if (!req.signal.aborted) {
+              try {
+                emit({
+                  error: {
+                    code: figures ? "NARRATIVE_FIGURES" : "INTERRUPTED",
+                    message: figures
+                      ? "We couldn’t verify the explanation. Your calculated plan is still available. Try again."
+                      : "Connection interrupted. Your inputs are still here.",
+                  },
+                });
+              } catch {
+                // Stream already closed/cancelled by client
+              }
+            }
           } finally {
             clearTimeout(timeout);
             controller.abort();

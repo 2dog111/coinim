@@ -41,6 +41,22 @@ function parseNum(v: unknown): number | null {
   return null;
 }
 
+/**
+ * No-arbitrage upper bound guard: a European Call cannot exceed spot,
+ * and a European Put cannot exceed its strike. Filters stub asks on DeFi/alt books.
+ */
+function sanitizeOptionUsdPrice(
+  priceUsd: number | null,
+  optionType: OptionType,
+  strike: number,
+  spotUsd: number,
+): number | null {
+  if (priceUsd === null || !Number.isFinite(priceUsd) || priceUsd <= 0) return null;
+  const maxPayoffUsd = optionType === "put" ? strike : spotUsd;
+  if (maxPayoffUsd > 0 && priceUsd > maxPayoffUsd * 1.02) return null;
+  return priceUsd;
+}
+
 function depthFromTop(askUsd: number, topSize: number): OrderBookLevel[] {
   const q = Math.max(0.5, topSize);
   return [
@@ -141,11 +157,12 @@ export async function fetchDeriveContracts(asset: SupportedAsset): Promise<Adapt
 
       const idx = parseNum(row.I);
       if (idx && idx > 0) spotUsd = idx;
+      const refSpot = idx ?? spotUsd ?? 0;
 
-      const ask = parseNum(row.a);
-      const bid = parseNum(row.b);
-      const mark = parseNum(row.M);
-      const effectiveAsk = ask && ask > 0 ? ask : mark;
+      const ask = sanitizeOptionUsdPrice(parseNum(row.a), optionType, strike, refSpot);
+      const bid = sanitizeOptionUsdPrice(parseNum(row.b), optionType, strike, refSpot);
+      const mark = sanitizeOptionUsdPrice(parseNum(row.M), optionType, strike, refSpot);
+      const effectiveAsk = ask ?? mark;
       if (!effectiveAsk || effectiveAsk <= 0) continue;
 
       const askAmt = parseNum(row.A) ?? 5;
@@ -250,10 +267,11 @@ export async function fetchParadexContracts(asset: SupportedAsset): Promise<Adap
 
       const idx = parseNum(row.underlying_price);
       if (idx && idx > 0) spotUsd = idx;
-      const ask = parseNum(row.ask);
-      const bid = parseNum(row.bid);
-      const mark = parseNum(row.mark_price);
-      const effectiveAsk = ask && ask > 0 ? ask : mark;
+      const refSpot = idx ?? spotUsd ?? 0;
+      const ask = sanitizeOptionUsdPrice(parseNum(row.ask), optionType, strike, refSpot);
+      const bid = sanitizeOptionUsdPrice(parseNum(row.bid), optionType, strike, refSpot);
+      const mark = sanitizeOptionUsdPrice(parseNum(row.mark_price), optionType, strike, refSpot);
+      const effectiveAsk = ask ?? mark;
       if (!effectiveAsk || effectiveAsk <= 0) continue;
 
       contracts.push({
@@ -289,7 +307,7 @@ export async function fetchParadexContracts(asset: SupportedAsset): Promise<Adap
         minLotUnderlying: asset === "BTC" ? 0.01 : 0.1,
         feeSchedule: meta.feeSchedule,
         dataStatus: "live",
-        statusNote: "REST polling fallback (WS требует SBE)",
+        statusNote: "REST polling fallback (WS requires SBE)",
         venueUrl: meta.url,
         updatedAtMs: nowMs,
       });
@@ -347,7 +365,8 @@ export async function fetchAevoContracts(asset: SupportedAsset): Promise<Adapter
 
       const idx = parseNum(row.index_price);
       if (idx && idx > 0) spotUsd = idx;
-      const mark = parseNum(row.mark_price);
+      const refSpot = idx ?? spotUsd ?? 0;
+      const mark = sanitizeOptionUsdPrice(parseNum(row.mark_price), optionType, strike, refSpot);
       if (!mark || mark <= 0) continue;
 
       const askEst = Number((mark * 1.015).toFixed(4));
@@ -435,15 +454,19 @@ export async function fetchCoincallContracts(asset: SupportedAsset): Promise<Ada
     for (const row of res.data ?? []) {
       const symbol = row.symbolName;
       const strike = parseNum(row.strike);
-      const expiryMs = parseNum(row.expiration);
+      const rawExpiry = parseNum(row.expiration);
+      const expiryMs = rawExpiry ? (rawExpiry < 1e12 ? rawExpiry * 1000 : rawExpiry) : null;
       const optionType: OptionType | null =
         row.optionType === 2 ? "put" : row.optionType === 1 ? "call" : null;
       if (!symbol || !strike || !expiryMs || !optionType || expiryMs <= nowMs) continue;
 
       const idx = parseNum(row.indexPrice);
       if (idx && idx > 0) spotUsd = idx;
-      const ask = parseNum(row.ask) ?? parseNum(row.markPrice);
-      const bid = parseNum(row.bid);
+      const refSpot = idx ?? spotUsd ?? 0;
+      const ask =
+        sanitizeOptionUsdPrice(parseNum(row.ask), optionType, strike, refSpot) ??
+        sanitizeOptionUsdPrice(parseNum(row.markPrice), optionType, strike, refSpot);
+      const bid = sanitizeOptionUsdPrice(parseNum(row.bid), optionType, strike, refSpot);
       if (!ask || ask <= 0) continue;
 
       contracts.push({

@@ -54,8 +54,8 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
             <span>{item.status}</span>
           </p>
           <h1>{item.title}</h1>
-          {item.body.map((paragraph) => (
-            <p key={paragraph.slice(0, 40)}>{paragraph}</p>
+          {item.body.map((paragraph, index) => (
+            <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>
           ))}
           {item.source ? (
             <p className="cx-source">

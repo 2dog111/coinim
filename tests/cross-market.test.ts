@@ -15,6 +15,7 @@ import {
   encodeHyperliquidHip4Outcome,
   extractPolymarketTokenIds,
   invertLimitlessYesBook,
+  parseCryptoQuestionTerms,
   parseKalshiOrderbookFp,
 } from "../lib/prediction-markets/parsers";
 import { buildAnchoredDemoContractsForVenue } from "../lib/venues/demo-snapshot";
@@ -263,4 +264,29 @@ test("Three-Leg Volatility Shield (Call $1800 + Put $1150 + PM Range @ 52c) elim
   assert.equal(shield.flatNetProfitUsd, 0);
   assert.equal(Math.round(shield.breakoutLowerUsd), 861);
   assert.equal(Math.round(shield.breakoutUpperUsd), 2089);
+});
+
+test("parseCryptoQuestionTerms handles <= / >= symbols, One-Touch with dates, and Decimal complements", () => {
+  const euroBelow = parseCryptoQuestionTerms("Will ETH close <= $900 on 2027-03-26?");
+  assert.equal(euroBelow?.asset, "ETH");
+  assert.equal(euroBelow?.direction, "below");
+  assert.equal(euroBelow?.payoffType, "european_close");
+  assert.equal(euroBelow?.strikePrice, 900);
+
+  const touchWithDate = parseCryptoQuestionTerms("Will BTC hit $35,000 before Jan 29?");
+  assert.equal(touchWithDate?.asset, "BTC");
+  assert.equal(touchWithDate?.payoffType, "one_touch_hit");
+  assert.equal(touchWithDate?.strikePrice, 35000);
+
+  const avaxAbove = parseCryptoQuestionTerms("AVAX >= $40 on Mar 26?");
+  assert.equal(avaxAbove?.asset, "AVAX");
+  assert.equal(avaxAbove?.direction, "above");
+
+  // Exact Decimal complement (1 - 0.14 = 0.86, 1 - 0.29 = 0.71) without float noise
+  const book = parseKalshiOrderbookFp({
+    yes_dollars: [["0.14", "100"]],
+    no_dollars: [["0.29", "100"]],
+  });
+  assert.equal(book.noAsks[0].price, 0.86);
+  assert.equal(book.yesAsks[0].price, 0.71);
 });

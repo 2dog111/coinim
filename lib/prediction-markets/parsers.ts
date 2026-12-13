@@ -1,8 +1,13 @@
+import Decimal from "decimal.js";
 import type {
   PayoffType,
   PredictionBookLevel,
   SupportedAsset,
 } from "@/packages/quant-engine";
+
+function complementProb(price: number): number {
+  return new Decimal(1).minus(new Decimal(price)).toDecimalPlaces(4).toNumber();
+}
 
 /**
  * Pure parser for Kalshi v2 orderbook_fp (decimal dollar strings, BIDS ONLY).
@@ -26,10 +31,10 @@ export function parseKalshiOrderbookFp(orderbookFp: {
   const yesBids = parseSide(orderbookFp.yes_dollars);
   const noBids = parseSide(orderbookFp.no_dollars);
 
-  // Kalshi returns BIDS ONLY: Best YES Ask = 1 - Best NO Bid
+  // Kalshi returns BIDS ONLY: Best YES Ask = 1 - Best NO Bid (exact Decimal arithmetic)
   const yesAsks: PredictionBookLevel[] = noBids
     .map((lvl) => ({
-      price: Number((1 - lvl.price).toFixed(4)),
+      price: complementProb(lvl.price),
       sizeShares: lvl.sizeShares,
     }))
     .filter((l) => l.price > 0 && l.price < 1)
@@ -37,7 +42,7 @@ export function parseKalshiOrderbookFp(orderbookFp: {
 
   const noAsks: PredictionBookLevel[] = yesBids
     .map((lvl) => ({
-      price: Number((1 - lvl.price).toFixed(4)),
+      price: complementProb(lvl.price),
       sizeShares: lvl.sizeShares,
     }))
     .filter((l) => l.price > 0 && l.price < 1)
@@ -89,11 +94,13 @@ export function invertLimitlessYesBook(
     .sort((a, b) => a.price - b.price);
 
   const noAsks = normYesBids
-    .map((b) => ({ price: Number((1 - b.price).toFixed(4)), sizeShares: b.sizeShares }))
+    .map((b) => ({ price: complementProb(b.price), sizeShares: b.sizeShares }))
+    .filter((l) => l.price > 0 && l.price < 1)
     .sort((a, b) => a.price - b.price);
 
   const noBids = normYesAsks
-    .map((a) => ({ price: Number((1 - a.price).toFixed(4)), sizeShares: a.sizeShares }))
+    .map((a) => ({ price: complementProb(a.price), sizeShares: a.sizeShares }))
+    .filter((l) => l.price > 0 && l.price < 1)
     .sort((a, b) => b.price - a.price);
 
   return { yesBids: normYesBids, yesAsks: normYesAsks, noBids, noAsks };
@@ -136,6 +143,8 @@ const ASSET_MATCHERS: Array<{ asset: SupportedAsset; regex: RegExp }> = [
   { asset: "HYPE", regex: /\b(hype|hyperliquid)\b/i },
   { asset: "BNB", regex: /\b(bnb)\b/i },
   { asset: "DOGE", regex: /\b(doge|dogecoin)\b/i },
+  { asset: "AVAX", regex: /\b(avax|avalanche)\b/i },
+  { asset: "TRX", regex: /\b(trx|tron)\b/i },
 ];
 
 /**
@@ -186,16 +195,19 @@ export function parseCryptoQuestionTerms(
   const isOneTouch = /\b(hit|touch|reach|dip\s+to|drop\s+to|fall\s+to|climb\s+to|before|by\s+any\s+time)\b/i.test(
     question,
   );
-  const isBelow = /\b(below|under|dip|drop|fall|less\s+than|<=|lower)\b/i.test(question);
-  const isAbove = /\b(above|over|exceed|reach|hit|higher|>=|more\s+than)\b/i.test(question);
+  const isExplicitClose = /\b(close|settle|finish|end)\b/i.test(question);
+  const isBelow =
+    /(<=|≤|<)/.test(question) ||
+    /\b(below|under|dip|drop|fall|less\s+than|at\s+or\s+below|lower)\b/i.test(question);
+  const isAbove =
+    /(>=|≥|>)/.test(question) ||
+    /\b(above|over|exceed|higher|at\s+or\s+above|more\s+than)\b/i.test(question);
 
   const direction: "below" | "above" =
     isBelow && !isAbove ? "below" : isAbove && !isBelow ? "above" : isBelow ? "below" : "above";
 
   const payoffType: PayoffType =
-    isOneTouch && !/\b(close|settle|end|on\s+[a-z]+\s+\d+)\b/i.test(question)
-      ? "one_touch_hit"
-      : "european_close";
+    isOneTouch && !isExplicitClose ? "one_touch_hit" : "european_close";
 
   return {
     asset,

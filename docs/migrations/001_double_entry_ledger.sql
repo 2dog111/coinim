@@ -38,22 +38,26 @@ CREATE TABLE IF NOT EXISTS ledger_outbox (
   published_at TIMESTAMPTZ
 );
 
+CREATE INDEX IF NOT EXISTS idx_journal_legs_entry_id ON journal_legs(entry_id);
+CREATE INDEX IF NOT EXISTS idx_ledger_outbox_unpublished ON ledger_outbox(outbox_id) WHERE published_at IS NULL;
+
 CREATE OR REPLACE FUNCTION verify_journal_entry_balanced()
 RETURNS TRIGGER AS $$
 DECLARE
-  unbalanced_count INTEGER;
+  unbalanced_entry BIGINT;
 BEGIN
-  SELECT COUNT(*) INTO unbalanced_count
+  SELECT t.entry_id INTO unbalanced_entry
   FROM (
-    SELECT currency_code, SUM(amount_minor) AS net_minor
+    SELECT entry_id, currency_code, SUM(amount_minor) AS net_minor
     FROM journal_legs
-    WHERE entry_id = COALESCE(NEW.entry_id, OLD.entry_id)
-    GROUP BY currency_code
+    WHERE entry_id IN (NEW.entry_id, OLD.entry_id)
+    GROUP BY entry_id, currency_code
     HAVING SUM(amount_minor) <> 0
-  ) t;
+  ) t
+  LIMIT 1;
 
-  IF unbalanced_count > 0 THEN
-    RAISE EXCEPTION 'Double-entry invariant violated for entry %', COALESCE(NEW.entry_id, OLD.entry_id);
+  IF unbalanced_entry IS NOT NULL THEN
+    RAISE EXCEPTION 'Double-entry invariant violated for entry %', unbalanced_entry;
   END IF;
   RETURN NULL;
 END;

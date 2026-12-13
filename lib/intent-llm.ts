@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  DEFAULT_REFERENCE_SPOTS,
   parseForecastDeterministic,
   type ForecastIntent,
   type SupportedAsset,
@@ -78,7 +79,11 @@ export async function parseForecastIntent(
     const content = payload.choices?.[0]?.message?.content;
     if (!content) return baseline;
 
-    const parsed = llmIntentSchema.safeParse(JSON.parse(content));
+    const cleaned = content
+      .trim()
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/i, "");
+    const parsed = llmIntentSchema.safeParse(JSON.parse(cleaned));
     if (!parsed.success) return baseline;
 
     const targetDate = new Date(
@@ -87,10 +92,16 @@ export async function parseForecastIntent(
       .toISOString()
       .slice(0, 10);
 
+    const resolvedSpot =
+      spotOverrides?.[parsed.data.asset] ??
+      (parsed.data.asset === baseline.asset
+        ? baseline.currentSpot
+        : DEFAULT_REFERENCE_SPOTS[parsed.data.asset]);
+
     return {
       ...baseline,
       ...parsed.data,
-      currentSpot: spotOverrides?.[parsed.data.asset] ?? baseline.currentSpot,
+      currentSpot: resolvedSpot,
       targetDate,
       parseSource: "llm",
     };
