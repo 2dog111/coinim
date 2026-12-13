@@ -15,6 +15,18 @@
    "lines": 124,
    "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
   },
+  "app/api/analyze/route.ts": {
+   "blob": "29e44ddeafdf053f407871b62c20491eccb154d5",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 5
+  },
+  "app/api/chat/route.ts": {
+   "blob": "97bff7b4f8e8e285f497f2217125db34e5153640",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 5
+  },
   "app/api/daemon/status/route.ts": {
    "blob": "17fdc3223a4b78b49566163d07eb1375e83100bb",
    "by": "antigravity",
@@ -83,6 +95,30 @@
    "date": "2026-12-13",
    "lines": 39,
    "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/api/status/route.ts": {
+   "blob": "b0a13ea430d9c7d43b75ba79458c5f29296b1fee",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 8
+  },
+  "app/api/traffic/[signal]/route.ts": {
+   "blob": "407beec274989af908efaef3ce7ff8108ad5fbef",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 21
+  },
+  "app/cases/[slug]/page.tsx": {
+   "blob": "37843b4194dc2444d9c1fae648e2af1bd5c6013e",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 73
+  },
+  "app/crypto-forecasts/page.tsx": {
+   "blob": "726e30e53734e073b2d2670242efc04cd690d96e",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 78
   },
   "app/layout.tsx": {
    "blob": "8b0f4e5538e0de9190e2b0d658b6451e8eb1160d",
@@ -189,6 +225,12 @@
    "lines": 148,
    "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
   },
+  "docs/migrations/001_double_entry_ledger.sql": {
+   "blob": "811870441679e8811420bbb621b2fba036274f99",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 70
+  },
   "lib/agent-advisor.ts": {
    "blob": "3e602472dc89fd2bffe228979b428559b5cb2c38",
    "by": "antigravity",
@@ -203,6 +245,24 @@
    "lines": 55,
    "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
   },
+  "lib/cases.ts": {
+   "blob": "f3a13b058b1f1f905bb909ea136d0a397c5e4cf8",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 53
+  },
+  "lib/coin-runtime.ts": {
+   "blob": "1424c40eb9a5fca719766eb5702e35d6c0000107",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 36
+  },
+  "lib/coin-sale.ts": {
+   "blob": "0359b593924f790f4f292ffde269a13d674fb9b8",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 16
+  },
   "lib/execution/paper-adapter.ts": {
    "blob": "d6fd04ccc2f1b237a6934595a145023ae74afba3",
    "by": "antigravity",
@@ -215,11 +275,41 @@
    "date": "2026-12-13",
    "lines": 149
   },
+  "lib/execution/types.ts": {
+   "blob": "830537b2f0df9f6f02bae74c38a91aeafa25d091",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 120
+  },
+  "lib/forecasts.ts": {
+   "blob": "8af903c4e9def78914ef98d79ae50bb246180f41",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 90
+  },
+  "lib/insights.ts": {
+   "blob": "49493878104d2d57b9eefa319ec7c59ec0b270a2",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 146
+  },
+  "lib/intent-llm.ts": {
+   "blob": "4b0fbf1286ce1f2d0eee2f639536ab8b317b4261",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 113
+  },
   "lib/prediction-markets/adapters.ts": {
    "blob": "752eae7adc7beec580b09647dcfc97184827dbbf",
    "by": "antigravity",
    "date": "2026-12-13",
    "lines": 582
+  },
+  "lib/prediction-markets/aggregator.ts": {
+   "blob": "458bafa3f397b070c2693c91ea0b203405535b7f",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 296
   },
   "lib/prediction-markets/demo-snapshot.ts": {
    "blob": "f83c3d503c77cf59eba8e8e7b90a006d1967f5f3",
@@ -227,17 +317,35 @@
    "date": "2026-12-13",
    "lines": 236
   },
+  "lib/prediction-markets/parsers.ts": {
+   "blob": "c7923c3f68c2bb258dac934ac30cb623cd2e1938",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 218
+  },
   "lib/prediction-markets/registry.ts": {
    "blob": "26ccb4777014c58c87a02be8e73862cb139646c4",
    "by": "antigravity",
    "date": "2026-12-13",
    "lines": 211
   },
+  "lib/server.ts": {
+   "blob": "3b336a462d689c75cde65f59aa07a2232a01e4ba",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 529
+  },
   "lib/venues/adapters/cex.ts": {
    "blob": "2dcd7b409a15097b066e5c60885b65264cc5c711",
    "by": "antigravity",
    "date": "2026-12-13",
    "lines": 850
+  },
+  "lib/venues/adapters/defi.ts": {
+   "blob": "b57dbd55cc3c77bbdfc9b416db6ac21f06972419",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 513
   },
   "lib/venues/aggregator.ts": {
    "blob": "ee6d8efc356bd82b0a9400f5b71cb547dbbab388",
@@ -612,6 +720,12 @@
    "date": "2026-12-13",
    "lines": 78,
    "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "tests/cross-market.test.ts": {
+   "blob": "e30cf60973cb7658830d8bcea1118a906a757701",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 292
   },
   "tests/prompt3-quant-lifecycle-execution.test.ts": {
    "blob": "771b49c1f5d76cb50d788a815352c982d46e7c3a",

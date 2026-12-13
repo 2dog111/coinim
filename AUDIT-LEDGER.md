@@ -1,7 +1,7 @@
 # AUDIT-LEDGER.md — coin.im (OptiFlow)
 
 <!-- audit-coverage:start -->
-**Покрытие аудита на 13.12.2026:** проверено 94 из 165 файлов кода (57 %), по строкам 65 %; частично 0; изменилось после проверки 0; не проверено 71. Считает `~/.claude/bin/audit-coverage.py status`; что дальше — `next`.
+**Покрытие аудита на 13.12.2026:** проверено 113 из 165 файлов кода (68 %), по строкам 72 %; частично 0; изменилось после проверки 0; не проверено 52. Считает `~/.claude/bin/audit-coverage.py status`; что дальше — `next`.
 <!-- audit-coverage:end -->
 
 Журнал проверок, найденных дефектов, исправлений, доказательств и открытых рисков проекта `coin.im` (`OptiFlow`, Next.js 16 + TypeScript + Institutional Quant/Risk/Execution/MCP).
@@ -74,3 +74,17 @@
 - **Доказательства проверок:**
   - `npm run typecheck && npm run lint && npm test && npm run test:pbt && npm run test:dst && npm run test:contracts && npm run test:security && npm run build` — **EXIT 0** (все тесты зелёные, `395/395` страниц собраны).
   - Playwright QA (`1440×900` Light/Dark/HC + `390×844` Chromium emulation): `cyrCount = 0`, `CLS = 0.00`, `overflowX = 0px`, `0` ошибок консоли/сети, Stale-WS блокирует CTA, Light APCA `105.5 / 81.1` (WCAG `19.09 / 7.71`), Dark APCA `99.4 / 63.4` (WCAG `16.56 / 8.58`), HC APCA `107.9 / 74.2` (WCAG `20.50 / 11.86`).
+
+
+## 2026-12-13 — Аудит очередной порции (18 файлов: DeFi-адаптеры, PM парсеры/агрегатор, LLM-интент, SQL-миграция, legacy API и SEO)
+- **Проверенные файлы (18):** `lib/venues/adapters/defi.ts`, `lib/prediction-markets/parsers.ts`, `lib/prediction-markets/aggregator.ts`, `lib/intent-llm.ts`, `lib/execution/types.ts`, `lib/insights.ts`, `lib/server.ts`, `lib/cases.ts`, `lib/forecasts.ts`, `lib/coin-runtime.ts`, `lib/coin-sale.ts`, `docs/migrations/001_double_entry_ledger.sql`, `app/cases/[slug]/page.tsx`, `app/crypto-forecasts/page.tsx`, `app/api/traffic/[signal]/route.ts`, `app/api/status/route.ts`, `app/api/analyze/route.ts`, `app/api/chat/route.ts` (+ регрессионный тест в `tests/cross-market.test.ts`).
+- **Найденные и исправленные баги (8):**
+  1. `lib/venues/adapters/defi.ts`: отсутствовала верхняя безарбитражная граница цены (`Call <= spot`, `Put <= strike`) в адаптерах `Derive V3`, `Paradex`, `Aevo`, `Coincall`; у `Coincall` не нормализовался timestamp экспирации (секунды vs мс); осталась русская строка `statusNote` у `Paradex`. Добавлен `sanitizeOptionUsdPrice`, нормализация `expiration` и английский `statusNote`.
+  2. `lib/prediction-markets/parsers.ts`: использовалась IEEE-754 арифметика `1 - price` вместо `Decimal` в `parseKalshiOrderbookFp` и `invertLimitlessYesBook`. Переведено на `decimal.js` (`complementProb`).
+  3. `lib/prediction-markets/parsers.ts`: `\b` перед `<=`/`>=` никогда не срабатывал (вопросы вида `Will ETH close <= $900` ошибочно помечались как `above`); `on <Month> <Day>` перебивал явный `One-Touch` (`touch`/`hit`); в `ASSET_MATCHERS` отсутствовали `AVAX` и `TRX`. Исправлено и покрыто тестом.
+  4. `lib/prediction-markets/aggregator.ts`: `pmLiveCount` накручивался даже когда площадка отдавала 0 контрактов и падала в `demo_snapshot`; `atmIv` брался с первого попавшегося контракта вместо ближайшего ATM в окне 15–120д. Исправлено.
+  5. `lib/intent-llm.ts`: при смене `asset` через LLM без `spotOverrides[asset]` сохранялся спот дефолтного `ETH`; не очищались markdown-ограждения ```` ```json ```` перед `JSON.parse`. Исправлено через `DEFAULT_REFERENCE_SPOTS[asset]` и очистку code fence.
+  6. `docs/migrations/001_double_entry_ledger.sql`: триггер `verify_journal_entry_balanced()` проверял только `COALESCE(NEW.entry_id, OLD.entry_id)` и пропускал исходную запись при `UPDATE journal_legs SET entry_id = ...`; отсутствовали индексы `idx_journal_legs_entry_id` и `idx_ledger_outbox_unpublished`. Исправлено (`WHERE entry_id IN (NEW.entry_id, OLD.entry_id)` + индексы).
+  7. `lib/server.ts`: при >5000 уникальных IP `buckets.set()` сначала писал новую запись в `Map` и лишь потом бросал `RATE` (неограниченный рост памяти); `emit()` в `catch` при закрытом потоке мог выбросить необработанную ошибку. Исправлено.
+  8. `app/cases/[slug]/page.tsx`: ключ абзаца `paragraph.slice(0, 40)` мог давать дубликаты React key при совпадении префикса; заменён на `${index}-${paragraph.slice(0, 24)}`.
+- **Доказательства:** `npm run typecheck && npm run lint && npm test && npm run test:pbt && npm run test:dst && npm run test:contracts && npm run test:security && npm run build` — **EXIT 0** (91/91 unit/integration, 7/7 PBT, 500/500 DST, 4/4 contracts, 4/4 security, 395/395 страниц).
