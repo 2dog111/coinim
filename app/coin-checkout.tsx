@@ -63,9 +63,11 @@ export default function CoinCheckout({ config, value }: { config: SaleRuntime; v
   }, []);
   useEffect(() => { void Promise.resolve().then(() => refresh(account)); }, [account, chainId, config.coin, config.sale]);
   useEffect(() => {
-    const saved = sessionStorage.getItem(pendingKey); if (!saved || !account) return;
+    let saved: string | null = null;
+    try { saved = sessionStorage.getItem(pendingKey); } catch { return; }
+    if (!saved || !account) return;
     try { const pending = JSON.parse(saved) as Pending; if (pending.account.toLowerCase() === account.toLowerCase() && pending.chainId === 43114) void verify(pending); }
-    catch { sessionStorage.removeItem(pendingKey); }
+    catch { try { sessionStorage.removeItem(pendingKey); } catch {} }
   }, [account]);
   async function verify(pending: Pending) {
     setBusy("Purchase pending");
@@ -124,7 +126,7 @@ export default function CoinCheckout({ config, value }: { config: SaleRuntime; v
       sessionStorage.setItem(pendingKey, JSON.stringify(pending));await verify(pending);
     } catch (error) { setMessage(error instanceof Error ? error.message.slice(0, 180) : "Wallet request failed.");setBusy(""); }
   }
-  const label = busy || !account ? busy || "Connect wallet" : chainId !== 43114 ? "Switch to Avalanche" : allowance !== null && raw !== null && allowance < raw ? `Approve ${value} USDT` : `Buy COIN for ${value} USDT`;
+  const label = busy || !account ? busy || "Connect wallet" : chainId !== 43114 ? "Switch to Avalanche" : raw === null || raw === 0n ? "Enter a valid USDT amount" : allowance !== null && allowance < raw ? `Approve ${value} USDT` : `Buy COIN for ${value} USDT`;
   const disabled = !!busy || pendingUncertain || (account !== null && chainId === 43114 && (raw === null || raw === 0n || !coinRaw || inventory === null || paused || coinRaw > inventory || usdtBalance === null || raw > usdtBalance || avaxBalance === 0n));
   return <div className="live-checkout"><p>USDT · Avalanche C-Chain<br/>Network fees are paid in AVAX.</p><p>{account ? `Wallet: ${account.slice(0, 6)}…${account.slice(-4)}` : "Wallet not connected"}</p><p>USDT balance: {usdtBalance === null ? "—" : formatRaw(usdtBalance, 6)}<br/>Available COIN: {inventory === null ? "—" : formatRaw(inventory, 18)}</p><p>Approve → Buy → Receive</p><button type="button" className="copy-button" disabled={disabled} onClick={action}>{label}</button><p role="status" aria-live="polite">{message}</p>{confirmed && <p>{formatRaw(BigInt(confirmed.usdtRaw), 6)} USDT paid · {formatRaw(BigInt(confirmed.coinRaw), 18)} COIN received · {sharePercent(BigInt(confirmed.coinRaw))} of supply. <a href={`https://snowtrace.io/tx/${confirmed.hash}`} target="_blank" rel="noreferrer">View transaction ↗</a></p>}</div>;
 }

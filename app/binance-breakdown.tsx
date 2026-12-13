@@ -287,7 +287,7 @@ export default function BinanceBreakdown() {
             claims; transaction records, freezes and recovery are not merged.
           </p>
           <details>
-            <summary>Open 38 source entries</summary>
+            <summary>Open {sources.length} source entries</summary>
             <ol className="incident-source-list">
               {sources.map((source, index) => (
                 <SourceLink key={`${source[1]}-${index}`} source={source} />

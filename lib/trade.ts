@@ -116,7 +116,8 @@ export function calendarDate(months: number, now = new Date()) {
   const year = now.getFullYear(),
     month = now.getMonth() + months;
   const day = Math.min(now.getDate(), new Date(year, month + 1, 0).getDate());
-  return `${new Date(year, month, day).getFullYear()}-${String(new Date(year, month, day).getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  const target = new Date(year, month, day);
+  return `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 export function validateInputs(i: TradeInputs, now = new Date()) {
   const errors: string[] = [];

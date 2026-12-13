@@ -5,6 +5,8 @@ import {
   calibrateSsviSurface,
   computeDealerGexProfile,
   evaluateMertonJumpDiffusion,
+  type ForecastIntent,
+  type SupportedAsset,
 } from "@/packages/quant-engine";
 import {
   computeBinaryOptionGreeks,
@@ -22,7 +24,7 @@ import { TrafficSignals } from "./traffic-signals";
 import { recordPageVisit } from "@/lib/insights";
 import { getAggregatedMarket } from "@/lib/venues/aggregator";
 import { runOnDemandCrossMarketScan } from "@/lib/prediction-markets/aggregator";
-import { OptiFlowApp } from "./optiflow/OptiFlowApp";
+import { OptiFlowApp, type InitialScenarioParams } from "./optiflow/OptiFlowApp";
 import "./optiflow.css";
 
 export const dynamic = "force-dynamic";
@@ -34,20 +36,101 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export default async function HomePage() {
-  const [requestHeaders, requestCookies, initialSnapshot, initialCrossMarket] =
-    await Promise.all([
-      headers(),
-      cookies(),
-      getAggregatedMarket("ETH", { includeDemoFallback: true }),
-      runOnDemandCrossMarketScan({
-        asset: "ETH",
-        budgetUsd: 500,
-        targetPrice: 900,
-        horizonDays: 80,
-        includeDemoFallback: true,
-      }),
-    ]);
+const VALID_ASSETS = new Set<SupportedAsset>(["ETH", "BTC", "SOL", "XRP", "HYPE"]);
+
+function firstParam(
+  params: Record<string, string | string[] | undefined>,
+  key: string,
+): string | undefined {
+  const v = params[key];
+  return Array.isArray(v) ? v[0] : v;
+}
+
+function buildScenarioQueryText(params: {
+  asset: SupportedAsset;
+  targetPrice: number;
+  spotUsd: number;
+  horizonDays: number;
+  budgetUsd: number;
+}): string {
+  const verb = params.targetPrice < params.spotUsd ? "drops to" : "rises to";
+  const targetStr =
+    params.targetPrice < 10
+      ? `$${params.targetPrice.toFixed(2)}`
+      : `$${Math.round(params.targetPrice).toLocaleString("en-US")}`;
+  return `${params.asset} ${verb} ${targetStr} in ${params.horizonDays} days, budget $${Math.round(params.budgetUsd)}`;
+}
+
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const resolvedParams = searchParams ? await searchParams : {};
+  const rawAsset = firstParam(resolvedParams, "asset")?.toUpperCase() as
+    | SupportedAsset
+    | undefined;
+  const asset: SupportedAsset =
+    rawAsset && VALID_ASSETS.has(rawAsset) ? rawAsset : "ETH";
+
+  const rawDays = Number(firstParam(resolvedParams, "days"));
+  const horizonDays =
+    Number.isFinite(rawDays) && rawDays >= 1
+      ? Math.min(365, Math.max(1, Math.round(rawDays)))
+      : 80;
+
+  const rawBudget = Number(firstParam(resolvedParams, "budget"));
+  const budgetUsd =
+    Number.isFinite(rawBudget) && rawBudget >= 25
+      ? Math.min(250_000, Math.round(rawBudget))
+      : 500;
+
+  const rawSettle = firstParam(resolvedParams, "settle")?.toLowerCase();
+  const settlementPreference: ForecastIntent["settlementPreference"] =
+    rawSettle === "stablecoin" || rawSettle === "coin" ? rawSettle : "any";
+
+  const rawTarget = Number(firstParam(resolvedParams, "target"));
+  const explicitTarget =
+    Number.isFinite(rawTarget) && rawTarget > 0 ? rawTarget : null;
+
+  const [requestHeaders, requestCookies, initialSnapshot] = await Promise.all([
+    headers(),
+    cookies(),
+    getAggregatedMarket(asset, { includeDemoFallback: true }),
+  ]);
+
+  const targetPrice =
+    explicitTarget ??
+    (asset === "ETH"
+      ? 900
+      : Number(
+          (initialSnapshot.spotUsd * 0.68).toFixed(
+            initialSnapshot.spotUsd < 10 ? 2 : 0,
+          ),
+        ));
+
+  const initialCrossMarket = await runOnDemandCrossMarketScan({
+    asset,
+    budgetUsd,
+    targetPrice,
+    horizonDays,
+    includeDemoFallback: true,
+  });
+
+  const initialScenario: InitialScenarioParams = {
+    asset,
+    targetPrice,
+    horizonDays,
+    budgetUsd,
+    settlementPreference,
+    queryText: buildScenarioQueryText({
+      asset,
+      targetPrice,
+      spotUsd: initialSnapshot.spotUsd,
+      horizonDays,
+      budgetUsd,
+    }),
+  };
 
   const nowMs = initialSnapshot.updatedAtMs;
   const ssvi = calibrateSsviSurface(initialSnapshot.contracts, initialSnapshot.spotUsd, nowMs);
@@ -153,6 +236,7 @@ export default async function HomePage() {
       <OptiFlowApp
         initialSnapshot={initialSnapshot}
         initialCrossMarket={initialCrossMarket}
+        initialScenario={initialScenario}
         initialRegime={{
           gex,
           ssviSummary: {

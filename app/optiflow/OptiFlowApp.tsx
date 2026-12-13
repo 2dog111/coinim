@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
+  buildExecutionPlaybook,
+  buildMarketImpliedDistribution,
+  computeDealerGexProfile,
   defaultEarlyExitIvShift,
   optimizeContractsForIntent,
   parseForecastDeterministic,
@@ -36,6 +39,8 @@ import { CrossMarketScanner } from "./CrossMarketScanner";
 import { RegimeCompass, type RegimeCompassData } from "./RegimeCompass";
 import { LifecycleAgentOps, type LifecycleOpsSnapshot } from "./LifecycleAgentOps";
 import { TelegramDaemonPanel } from "./TelegramDaemonPanel";
+import { ImpliedDistributionPanel } from "./ImpliedDistributionPanel";
+import { ExecutionPlaybookPanel } from "./ExecutionPlaybookPanel";
 
 type ThemeMode = "light" | "dark" | "high-contrast";
 
@@ -84,18 +89,46 @@ const PRESETS = [
 
 const CHIP_ASSETS: SupportedAsset[] = ["ETH", "BTC", "SOL", "XRP", "HYPE"];
 
+export interface InitialScenarioParams {
+  asset: SupportedAsset;
+  targetPrice: number;
+  horizonDays: number;
+  budgetUsd: number;
+  settlementPreference: ForecastIntent["settlementPreference"];
+  queryText: string;
+}
+
 interface OptiFlowAppProps {
   initialSnapshot: AggregatedMarketSnapshot;
   initialCrossMarket: CrossMarketScanResult;
+  initialScenario?: InitialScenarioParams;
   initialRegime: RegimeCompassData;
   initialLifecycle: LifecycleOpsSnapshot;
 }
 
 const AUTO_REFRESH_MS = 60_000;
 
+function buildScenarioShareQuery(intent: ForecastIntent): string {
+  const params = new URLSearchParams();
+  params.set("asset", intent.asset);
+  params.set(
+    "target",
+    intent.currentSpot < 10
+      ? intent.targetPrice.toFixed(2)
+      : String(Math.round(intent.targetPrice)),
+  );
+  params.set("days", String(Math.round(intent.horizonDays)));
+  params.set("budget", String(Math.round(intent.budgetUsd)));
+  if (intent.settlementPreference !== "any") {
+    params.set("settle", intent.settlementPreference);
+  }
+  return params.toString();
+}
+
 export function OptiFlowApp({
   initialSnapshot,
   initialCrossMarket,
+  initialScenario,
   initialRegime,
   initialLifecycle,
 }: OptiFlowAppProps) {
@@ -106,21 +139,55 @@ export function OptiFlowApp({
   );
   const [proMode, setProMode] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(true);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   const [snapshot, setSnapshot] = useState<AggregatedMarketSnapshot>(initialSnapshot);
   const [crossMarket, setCrossMarket] = useState<CrossMarketScanResult | null>(initialCrossMarket);
   const [loadingMarket, setLoadingMarket] = useState(false);
   const [scanningCross, setScanningCross] = useState(false);
 
-  const [queryInput, setQueryInput] = useState(PRESETS[0].query);
-  const [intent, setIntent] = useState<ForecastIntent>(() =>
-    parseForecastDeterministic(PRESETS[0].query, {
+  const defaultQuery = initialScenario?.queryText ?? PRESETS[0].query;
+  const [queryInput, setQueryInput] = useState(defaultQuery);
+  const [intent, setIntent] = useState<ForecastIntent>(() => {
+    const base = parseForecastDeterministic(defaultQuery, {
       [initialSnapshot.asset]: initialSnapshot.spotUsd,
-    }),
-  );
+    });
+    if (!initialScenario) {
+      return {
+        ...base,
+        targetDate: new Date(
+          initialSnapshot.updatedAtMs + base.horizonDays * 86_400_000,
+        )
+          .toISOString()
+          .slice(0, 10),
+      };
+    }
+    return {
+      ...base,
+      asset: initialScenario.asset,
+      currentSpot: initialSnapshot.spotUsd,
+      targetPrice: initialScenario.targetPrice,
+      direction:
+        initialScenario.targetPrice < initialSnapshot.spotUsd
+          ? "bearish"
+          : "bullish",
+      horizonDays: initialScenario.horizonDays,
+      targetDate: new Date(
+        initialSnapshot.updatedAtMs + initialScenario.horizonDays * 86_400_000,
+      )
+        .toISOString()
+        .slice(0, 10),
+      budgetUsd: initialScenario.budgetUsd,
+      settlementPreference: initialScenario.settlementPreference,
+      rawQuery: initialScenario.queryText,
+    };
+  });
 
   const [ivShift, setIvShift] = useState<number>(() =>
-    defaultEarlyExitIvShift(initialSnapshot.spotUsd, 900),
+    defaultEarlyExitIvShift(
+      initialSnapshot.spotUsd,
+      initialScenario?.targetPrice ?? 900,
+    ),
   );
   const [activeCardIdx, setActiveCardIdx] = useState(0);
 
@@ -227,6 +294,87 @@ export function OptiFlowApp({
 
   const activeCard =
     optimization.cards[activeCardIdx] ?? optimization.cards[0] ?? null;
+
+  const activeGexRegime = useMemo(() => {
+    if (snapshot.asset === initialSnapshot.asset) {
+      return initialRegime.gex.regime;
+    }
+    return computeDealerGexProfile(snapshot.contracts, snapshot.spotUsd, {
+      nowMs: snapshot.updatedAtMs,
+    }).regime;
+  }, [
+    snapshot.asset,
+    snapshot.contracts,
+    snapshot.spotUsd,
+    snapshot.updatedAtMs,
+    initialSnapshot.asset,
+    initialRegime.gex.regime,
+  ]);
+
+  const impliedDistribution = useMemo(
+    () =>
+      buildMarketImpliedDistribution({
+        contracts: snapshot.contracts,
+        intent,
+        breakevenUsd: activeCard?.valuation.breakevenUsd ?? null,
+        nowMs: snapshot.updatedAtMs,
+      }),
+    [snapshot.contracts, snapshot.updatedAtMs, intent, activeCard],
+  );
+
+  const executionPlaybook = useMemo(
+    () =>
+      activeCard
+        ? buildExecutionPlaybook({
+            valuation: activeCard.valuation,
+            intent,
+            gexRegime: activeGexRegime,
+          })
+        : null,
+    [activeCard, intent, activeGexRegime],
+  );
+
+  const didMountUrlSyncRef = useRef(false);
+  useEffect(() => {
+    if (!didMountUrlSyncRef.current) {
+      didMountUrlSyncRef.current = true;
+      return;
+    }
+    try {
+      const qs = buildScenarioShareQuery(intent);
+      const nextUrl = `${window.location.pathname}?${qs}${window.location.hash}`;
+      window.history.replaceState(null, "", nextUrl);
+    } catch {
+      // Ignore history API restrictions
+    }
+  }, [
+    intent.asset,
+    intent.targetPrice,
+    intent.horizonDays,
+    intent.budgetUsd,
+    intent.settlementPreference,
+    intent,
+  ]);
+
+  const handleCopyScenarioLink = async () => {
+    const qs = buildScenarioShareQuery(intent);
+    const fullUrl = `${window.location.origin}${window.location.pathname}?${qs}`;
+    try {
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}?${qs}${window.location.hash}`,
+      );
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(fullUrl);
+      }
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2000);
+    }
+  };
 
   const leadContract = optimization.cards[0]?.valuation.contract ?? snapshot.contracts[0] ?? null;
   const activeOverride =
@@ -632,26 +780,37 @@ export function OptiFlowApp({
             </button>
           </form>
 
-          {/* Quick Presets */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>
-              Examples:
-            </span>
-            {PRESETS.map((preset) => (
-              <button
-                key={preset.label}
-                type="button"
-                onClick={() => void applyNaturalQuery(preset.query)}
-                className="of-touch px-3.5 py-2 rounded-full text-xs md:text-sm font-medium cursor-pointer transition-colors"
-                style={{
-                  background: "var(--bg-surface)",
-                  color: "var(--text-primary)",
-                  border: "1px solid var(--border-subtle)",
-                }}
-              >
-                {preset.label}
-              </button>
-            ))}
+          {/* Quick Presets + Shareable Permalink */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>
+                Examples:
+              </span>
+              {PRESETS.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => void applyNaturalQuery(preset.query)}
+                  className="of-touch px-3.5 py-2 rounded-full text-xs md:text-sm font-medium cursor-pointer transition-colors"
+                  style={{
+                    background: "var(--bg-surface)",
+                    color: "var(--text-primary)",
+                    border: "1px solid var(--border-subtle)",
+                  }}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void handleCopyScenarioLink()}
+              className="of-btn text-xs px-3.5 whitespace-nowrap"
+              title="Copy a direct URL for this exact asset, target, horizon, and budget"
+            >
+              {linkCopied ? "Link Copied" : "Copy Scenario Link"}
+            </button>
           </div>
 
           {/* Interactive Scenario Chips (<16ms local recalculation) */}
@@ -1093,6 +1252,21 @@ export function OptiFlowApp({
               ivShift={ivShift}
               onIvShiftChange={setIvShift}
               proMode={proMode}
+            />
+          ) : null}
+
+          <ImpliedDistributionPanel
+            distribution={impliedDistribution}
+            breakevenUsd={activeCard?.valuation.breakevenUsd ?? null}
+            proMode={proMode}
+          />
+
+          {executionPlaybook ? (
+            <ExecutionPlaybookPanel
+              playbook={executionPlaybook}
+              gexRegime={activeGexRegime}
+              asset={intent.asset}
+              spotUsd={intent.currentSpot}
             />
           ) : null}
 
