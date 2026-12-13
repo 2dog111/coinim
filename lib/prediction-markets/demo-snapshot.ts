@@ -111,7 +111,7 @@ export function buildDemoPredictionSnapshot(
       minOrderUsd: meta.minOrderUsd,
       minFeeUsd: meta.minFeeUsd,
       dataStatus: "demo_snapshot" as const,
-      statusNote: "DEMO SNAPSHOT — не реальный стакан (привязан к живому споту и IV)",
+      statusNote: "DEMO SNAPSHOT — indicative prices anchored to live spot & IV",
       marketUrl: meta.url,
       fetchedAt: nowMs,
     };
@@ -130,7 +130,7 @@ export function buildDemoPredictionSnapshot(
         expiryDate: exp103Date,
         payoffType: "european_close",
         oracleSource: "UMA / Binance 08:00 UTC Close",
-        resolutionRuleSummary: "Европейское закрытие 08:00 UTC (совместимо с опционами)",
+        resolutionRuleSummary: "European 08:00 UTC close (compatible with options)",
         ...makeBook(tailOverpriced, 1800),
       });
 
@@ -146,7 +146,7 @@ export function buildDemoPredictionSnapshot(
         expiryDate: exp75Date,
         payoffType: "european_close",
         oracleSource: "UMA / Binance 08:00 UTC Close",
-        resolutionRuleSummary: "Европейское закрытие 08:00 UTC",
+        resolutionRuleSummary: "European 08:00 UTC close",
         ...makeBook(Math.min(0.35, b75Low.europeanProb + 0.015), 2200),
       });
 
@@ -162,7 +162,7 @@ export function buildDemoPredictionSnapshot(
         expiryDate: exp103Date,
         payoffType: "one_touch_hit",
         oracleSource: "Binance 1m Low (One-Touch)",
-        resolutionRuleSummary: "Барьерный One-Touch: срабатывает при любом касании до экспирации",
+        resolutionRuleSummary: "One-Touch barrier: pays if price hits the level at any time before expiry",
         ...makeBook(Math.min(0.65, b103Low.oneTouchProb + 0.05), 1400),
       });
 
@@ -179,7 +179,7 @@ export function buildDemoPredictionSnapshot(
         expiryDate: exp75Date,
         payoffType: "range_bucket",
         oracleSource: "UMA / Binance 08:00 UTC Close",
-        resolutionRuleSummary: "Диапазонный контракт на закрытие внутри коридора в 08:00 UTC",
+        resolutionRuleSummary: "Range contract settling at 08:00 UTC inside the corridor",
         ...makeBook(0.49, 2500),
       });
     } else if (venueId === "predict_fun") {
@@ -195,7 +195,7 @@ export function buildDemoPredictionSnapshot(
         expiryDate: exp103Date,
         payoffType: "european_close",
         oracleSource: "UMA + Chainlink Data Streams",
-        resolutionRuleSummary: "Европейское закрытие 08:00 UTC (BNB Chain CLOB)",
+        resolutionRuleSummary: "European 08:00 UTC close (BNB Chain CLOB)",
         ...makeBook(Math.max(0.08, b103Low.europeanProb + 0.02), 950),
       });
     } else if (venueId === "opinion") {
@@ -211,7 +211,7 @@ export function buildDemoPredictionSnapshot(
         expiryDate: exp103Date,
         payoffType: "european_close",
         oracleSource: "Chainlink 12:00 UTC Close",
-        resolutionRuleSummary: "Закрытие 12:00 UTC (разрыв 4ч с опционами 08:00 UTC · Pin Risk)",
+        resolutionRuleSummary: "12:00 UTC close (4h gap vs 08:00 UTC options · Pin Risk)",
         ...makeBook(Math.min(0.48, b103High.europeanProb * 1.7), 600),
       });
     } else if (venueId === "hyperliquid_hip4" || venueId === "limitless" || venueId === "kalshi") {

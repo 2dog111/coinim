@@ -2,7 +2,7 @@ import Decimal from "decimal.js";
 import type { SettlementAnalysis, SettlementCurrency, SettlementType } from "./types";
 
 export const INVERSE_SETTLEMENT_WARNING =
-  "Оплата и выплата в ETH/BTC: при падении цены доходность в монете растет быстрее, но свободный залог в этой монете на счете дешевеет в долларах";
+  "Coin-margined (ETH/BTC) settlement: coin ROI rises faster in a selloff, but unencumbered coin collateral on the account loses USD value.";
 
 export interface NormalizeSettlementInput {
   settlementType: SettlementType;

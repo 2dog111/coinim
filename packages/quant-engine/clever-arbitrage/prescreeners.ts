@@ -15,11 +15,11 @@ export function computeOpportunityFingerprint(parts: string[]): string {
 
 function pickFiveKeyPoints(grid: PriceGridPoint[], spot0: number, lo: number, hi: number): PriceGridPoint[] {
   const targets = [
-    { spot: Math.max(0, lo * 0.7), label: "Сильный обвал" },
-    { spot: lo, label: "Нижняя граница" },
-    { spot: (lo + hi) / 2, label: "Центр / Джекпот" },
-    { spot: hi, label: "Верхняя граница" },
-    { spot: Math.max(hi * 1.35, spot0 * 1.4), label: "Ралли" },
+    { spot: Math.max(0, lo * 0.7), label: "Deep crash" },
+    { spot: lo, label: "Lower bound" },
+    { spot: (lo + hi) / 2, label: "Center / Jackpot" },
+    { spot: hi, label: "Upper bound" },
+    { spot: Math.max(hi * 1.35, spot0 * 1.4), label: "Rally" },
   ];
   return targets.map((t) => {
     let closest = grid[0];
@@ -224,7 +224,7 @@ export function screenButterflyBucketArb(input: ButterflyBucketInput): CleverArb
     fingerprint: fp,
     tier,
     strategyKind: "butterfly_x_pm_bucket",
-    title: `Бабочка ${input.asset} ${input.k1}/${input.k2}/${input.k3} × ${input.pmVenueName} NO [${input.k1}–${input.k3}]`,
+    title: `Butterfly ${input.asset} ${input.k1}/${input.k2}/${input.k3} × ${input.pmVenueName} NO [${input.k1}–${input.k3}]`,
     asset: input.asset,
     expiryDate: input.expiryDate,
     daysToExpiry: input.daysToExpiry,
@@ -240,7 +240,7 @@ export function screenButterflyBucketArb(input: ButterflyBucketInput): CleverArb
       priceUsd: new Decimal(l.leg.priceUsd).toFixed(4),
       costUsd: l.cashOutlayUsd.toFixed(2),
       feeUsd: l.feeUsd.toFixed(2),
-      roleNote: idx === 0 ? "Тонкая нога первой (PM NO)" : "Опционная Бабочка (хедж центра)",
+      roleNote: idx === 0 ? "Thin leg first (PM NO)" : "Option Butterfly (center hedge)",
     })),
     totalCapitalUsd: solved.totalCapitalUsd.toFixed(2),
     totalFeesUsd: solved.totalFeesUsd.toFixed(2),
@@ -273,17 +273,17 @@ export function screenButterflyBucketArb(input: ButterflyBucketInput): CleverArb
         tier === "REJECTED"
           ? [
               solved.rejectedByDiscreteOrFees
-                ? "Отброшено MILP: непрерывный LP в плюсе, но дискретные лоты и минимальные комиссии уводят в минус."
-                : "Не пройдены пороги Tier-A / Tier-B (микро-риск, EV или совместимость).",
+                ? "Rejected by MILP: continuous LP is positive, but discrete lot steps and minimum fee floors turn it negative."
+                : "Failed Tier-A / Tier-B thresholds (micro-risk, EV, or rule compatibility).",
             ]
           : [],
     },
     explanationRu:
       tier === "TIER_A_ZERO_LOSS"
-        ? `Перегретая корзина [${input.k1}–${input.k3}] на ${input.pmVenueName} полностью перекрывается Бабочкой на ${input.optionVenueName}: чистый плюс во всех точках сетки [0 .. ${Math.round(input.spot0 * 3)}].`
+        ? `Overpriced [${input.k1}–${input.k3}] bucket on ${input.pmVenueName} is covered by the ${input.optionVenueName} Butterfly: net profit across every grid point [0 .. ${Math.round(input.spot0 * 3)}].`
         : tier === "TIER_B_BOUNDED_MICRO_RISK"
-          ? `Квази-безрисковый треугольник в прямоугольнике: худшая просадка на узких плечах ограничена ${solved.worstRoiPct.toFixed(2)}% (вероятность <${probLoss.toFixed(1)}%), джекпот +${solved.maxRoiPct.toFixed(1)}%.`
-          : "Связка отбракована детерминированным MILP после учёта дискретных лотов и комиссий.",
+          ? `Bounded micro-risk lock: worst-case shoulder drawdown capped at ${solved.worstRoiPct.toFixed(2)}% (<${probLoss.toFixed(1)}% probability), center jackpot +${solved.maxRoiPct.toFixed(1)}%.`
+          : "Rejected by deterministic MILP after discrete lot rounding and venue fees.",
   };
 }
 
@@ -321,8 +321,8 @@ export function checkPartitionCompleteness(
   const hasUpperTail = buckets.some((b) => b.high === null || b.high === Infinity);
   const gaps: string[] = [];
 
-  if (!hasLowerTail) gaps.push("Отсутствует нижний хвост (< K_min) — риск невыплаты всех корзин.");
-  if (!hasUpperTail) gaps.push("Отсутствует верхний хвост (>= K_max / Other) — риск невыплаты всех корзин.");
+  if (!hasLowerTail) gaps.push("Missing lower tail (< K_min) — risk that all buckets expire $0.");
+  if (!hasUpperTail) gaps.push("Missing upper tail (>= K_max / Other) — risk that all buckets expire $0.");
 
   const sorted = [...buckets].sort((a, b) => (a.low ?? -1) - (b.low ?? -1));
   for (let i = 0; i < sorted.length - 1; i++) {
@@ -330,7 +330,7 @@ export function checkPartitionCompleteness(
     const nextLow = sorted[i + 1].low;
     if (curHigh === null) continue;
     if (nextLow === null || nextLow > curHigh + 0.01) {
-      gaps.push(`Дыра в разбиении между ${curHigh} и ${nextLow}`);
+      gaps.push(`Partition gap between ${curHigh} and ${nextLow}`);
     }
   }
 
@@ -393,7 +393,7 @@ export function evaluateNegRiskConvertArb(params: {
       netLockedCapitalUsd: "0.00",
       guaranteedMinNetUsd: "0.00",
       tier: "REJECTED",
-      blockReason: "NegRisk convertPositions требует покупки NO минимум по 2 корзинам (m >= 2).",
+      blockReason: "NegRisk convertPositions requires buying NO across at least 2 buckets (m >= 2).",
     };
   }
 
@@ -490,8 +490,8 @@ export function screenCalendarBarrierDominance(params: {
     guaranteedMinProfitPct: minProfitPct.toFixed(2),
     freeWindowDays,
     explanationRu: arbFound
-      ? `Нарушение временной монотонности барьера $${params.barrierUsd}: NO(${params.earlyExpiryDate}, ${params.earlyVenue}) + YES(${params.lateExpiryDate}, ${params.lateVenue}) = $${lockCost.toFixed(4)} < $1.00 → гарантия +${minProfitPct.toFixed(2)}% к ${params.earlyExpiryDate} + бесплатный билет на окно ${freeWindowDays} дн. (до +${new Decimal(2).minus(lockCost).div(lockCost).mul(100).toFixed(0)}%)!`
-      : `Инверсия барьера $${params.barrierUsd} не найдена (стоимость замка $${lockCost.toFixed(4)} >= $1.00).`,
+      ? `Calendar barrier inversion at $${params.barrierUsd}: NO(${params.earlyExpiryDate}, ${params.earlyVenue}) + YES(${params.lateExpiryDate}, ${params.lateVenue}) = $${lockCost.toFixed(4)} < $1.00 → +${minProfitPct.toFixed(2)}% floor by ${params.earlyExpiryDate} plus a free ${freeWindowDays}d window (up to +${new Decimal(2).minus(lockCost).div(lockCost).mul(100).toFixed(0)}%).`
+      : `No barrier inversion at $${params.barrierUsd} (lock cost $${lockCost.toFixed(4)} >= $1.00).`,
   };
 }
 

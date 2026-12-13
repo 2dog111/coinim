@@ -96,7 +96,7 @@ export function computeBinaryOptionGreeks(input: BinaryPositionInput): BinaryGre
         : "none";
 
   const pinRiskMessage = pinRiskAlert
-    ? `PIN RISK ALERT: спот в ${distanceToStrikePct.toFixed(1)}% от страйка $${strike} за ${hoursToExpiry.toFixed(0)}ч до экспирации (Δ=${positionDeltaUnderlying.toFixed(2)}, Γ=${positionGammaUnderlying.toFixed(4)}). Рекомендуется досрочное закрытие или Perp-стабилизация.`
+    ? `PIN RISK ALERT: spot is ${distanceToStrikePct.toFixed(1)}% from the $${strike} strike with ${hoursToExpiry.toFixed(0)}h left (Δ=${positionDeltaUnderlying.toFixed(2)}, Γ=${positionGammaUnderlying.toFixed(4)}). Close early or stabilize delta with a perp hedge.`
     : null;
 
   return {

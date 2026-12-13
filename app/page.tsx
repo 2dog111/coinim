@@ -28,9 +28,9 @@ import "./optiflow.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Coin.im · OptiFlow — Криптоопционы Топ-10, Кросс-рыночные Вилки и AI-Агент",
+  title: "Coin.im · OptiFlow — Crypto Options & Prediction Markets All-In Scanner",
   description:
-    "Институциональный агрегатор криптоопционов Топ-10 и рынков предсказаний Топ-10: поверхность SSVI, Merton Jump-Diffusion, GEX/Gamma Flip, Optimal Stopping, Perp Delta-Hedge и MCP 2026-07-28.",
+    "Compare all-in pricing across 10 crypto options exchanges and 10 prediction markets: L2 VWAP sweep, fee caps, SSVI surface, GEX walls, cross-market locks, and paper-trade policy checks.",
   alternates: { canonical: "/" },
 };
 
@@ -179,19 +179,19 @@ export default async function HomePage() {
             {
               id: "shadow-pos-1",
               mode: "SHADOW",
-              title: "Вилка Put Spread $1,000/$900 + Polymarket NO (103д)",
+              title: "Put Spread $1,000/$900 + Polymarket NO (103d)",
               venueSummary: "Binance Options + Polymarket Int",
               mtmPnlUsd: 22.1,
               mtmPnlPct: 4.42,
               optimalStopping: earlyExitDecision,
               pinRiskAlert: false,
-              pinRiskLabel: "Низкий (63 дн.)",
+              pinRiskLabel: "Low (63d)",
               perpLock: null,
             },
             {
               id: "shadow-pos-2",
               mode: "SHADOW",
-              title: "1,000 долей Binary Put $900 (экспирация через 24ч)",
+              title: "1,000 shares Binary Put $900 (24h to expiry)",
               venueSummary: "Polymarket Int · Binary Digital",
               mtmPnlUsd: 184.0,
               mtmPnlPct: 41.2,
@@ -204,13 +204,13 @@ export default async function HomePage() {
             {
               id: "shadow-pos-3",
               mode: "SHADOW",
-              title: "7.20 ETH Put $1,100 (глубоко ITM · спред 5.5%)",
+              title: "7.20 ETH Put $1,100 (deep ITM · 5.5% spread)",
               venueSummary: "Deribit + Hyperliquid Perp Lock",
               mtmPnlUsd: 712.5,
               mtmPnlPct: 142.5,
               optimalStopping: null,
               pinRiskAlert: false,
-              pinRiskLabel: "Средний",
+              pinRiskLabel: "Moderate",
               perpLock,
             },
           ],

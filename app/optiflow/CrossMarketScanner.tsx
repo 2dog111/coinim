@@ -6,7 +6,7 @@ import type {
   PmExecutionMode,
   SuperReplicationLock,
 } from "@/packages/quant-engine";
-import { formatDateRu, formatSignedPct, formatUsd } from "./format";
+import { formatDateEn, formatSignedPct, formatUsd, formatUtcTime } from "./format";
 
 interface CrossMarketScannerProps {
   scan: CrossMarketScanResult | null;
@@ -28,13 +28,7 @@ export function CrossMarketScanner({
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [inspectedLock, setInspectedLock] = useState<SuperReplicationLock | null>(null);
 
-  const snapshotTime = scan
-    ? new Intl.DateTimeFormat("ru-RU", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-      }).format(new Date(scan.snapshotAtMs))
-    : "—";
+  const snapshotTime = scan ? `${formatUtcTime(scan.snapshotAtMs)} UTC` : "—";
 
   const locks = (scan?.superReplicationLocks ?? []).filter(
     (l) => !strictCompatOnly || l.compatibility.score >= 85,
@@ -48,59 +42,49 @@ export function CrossMarketScanner({
 
   return (
     <section id="cross-market" className="scroll-mt-24 space-y-5" aria-labelledby="zone4-heading">
-      {/* Header + On-Demand Scan CTA */}
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p
-            className="text-xs font-semibold uppercase tracking-wider m-0"
-            style={{ color: "var(--accent-primary)" }}
-          >
-            Зона 4 · On-Demand Кросс-Рыночный Сканер (10 Опционов × 10 Прогнозов)
-          </p>
-          <h2 id="zone4-heading" className="text-2xl md:text-3xl font-semibold m-0 mt-1">
-            Сканер Вилок и Комбо (Опционы × Рынки предсказаний)
+        <div className="max-w-[70ch]">
+          <h2 id="zone4-heading" className="text-2xl md:text-3xl font-semibold m-0">
+            Cross-Market Arbitrage &amp; Combo Scanner
           </h2>
-          <p className="text-sm m-0 mt-1" style={{ color: "var(--text-secondary)" }}>
-            Запускается строго по запросу (без фоновых WebSocket, кэш 25с). Автоматически отсекает несовместимые пары One-Touch vs European и считает чистый Excess APY в режимах Taker и Maker.
+          <p className="text-sm m-0 mt-1.5" style={{ color: "var(--text-secondary)" }}>
+            Scans 10 options exchanges against 10 prediction markets on demand (25s server cache, no idle WebSocket drain). Blocks One-Touch vs European mismatches and ranks locks by Excess APY under both Taker and 0% Maker fees.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => onRunScan(true)}
-            disabled={scanning}
-            className="of-btn of-btn-primary px-5"
-          >
-            {scanning ? "Сканирую 20 площадок..." : "↻ Сканировать 20 площадок сейчас"}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => onRunScan(true)}
+          disabled={scanning}
+          className="of-btn of-btn-primary px-5"
+        >
+          {scanning ? "Scanning 20 venues…" : "Scan 20 Venues Now"}
+        </button>
       </div>
 
-      {/* Controls Strip: Snapshot Freshness + Taker/Maker Switch + Compatibility Filter */}
+      {/* Controls Strip */}
       <div className="of-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="of-badge of-badge-neutral of-mono">
-            Срез {snapshotTime}
+            Snapshot {snapshotTime}
           </span>
           {scan ? (
             <>
               <span className="of-badge of-badge-profit">
-                ● Опционы Live: {scan.optionsLiveCount}/10
+                Options Live: {scan.optionsLiveCount}/10
               </span>
               <span className="of-badge of-badge-profit">
-                ● Прогнозы Live: {scan.pmLiveCount}/10
+                Prediction Markets Live: {scan.pmLiveCount}/10
               </span>
             </>
           ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {/* Taker vs Maker Toggle */}
           <div
             className="inline-flex p-0.5 rounded-xl"
             role="group"
-            aria-label="Режим комиссий Taker или Maker"
+            aria-label="Fee assumption mode"
             style={{
               background: "var(--bg-surface-elevated)",
               border: "1px solid var(--border-subtle)",
@@ -116,7 +100,7 @@ export function CrossMarketScanner({
                 color: execMode === "taker" ? "var(--accent-primary-ink)" : "var(--text-secondary)",
               }}
             >
-              Taker (сейчас)
+              Taker (Instant)
             </button>
             <button
               type="button"
@@ -128,11 +112,10 @@ export function CrossMarketScanner({
                 color: execMode === "maker" ? "var(--accent-primary-ink)" : "var(--text-secondary)",
               }}
             >
-              Maker (лимиткой · 0%)
+              Maker (Limit · 0%)
             </button>
           </div>
 
-          {/* Compatibility Filter */}
           <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none of-touch px-2">
             <input
               type="checkbox"
@@ -140,20 +123,20 @@ export function CrossMarketScanner({
               onChange={(e) => setStrictCompatOnly(e.target.checked)}
               className="w-4 h-4"
             />
-            <span>Только чистые совпадения (≥85%)</span>
+            <span>Strict rule match only (≥85%)</span>
           </label>
         </div>
       </div>
 
-      {/* Top-10 Prediction Markets Honest Status Strip */}
+      {/* Top-10 Prediction Markets Status Strip */}
       {scan ? (
         <div className="of-surface rounded-2xl p-4 space-y-2.5">
-          <div className="flex items-center justify-between gap-2 text-xs">
+          <div className="flex items-center justify-between gap-2 text-xs flex-wrap">
             <strong style={{ color: "var(--text-secondary)" }}>
-              Статус Топ-10 рынков предсказаний (On-Demand · таймаут 4000мс)
+              Prediction Market Feed Status (4s fan-out timeout)
             </strong>
             <span style={{ color: "var(--text-muted)" }}>
-              Без смешивания One-Touch и European
+              One-Touch and European payoffs are never mixed
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -166,21 +149,21 @@ export function CrossMarketScanner({
                     : v.status === "auth_required"
                       ? "of-badge-warn"
                       : "of-badge-neutral";
-              const dot =
+              const label =
                 v.status === "live_snapshot"
-                  ? "● Live"
+                  ? "Live"
                   : v.status === "demo_snapshot"
-                    ? "⚑ Demo"
+                    ? "Demo"
                     : v.status === "auth_required"
-                      ? "🔒 Auth/BYOK"
-                      : "⊘ Off";
+                      ? "Auth/BYOK"
+                      : "Offline";
               return (
                 <span
                   key={v.venueId}
                   title={v.note}
                   className={`of-badge ${badgeClass}`}
                 >
-                  {v.venueName} · {dot}
+                  {v.venueName} · {label}
                   {v.latencyMs ? ` (${v.latencyMs}ms)` : ""}
                 </span>
               );
@@ -189,14 +172,14 @@ export function CrossMarketScanner({
         </div>
       ) : null}
 
-      {/* 1. Super-Replication Locks («Вилка + Джекпот золотой середины») */}
+      {/* 1. Super-Replication Locks */}
       <div className="space-y-3">
         <h3 className="text-base md:text-lg font-semibold m-0">
-          Суперрепликация: «Вилка + Джекпот золотой середины» ({locks.length})
+          Super-Replication Locks: Spread + Prediction Market NO ({locks.length})
         </h3>
         {locks.length === 0 ? (
           <div className="of-surface rounded-2xl p-5 text-sm" style={{ color: "var(--text-secondary)" }}>
-            В текущем срезе чистых вилок выше порога совместимости не найдено. Попробуйте переключить режим на <strong>Maker (лимиткой · 0%)</strong> или ослабить фильтр совместимости.
+            No locks clear the current fee and compatibility threshold. Switch to <strong>Maker (Limit · 0%)</strong> or relax the rule-match filter to inspect quasi-arbitrage pairs.
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -220,30 +203,32 @@ export function CrossMarketScanner({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="of-badge of-badge-profit">
-                          ↗ Вилка + Джекпот середины
+                          Lock + Middle Jackpot
                         </span>
                         <span className={`of-badge ${compatClass}`}>
-                          Совместимость: {lock.compatibility.score}%
+                          Rule Match: {lock.compatibility.score}%
                         </span>
                         {lock.isTailReversionWindow ? (
                           <span className="of-badge of-badge-warn">
-                            ▲ Окно перекоса ~30 мин
+                            ~30m Tail Window
                           </span>
                         ) : null}
                       </div>
                       {lock.pmDataStatus !== "live_snapshot" || lock.optionDataStatus !== "live" ? (
-                        <span className="of-badge of-badge-demo">⚑ DEMO SNAPSHOT</span>
+                        <span className="of-badge of-badge-demo">DEMO SNAPSHOT</span>
                       ) : (
-                        <span className="of-badge of-badge-profit">● Live</span>
+                        <span className="of-badge of-badge-profit">Live</span>
                       )}
                     </div>
 
                     <h4 className="text-base font-semibold m-0">{lock.title}</h4>
 
-                    {/* Clear 2-Leg Scheme */}
                     <div className="flex flex-wrap gap-2 text-xs">
-                      <span className="of-badge of-badge-neutral of-num whitespace-normal text-left">
-                        Нога 1: {lock.optionVenueName}{" "}
+                      <span
+                        className="of-badge of-badge-neutral of-num text-left"
+                        style={{ whiteSpace: "normal" }}
+                      >
+                        Leg 1: {lock.optionVenueName}{" "}
                         {lock.kind === "bearish_put_spread_pm_no" ? "Put" : "Call"} Spread $
                         {lock.upperStrike}/${lock.lowerStrike} ·{" "}
                         {(
@@ -253,12 +238,14 @@ export function CrossMarketScanner({
                         ).toFixed(1)}
                         ¢
                       </span>
-                      <span className="of-badge of-badge-neutral of-num whitespace-normal text-left">
-                        Нога 2: {lock.pmVenueName} NO · {(lock.pmNoPrice * 100).toFixed(1)}¢
+                      <span
+                        className="of-badge of-badge-neutral of-num text-left"
+                        style={{ whiteSpace: "normal" }}
+                      >
+                        Leg 2: {lock.pmVenueName} NO · {(lock.pmNoPrice * 100).toFixed(1)}¢
                       </span>
                     </div>
 
-                    {/* 4 Large Numbers on First Level */}
                     <div
                       className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-xl of-num"
                       style={{
@@ -268,7 +255,7 @@ export function CrossMarketScanner({
                     >
                       <div>
                         <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                          Мин. гарантия
+                          Floor Return
                         </div>
                         <div
                           className="text-base font-semibold mt-0.5"
@@ -288,7 +275,7 @@ export function CrossMarketScanner({
 
                       <div>
                         <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                          Джекпот середины
+                          Middle Jackpot
                         </div>
                         <div
                           className="text-base font-semibold mt-0.5"
@@ -303,30 +290,29 @@ export function CrossMarketScanner({
 
                       <div>
                         <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                          Капитал / Замок
+                          Capital / Lock Cost
                         </div>
                         <div className="text-base font-semibold mt-0.5">
                           {formatUsd(lock.requiredCapitalUsd, 0)}
                         </div>
                         <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                          Цена {(econ.lockCost * 100).toFixed(2)}¢ / $1
+                          {(econ.lockCost * 100).toFixed(2)}¢ / $1
                         </div>
                       </div>
 
                       <div>
                         <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                          Запас прочности
+                          Buffer to BE
                         </div>
                         <div className="text-base font-semibold mt-0.5">
                           {((1 - econ.lockCost) * 100).toFixed(1)}¢
                         </div>
                         <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                          до {formatDateRu(lock.expiryDate)}
+                          by {formatDateEn(lock.expiryDate)}
                         </div>
                       </div>
                     </div>
 
-                    {/* Compatibility Warning if Quasi-Arbitrage */}
                     {lock.compatibility.status === "QUASI_ARBITRAGE" ? (
                       <div
                         className="rounded-xl p-2.5 text-xs"
@@ -335,11 +321,10 @@ export function CrossMarketScanner({
                           color: "var(--signal-warn)",
                         }}
                       >
-                        ▲ {lock.compatibility.headline}
+                        {lock.compatibility.headline}
                       </div>
                     ) : null}
 
-                    {/* Expandable Details (Legging Order + Formulas) */}
                     <div>
                       <button
                         type="button"
@@ -348,8 +333,8 @@ export function CrossMarketScanner({
                         style={{ color: "var(--accent-primary)" }}
                       >
                         {isExpanded
-                          ? "Скрыть порядок ног и расчет"
-                          : "Как это посчитано и порядок ног (Legging Risk)"}
+                          ? "Hide execution order & fee math"
+                          : "Legging order & Taker vs Maker breakdown"}
                       </button>
                       {isExpanded ? (
                         <div
@@ -361,12 +346,12 @@ export function CrossMarketScanner({
                           }}
                         >
                           <div>
-                            <strong style={{ color: "var(--text-primary)" }}>Порядок входа:</strong>{" "}
+                            <strong style={{ color: "var(--text-primary)" }}>Execution order:</strong>{" "}
                             {lock.leggingOrder}
                           </div>
                           <div>
                             <strong style={{ color: "var(--text-primary)" }}>
-                              Сравнение Taker vs Maker:
+                              Taker vs Maker:
                             </strong>{" "}
                             Taker = {(lock.economics.taker.lockCost * 100).toFixed(2)}¢ (
                             {formatSignedPct(lock.economics.taker.guaranteedMinProfitPct, 2)}), Maker ={" "}
@@ -391,14 +376,14 @@ export function CrossMarketScanner({
                       onClick={() => setInspectedLock(lock)}
                       className="of-btn text-xs"
                     >
-                      Разобрать на графике
+                      Inspect Payoff Zones
                     </button>
                     <button
                       type="button"
                       onClick={() => onInspectLockInAgent(lock)}
                       className="of-btn of-btn-primary text-xs"
                     >
-                      Подготовить в Агенте
+                      Open in Ticket Drawer
                     </button>
                   </div>
                 </article>
@@ -408,16 +393,15 @@ export function CrossMarketScanner({
         )}
       </div>
 
-      {/* 2. Three-Leg Volatility Shield («Щит Волатильности») + Dutch Books + Tail Signals */}
+      {/* 2. Three-Leg Volatility Shield + Dutch Books + Tail Signals */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* 3-Leg Volatility Shield */}
         <div className="of-surface rounded-2xl p-5 space-y-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span className="of-badge of-badge-neutral">◆ Трехногий «Щит Волатильности»</span>
+            <span className="of-badge of-badge-neutral">3-Leg Volatility Shield</span>
             {shields[0]?.hasPositiveEv ? (
-              <span className="of-badge of-badge-profit">↗ +EV перекос коридора</span>
+              <span className="of-badge of-badge-profit">+EV Range Edge</span>
             ) : (
-              <span className="of-badge of-badge-neutral">Профиль риска ($0 во флэте)</span>
+              <span className="of-badge of-badge-neutral">$0 Flat Profile</span>
             )}
           </div>
           {shields[0] ? (
@@ -437,21 +421,21 @@ export function CrossMarketScanner({
                 }}
               >
                 <div>
-                  <div style={{ color: "var(--text-muted)" }}>Стрэнгл</div>
+                  <div style={{ color: "var(--text-muted)" }}>Strangle Cost</div>
                   <strong className="text-sm">{formatUsd(shields[0].strangleCostUsd, 2)}</strong>
                 </div>
                 <div>
-                  <div style={{ color: "var(--text-muted)" }}>Доли Range (N)</div>
-                  <strong className="text-sm">{shields[0].rangeSharesN.toFixed(0)} шт</strong>
+                  <div style={{ color: "var(--text-muted)" }}>Range Shares (N)</div>
+                  <strong className="text-sm">{shields[0].rangeSharesN.toFixed(0)}</strong>
                 </div>
                 <div>
-                  <div style={{ color: "var(--text-muted)" }}>Итог во флэте</div>
+                  <div style={{ color: "var(--text-muted)" }}>Flat Expiry P&amp;L</div>
                   <strong className="text-sm" style={{ color: "var(--signal-profit)" }}>
-                    {formatUsd(shields[0].flatNetProfitUsd, 0)} (без убытка)
+                    {formatUsd(shields[0].flatNetProfitUsd, 0)} (covered)
                   </strong>
                 </div>
                 <div>
-                  <div style={{ color: "var(--text-muted)" }}>Пробой (BE)</div>
+                  <div style={{ color: "var(--text-muted)" }}>Breakout BE</div>
                   <strong className="text-sm">
                     ${Math.round(shields[0].breakoutLowerUsd)} / $
                     {Math.round(shields[0].breakoutUpperUsd)}
@@ -461,19 +445,18 @@ export function CrossMarketScanner({
             </>
           ) : (
             <p className="text-sm m-0" style={{ color: "var(--text-muted)" }}>
-              Нет подходящего диапазонного рынка для текущего актива.
+              No matching range contract listed for this asset right now.
             </p>
           )}
         </div>
 
-        {/* Cross-Venue Dutch Books + 30-Min Tail Signals */}
         <div className="of-surface rounded-2xl p-5 space-y-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <span className="of-badge of-badge-neutral">
-              ⇄ Кросс-площадочный Dutch Book и Перекосы хвостов
+              Cross-Venue Dutch Books &amp; Tail Skews
             </span>
             <span className="text-xs of-num" style={{ color: "var(--text-muted)" }}>
-              {dutchBooks.length} вилок · {tailSignals.length} хвостов
+              {dutchBooks.length} books · {tailSignals.length} tails
             </span>
           </div>
 
@@ -499,7 +482,7 @@ export function CrossMarketScanner({
                   </span>
                 </div>
                 <div style={{ color: "var(--text-secondary)" }}>
-                  Сумма ({execMode}): {(cost * 100).toFixed(2)}¢ · Совместимость{" "}
+                  Total ({execMode}): {(cost * 100).toFixed(2)}¢ · Match{" "}
                   {db.compatibility.score}% · {db.leggingOrder}
                 </div>
               </div>
@@ -512,17 +495,17 @@ export function CrossMarketScanner({
               className="of-surface-elevated rounded-xl p-3.5 text-xs space-y-1"
             >
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="of-badge of-badge-warn">▲ {sig.tag}</span>
+                <span className="of-badge of-badge-warn">{sig.tag}</span>
                 <span className="of-num font-semibold">
                   Quarter-Kelly: {sig.kelly.quarterKellyPct.toFixed(1)}% (
                   {formatUsd(sig.kelly.recommendedStakeUsd, 0)})
                 </span>
               </div>
               <div style={{ color: "var(--text-primary)" }}>
-                <strong>{sig.pmVenueName}:</strong> цена толпы{" "}
-                <span className="of-num">{sig.pmYesPricePct.toFixed(1)}%</span> при оценке опционов{" "}
-                <span className="of-num">{sig.fairOptionProbPct.toFixed(1)}%</span> (перегрев в{" "}
-                {sig.overpricingRatio.toFixed(1)}×).
+                <strong>{sig.pmVenueName}:</strong> binary trades at{" "}
+                <span className="of-num">{sig.pmYesPricePct.toFixed(1)}%</span> vs options{" "}
+                <span className="of-num">{sig.fairOptionProbPct.toFixed(1)}%</span> (
+                {sig.overpricingRatio.toFixed(1)}× markup).
               </div>
             </div>
           ))}
@@ -536,35 +519,35 @@ export function CrossMarketScanner({
                 color: "var(--signal-profit)",
               }}
             >
-              <strong>Нарушение монотонности (+{m.edgeCents.toFixed(1)}¢):</strong> {m.description}
+              <strong>Monotonicity break (+{m.edgeCents.toFixed(1)}¢):</strong> {m.description}
             </div>
           ))}
         </div>
       </div>
 
-      {/* Combined Multi-Leg Payoff Modal for Inspected Lock */}
+      {/* Combined Multi-Leg Payoff Modal */}
       {inspectedLock ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Объединенный график выплат вилки"
+          aria-label="Combined lock payoff zones"
         >
           <button
             type="button"
-            aria-label="Закрыть разбор вилки"
+            aria-label="Close payoff breakdown"
             onClick={() => setInspectedLock(null)}
-            className="fixed inset-0 border-0 cursor-pointer"
-            style={{ background: "oklch(0.05 0.01 255 / 0.65)" }}
+            className="fixed inset-0 border-0 rounded-none cursor-pointer"
+            style={{ background: "oklch(0.05 0.01 255 / 0.65)", borderRadius: 0 }}
           />
           <div
-            className="relative z-10 w-full max-w-xl of-surface rounded-2xl p-6 space-y-4"
+            className="of-modal-panel relative z-10 w-full max-w-xl of-surface rounded-2xl p-6 space-y-4"
             style={{ boxShadow: "var(--shadow-soft)" }}
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <span className="of-badge of-badge-profit mb-1.5">
-                  Объединенный профиль ног · {execMode.toUpperCase()}
+                  Combined Leg Payoff · {execMode.toUpperCase()}
                 </span>
                 <h3 className="text-lg font-semibold m-0">{inspectedLock.title}</h3>
               </div>
@@ -572,15 +555,15 @@ export function CrossMarketScanner({
                 type="button"
                 onClick={() => setInspectedLock(null)}
                 className="of-btn px-3"
-                aria-label="Закрыть"
+                aria-label="Close modal"
               >
-                ✕
+                Close
               </button>
             </div>
 
             <div className="space-y-2 text-sm of-num">
               <div className="of-surface-elevated rounded-xl p-3 flex justify-between">
-                <span>Цена ≤ ${inspectedLock.lowerStrike} (срабатывает опционный спред)</span>
+                <span>Spot ≤ ${inspectedLock.lowerStrike} (option spread pays $1)</span>
                 <strong style={{ color: "var(--signal-profit)" }}>
                   ↗{" "}
                   {formatSignedPct(
@@ -600,11 +583,10 @@ export function CrossMarketScanner({
                 }}
               >
                 <span>
-                  ★ Золотая середина (${inspectedLock.lowerStrike} &lt; S &lt; $
-                  {inspectedLock.upperStrike}) — ОБЕ ноги платят!
+                  Middle zone (${inspectedLock.lowerStrike} &lt; S &lt; ${inspectedLock.upperStrike}) — both legs pay
                 </span>
                 <strong style={{ color: "var(--signal-warn)" }}>
-                  ↗ до{" "}
+                  ↗ up to{" "}
                   {formatSignedPct(
                     (execMode === "taker"
                       ? inspectedLock.economics.taker
@@ -615,7 +597,7 @@ export function CrossMarketScanner({
                 </strong>
               </div>
               <div className="of-surface-elevated rounded-xl p-3 flex justify-between">
-                <span>Цена ≥ ${inspectedLock.upperStrike} (срабатывает PM NO)</span>
+                <span>Spot ≥ ${inspectedLock.upperStrike} (prediction market NO pays $1)</span>
                 <strong style={{ color: "var(--signal-profit)" }}>
                   ↗{" "}
                   {formatSignedPct(
@@ -639,7 +621,7 @@ export function CrossMarketScanner({
                 onClick={() => setInspectedLock(null)}
                 className="of-btn text-xs"
               >
-                Закрыть
+                Dismiss
               </button>
               <button
                 type="button"
@@ -650,7 +632,7 @@ export function CrossMarketScanner({
                 }}
                 className="of-btn of-btn-primary text-xs"
               >
-                Открыть в песочнице Агента
+                Open in Paper Sandbox
               </button>
             </div>
           </div>

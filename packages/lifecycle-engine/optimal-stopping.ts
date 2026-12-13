@@ -65,8 +65,8 @@ export function evaluateOptimalStopping(
       realizedApyPct,
       marginalRemainingApyPct,
       hurdleApyPct,
-      headlineRu: "Просадка по MTM — проверьте риск-лимиты",
-      explanationRu: `Текущая ликвидационная стоимость ниже входа (${realizedRoiPct.toFixed(1)}%). Удержание до экспирации сохраняет целевой профиль.`,
+      headlineRu: "MTM drawdown — review risk limits",
+      explanationRu: `Liquidation value sits below entry (${realizedRoiPct.toFixed(1)}%). Holding to expiry preserves the contractual floor.`,
     };
   }
 
@@ -78,8 +78,8 @@ export function evaluateOptimalStopping(
       realizedApyPct,
       marginalRemainingApyPct,
       hurdleApyPct,
-      headlineRu: "Зафиксировать прибыль досрочно и переложить капитал",
-      explanationRu: `За ${Math.round(daysElapsed)} дн. собрано ${profitCapturedPct.toFixed(1)}% прибыли (${realizedApyPct.toFixed(1)}% годовых); держать еще ${Math.round(daysRemaining)} дн. ради остатка даст лишь ${marginalRemainingApyPct.toFixed(1)}% годовых (ниже порога ${hurdleApyPct.toFixed(1)}%).`,
+      headlineRu: "Take profit early and redeploy capital",
+      explanationRu: `Captured ${profitCapturedPct.toFixed(1)}% of max profit in ${Math.round(daysElapsed)}d (${realizedApyPct.toFixed(1)}% APY). Holding ${Math.round(daysRemaining)}d for the remainder earns only ${marginalRemainingApyPct.toFixed(1)}% APY — below the ${hurdleApyPct.toFixed(1)}% hurdle.`,
     };
   }
 
@@ -90,7 +90,7 @@ export function evaluateOptimalStopping(
     realizedApyPct,
     marginalRemainingApyPct,
     hurdleApyPct,
-    headlineRu: "Удерживать позицию (предельный APY выше порога)",
-    explanationRu: `Собрано ${profitCapturedPct.toFixed(1)}% прибыли; остаточный APY до экспирации (${marginalRemainingApyPct.toFixed(1)}%) выше порога ${hurdleApyPct.toFixed(1)}%.`,
+    headlineRu: "Hold position (marginal APY above hurdle)",
+    explanationRu: `Captured ${profitCapturedPct.toFixed(1)}% of max profit; remaining APY to expiry (${marginalRemainingApyPct.toFixed(1)}%) beats the ${hurdleApyPct.toFixed(1)}% hurdle.`,
   };
 }

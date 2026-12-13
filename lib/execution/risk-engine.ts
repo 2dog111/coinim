@@ -23,47 +23,47 @@ export function evaluateRiskEngineGate(
     rule: "Kill-Switch",
     passed: killOk,
     detail: killOk
-      ? "Агент активен (экстренная остановка снята)"
-      : "Экстренная остановка (Kill-Switch) АКТИВНА — все сделки заблокированы",
+      ? "Agent armed (emergency stop is off)"
+      : "Kill-Switch is ACTIVE — all executions halted",
   });
-  if (!killOk) blockReasons.push("Активирован Kill-Switch: исполнение заморожено.");
+  if (!killOk) blockReasons.push("Kill-Switch is active: execution frozen.");
 
   // 2. Long-Only Option Side (Hard Ban on Uncovered Shorts)
   const sideOk = ticket.side === "buy";
   checks.push({
-    rule: "Только покупка Put/Call (ограниченный риск)",
+    rule: "Long-Only Put/Call (defined downside)",
     passed: sideOk,
     detail: sideOk
-      ? `Покупка ${ticket.optionType.toUpperCase()}: макс. убыток строго ограничен суммой входа ($${ticket.spendUsd.toFixed(2)})`
-      : "ЗАБЛОКИРОВАНО: продажа непокрытых опционов несет неограниченный убыток и запрещена политикой POLA",
+      ? `Buy ${ticket.optionType.toUpperCase()}: max loss strictly capped at entry premium ($${ticket.spendUsd.toFixed(2)})`
+      : "BLOCKED: uncovered short options carry unlimited risk and violate POLA policy",
   });
   if (!sideOk) {
-    blockReasons.push("Запрещена продажа непокрытых опционов (разрешена только покупка Put/Call).");
+    blockReasons.push("Uncovered short options are banned (long Put/Call only).");
   }
 
   // 3. Venue Whitelist
   const venueOk = policy.venueWhitelist.includes(ticket.venueId);
   checks.push({
-    rule: "Белый список площадок (Whitelist)",
+    rule: "Venue Whitelist",
     passed: venueOk,
     detail: venueOk
-      ? `Площадка ${ticket.venueName} разрешена политикой`
-      : `Площадка ${ticket.venueName} отсутствует в белом списке`,
+      ? `${ticket.venueName} is allowed by policy`
+      : `${ticket.venueName} is not in the venue whitelist`,
   });
-  if (!venueOk) blockReasons.push(`Площадка ${ticket.venueName} не входит в Whitelist.`);
+  if (!venueOk) blockReasons.push(`${ticket.venueName} is not whitelisted.`);
 
   // 4. Max single trade limit
   const maxTradeOk = ticket.spendUsd > 0 && ticket.spendUsd <= policy.maxTradeUsd;
   checks.push({
-    rule: "Лимит на 1 сделку",
+    rule: "Single-Trade Cap",
     passed: maxTradeOk,
     detail: maxTradeOk
-      ? `$${ticket.spendUsd.toFixed(2)} ≤ лимита $${policy.maxTradeUsd.toFixed(2)}`
-      : `Сумма $${ticket.spendUsd.toFixed(2)} превышает лимит $${policy.maxTradeUsd.toFixed(2)}`,
+      ? `$${ticket.spendUsd.toFixed(2)} ≤ cap $${policy.maxTradeUsd.toFixed(2)}`
+      : `$${ticket.spendUsd.toFixed(2)} exceeds cap $${policy.maxTradeUsd.toFixed(2)}`,
   });
   if (!maxTradeOk) {
     blockReasons.push(
-      `Сумма сделки ($${ticket.spendUsd.toFixed(2)}) выше лимита ($${policy.maxTradeUsd.toFixed(2)}).`,
+      `Ticket size ($${ticket.spendUsd.toFixed(2)}) exceeds single-trade cap ($${policy.maxTradeUsd.toFixed(2)}).`,
     );
   }
 
@@ -71,30 +71,30 @@ export function evaluateRiskEngineGate(
   const projectedDaily = policy.dailySpentUsd + ticket.spendUsd;
   const dailyOk = projectedDaily <= policy.dailyCapUsd;
   checks.push({
-    rule: "Дневной лимит (Daily Cap)",
+    rule: "Daily Cap",
     passed: dailyOk,
     detail: dailyOk
-      ? `Использовано за день $${projectedDaily.toFixed(2)} из $${policy.dailyCapUsd.toFixed(2)}`
-      : `Превышен дневной лимит: $${projectedDaily.toFixed(2)} > $${policy.dailyCapUsd.toFixed(2)}`,
+      ? `Daily spend $${projectedDaily.toFixed(2)} of $${policy.dailyCapUsd.toFixed(2)}`
+      : `Daily cap exceeded: $${projectedDaily.toFixed(2)} > $${policy.dailyCapUsd.toFixed(2)}`,
   });
   if (!dailyOk) {
     blockReasons.push(
-      `Превышен дневной лимит ($${projectedDaily.toFixed(2)} > $${policy.dailyCapUsd.toFixed(2)}).`,
+      `Daily cap exceeded ($${projectedDaily.toFixed(2)} > $${policy.dailyCapUsd.toFixed(2)}).`,
     );
   }
 
   // 6. Max slippage
   const slippageOk = ticket.slippagePct <= policy.maxSlippagePct;
   checks.push({
-    rule: "Лимит проскальзывания (L2 Slippage)",
+    rule: "L2 Slippage Limit",
     passed: slippageOk,
     detail: slippageOk
-      ? `${ticket.slippagePct.toFixed(2)}% ≤ макс. ${policy.maxSlippagePct.toFixed(2)}%`
-      : `Проскальзывание ${ticket.slippagePct.toFixed(2)}% превышает порог ${policy.maxSlippagePct.toFixed(2)}%`,
+      ? `${ticket.slippagePct.toFixed(2)}% ≤ max ${policy.maxSlippagePct.toFixed(2)}%`
+      : `Slippage ${ticket.slippagePct.toFixed(2)}% exceeds limit ${policy.maxSlippagePct.toFixed(2)}%`,
   });
   if (!slippageOk) {
     blockReasons.push(
-      `Проскальзывание ${ticket.slippagePct.toFixed(2)}% превышает допустимый порог ${policy.maxSlippagePct.toFixed(2)}%.`,
+      `Slippage ${ticket.slippagePct.toFixed(2)}% exceeds ${policy.maxSlippagePct.toFixed(2)}% threshold.`,
     );
   }
 
@@ -102,13 +102,13 @@ export function evaluateRiskEngineGate(
   const validUntilMs = Date.parse(policy.validUntil);
   const sessionOk = Number.isFinite(validUntilMs) && nowMs <= validUntilMs;
   checks.push({
-    rule: "Срок действия сессии (validUntil)",
+    rule: "Session Expiry (validUntil)",
     passed: sessionOk,
     detail: sessionOk
-      ? `Сессия действует до ${policy.validUntil.slice(0, 16).replace("T", " ")} UTC`
-      : "Срок сессии истек — требуется перевыпуск ключа (бессрочные делегирования запрещены)",
+      ? `Session valid until ${policy.validUntil.slice(0, 16).replace("T", " ")} UTC`
+      : "Session expired — renew session key (perpetual delegations are banned)",
   });
-  if (!sessionOk) blockReasons.push("Срок действия сессии (validUntil) истек.");
+  if (!sessionOk) blockReasons.push("Session validUntil has expired.");
 
   if (blockReasons.length > 0) {
     return {
@@ -122,13 +122,13 @@ export function evaluateRiskEngineGate(
   // 8. Human-in-the-loop manual approval gate
   const approvalOk = !policy.requireManualApproval || ticket.manuallyApproved;
   checks.push({
-    rule: "Ручное подтверждение сделки",
+    rule: "Manual Confirmation (HITL)",
     passed: approvalOk,
     detail: approvalOk
       ? policy.requireManualApproval
-        ? "Подтверждено пользователем вручную"
-        : "Авто-режим песочницы"
-      : "Ожидается ручное подтверждение пользователя (включено по умолчанию)",
+        ? "Confirmed manually by operator"
+        : "Sandbox auto mode"
+      : "Awaiting manual operator confirmation (enabled by default)",
   });
 
   if (!approvalOk) {
@@ -136,7 +136,7 @@ export function evaluateRiskEngineGate(
       allowed: false,
       status: "requires_manual_approval",
       checks,
-      blockReasons: ["Требуется ручное подтверждение перед отправкой ордера."],
+      blockReasons: ["Manual confirmation required before routing order."],
     };
   }
 

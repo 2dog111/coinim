@@ -192,7 +192,7 @@ export function runJumpTailSanityFilter(input: {
     pmYesPricePct: input.pmYesPrice * 100,
     tailMultiplier,
     warning: isFalseEdge
-      ? `Ложный перекос: рынок закладывает риск скачка (MJD ${(mjdProb * 100).toFixed(2)}% vs BS ${(bsProb * 100).toFixed(2)}%, ×${tailMultiplier.toFixed(1)})`
+      ? `False edge: the market is pricing jump risk (MJD ${(mjdProb * 100).toFixed(2)}% vs BS ${(bsProb * 100).toFixed(2)}%, ×${tailMultiplier.toFixed(1)})`
       : null,
   };
 }

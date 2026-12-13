@@ -8,7 +8,7 @@ import type {
   PaperOrderFill,
   TradeTicketRequest,
 } from "@/lib/execution/types";
-import { formatDateRu, formatSignedPct, formatUsd } from "./format";
+import { formatDateEn, formatSignedPct, formatUsd } from "./format";
 
 interface TradeTicketDrawerProps {
   valuation: ContractValuation | null;
@@ -95,14 +95,14 @@ export function TradeTicketDrawer({
       };
       if (!res.ok || !data.fill) {
         setErrorMsg(
-          data.risk?.blockReasons?.join(" ") || data.error || "Сделка отклонена политикой риска.",
+          data.risk?.blockReasons?.join(" ") || data.error || "Order rejected by risk policy.",
         );
       } else {
         setDoneFill(data.fill);
         onPaperFill(data.fill);
       }
     } catch {
-      setErrorMsg("Сетевая ошибка при отправке симуляции.");
+      setErrorMsg("Network error while simulating order. Retry in a moment.");
     } finally {
       setSubmitting(false);
     }
@@ -115,18 +115,16 @@ export function TradeTicketDrawer({
       aria-modal="true"
       aria-labelledby="trade-ticket-title"
     >
-      {/* Backdrop */}
       <button
         type="button"
-        aria-label="Закрыть шторку предпросмотра ордера"
+        aria-label="Close order ticket drawer"
         onClick={onClose}
         className="fixed inset-0 border-0 rounded-none cursor-pointer"
         style={{ background: "oklch(0.05 0.01 255 / 0.62)", borderRadius: 0 }}
       />
 
-      {/* Solid Drawer Panel (no Liquid Glass over financial ticket) */}
       <aside
-        className="relative z-10 w-full max-w-lg h-full overflow-y-auto p-5 md:p-6 flex flex-col justify-between gap-5"
+        className="of-modal-panel relative z-10 w-full max-w-lg h-full overflow-y-auto p-5 md:p-6 flex flex-col justify-between gap-5"
         style={{
           background: "var(--bg-surface)",
           borderLeft: "1px solid var(--border-strong)",
@@ -137,10 +135,10 @@ export function TradeTicketDrawer({
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="of-badge of-badge-neutral mb-2">
-                Trade Ticket · Paper Sandbox (Фаза 1)
+                Trade Ticket · Paper Sandbox (Phase 1)
               </span>
               <h2 id="trade-ticket-title" className="text-xl font-semibold m-0">
-                Предпросмотр ордера
+                Order Preview
               </h2>
               <p className="text-xs m-0 mt-1 of-mono" style={{ color: "var(--text-muted)" }}>
                 {valuation.contract.symbol} · {valuation.contract.venueName}
@@ -150,13 +148,12 @@ export function TradeTicketDrawer({
               type="button"
               onClick={onClose}
               className="of-btn px-3"
-              aria-label="Закрыть"
+              aria-label="Close"
             >
-              ✕
+              Close
             </button>
           </div>
 
-          {/* Key Financial Checklist */}
           <div
             className="rounded-2xl p-4 space-y-2.5 text-sm of-num"
             style={{
@@ -165,32 +162,32 @@ export function TradeTicketDrawer({
             }}
           >
             <div className="flex justify-between">
-              <span style={{ color: "var(--text-secondary)" }}>Контракт</span>
+              <span style={{ color: "var(--text-secondary)" }}>Contract</span>
               <strong>
-                {valuation.contract.optionType === "put" ? "↘ Put" : "↗ Call"}{" "}
-                {formatUsd(valuation.contract.strike, 0)} до{" "}
-                {formatDateRu(valuation.contract.expiryDate)}
+                {valuation.contract.optionType === "put" ? "Put" : "Call"}{" "}
+                {formatUsd(valuation.contract.strike, 0)} ·{" "}
+                {formatDateEn(valuation.contract.expiryDate)}
               </strong>
             </div>
             <div className="flex justify-between">
-              <span style={{ color: "var(--text-secondary)" }}>Валюта расчета</span>
+              <span style={{ color: "var(--text-secondary)" }}>Settlement</span>
               <strong>
                 {valuation.contract.settlementCurrency} (
-                {valuation.contract.settlementType === "inverse" ? "Инверсный" : "Линейный"})
+                {valuation.contract.settlementType === "inverse" ? "Inverse" : "Linear"})
               </strong>
             </div>
             <div className="flex justify-between">
-              <span style={{ color: "var(--text-secondary)" }}>Объем (по стакану L2)</span>
+              <span style={{ color: "var(--text-secondary)" }}>L2 Fill Size</span>
               <strong>
                 {valuation.execution.filledContracts.toFixed(4)} {valuation.contract.asset}
               </strong>
             </div>
             <div className="flex justify-between">
-              <span style={{ color: "var(--text-secondary)" }}>Цена All-In / 1 опцион</span>
+              <span style={{ color: "var(--text-secondary)" }}>All-In / 1 Option</span>
               <strong>{formatUsd(valuation.execution.allInPricePerContractUsd, 2)}</strong>
             </div>
             <div className="flex justify-between">
-              <span style={{ color: "var(--text-secondary)" }}>Комиссия + проскальз.</span>
+              <span style={{ color: "var(--text-secondary)" }}>Fee + Slippage</span>
               <strong>
                 {formatUsd(valuation.execution.totalFeeUsd, 2)} ·{" "}
                 {valuation.execution.slippagePct.toFixed(2)}%
@@ -200,13 +197,13 @@ export function TradeTicketDrawer({
               className="flex justify-between pt-2.5"
               style={{ borderTop: "1px solid var(--border-subtle)" }}
             >
-              <span className="font-semibold">Макс. возможный убыток</span>
+              <span className="font-semibold">Max Loss</span>
               <strong style={{ color: "var(--signal-loss)" }}>
-                {formatUsd(valuation.execution.totalSpentUsd, 2)} (100% ограничено ценой входа)
+                {formatUsd(valuation.execution.totalSpentUsd, 2)} (capped at entry)
               </strong>
             </div>
             <div className="flex justify-between">
-              <span style={{ color: "var(--text-secondary)" }}>Прогноз при цели</span>
+              <span style={{ color: "var(--text-secondary)" }}>Payout at Target</span>
               <strong
                 style={{
                   color:
@@ -230,14 +227,13 @@ export function TradeTicketDrawer({
                 color: "var(--signal-warn)",
               }}
             >
-              ▲ {valuation.settlement.inverseWarning}
+              {valuation.settlement.inverseWarning}
             </div>
           ) : null}
 
-          {/* RiskEngineGate live checklist */}
           <div className="space-y-2">
             <h3 className="text-sm font-semibold m-0">
-              Проверка политик безопасности (RiskEngineGate)
+              Policy Checklist (RiskEngineGate)
             </h3>
             <ul className="list-none p-0 m-0 space-y-1.5">
               {liveRisk.checks.map((chk) => (
@@ -257,7 +253,7 @@ export function TradeTicketDrawer({
                       fontWeight: 700,
                     }}
                   >
-                    {chk.passed ? "✓" : "✕"}
+                    {chk.passed ? "PASS" : "FAIL"}
                   </span>
                   <div>
                     <strong className="block">{chk.rule}</strong>
@@ -283,16 +279,16 @@ export function TradeTicketDrawer({
                 className="mt-0.5 w-4 h-4 shrink-0"
               />
               <span>
-                <strong>Ручное подтверждение:</strong> подтверждаю симуляцию покупки{" "}
-                {valuation.contract.symbol} на сумму{" "}
-                {formatUsd(valuation.execution.totalSpentUsd, 2)} в песочнице (реальные средства не
-                списываются).
+                <strong>Manual confirmation:</strong> confirm simulating a paper buy of{" "}
+                {valuation.contract.symbol} for{" "}
+                {formatUsd(valuation.execution.totalSpentUsd, 2)} (no live funds spent).
               </span>
             </label>
           ) : null}
 
           {errorMsg ? (
             <div
+              role="alert"
               className="rounded-xl p-3 text-xs"
               style={{
                 background: "var(--signal-loss-soft)",
@@ -300,12 +296,13 @@ export function TradeTicketDrawer({
                 color: "var(--signal-loss)",
               }}
             >
-              ▲ {errorMsg}
+              {errorMsg}
             </div>
           ) : null}
 
           {doneFill ? (
             <div
+              role="status"
               className="rounded-xl p-3.5 text-xs space-y-1"
               style={{
                 background: "var(--signal-profit-soft)",
@@ -313,13 +310,12 @@ export function TradeTicketDrawer({
                 color: "var(--signal-profit)",
               }}
             >
-              <strong>✓ Симуляция выполнена (ID: {doneFill.fillId})</strong>
+              <strong>Simulation completed (ID: {doneFill.fillId})</strong>
               <div>{doneFill.simulationNote}</div>
             </div>
           ) : null}
         </div>
 
-        {/* Sticky footer actions */}
         <div
           className="pt-4 flex flex-col gap-2"
           style={{ borderTop: "1px solid var(--border-subtle)" }}
@@ -333,18 +329,18 @@ export function TradeTicketDrawer({
               className="of-btn of-btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {feedStale
-                ? "Заблокировано: устаревший WS-стакан (>2s)"
+                ? "Locked: Stale WS Orderbook (>2s)"
                 : submitting
-                  ? "Симуляция..."
+                  ? "Simulating…"
                   : liveRisk.allowed
-                    ? "Выполнить в песочнице (Paper Trade)"
+                    ? "Execute Paper Trade"
                     : liveRisk.status === "requires_manual_approval"
-                      ? "Отметьте ручное подтверждение выше"
-                      : "Заблокировано политикой безопасности"}
+                      ? "Check Manual Confirmation Above"
+                      : "Blocked by Risk Policy"}
             </button>
           ) : (
             <button type="button" onClick={onClose} className="of-btn of-btn-primary w-full">
-              Готово · вернуться к обзору
+              Done · Back to Overview
             </button>
           )}
           {valuation.contract.venueUrl ? (
@@ -354,7 +350,7 @@ export function TradeTicketDrawer({
               rel="noopener noreferrer"
               className="of-btn w-full text-xs"
             >
-              Открыть {valuation.contract.venueName} напрямую ↗
+              Open {valuation.contract.venueName} Directly ↗
             </a>
           ) : null}
         </div>

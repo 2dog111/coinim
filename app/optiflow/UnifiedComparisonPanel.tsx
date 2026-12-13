@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { UnifiedInstrumentComparison } from "@/packages/quant-engine";
-import { formatDateRu, formatSignedPct, formatSignedUsd, formatUsd } from "./format";
+import { formatDateEn, formatSignedPct, formatSignedUsd, formatUsd } from "./format";
 
 interface UnifiedComparisonPanelProps {
   comparison: UnifiedInstrumentComparison;
@@ -54,19 +54,18 @@ export function UnifiedComparisonPanel({
 
   return (
     <div className="space-y-4">
-      {/* Cross-Market Smart Cards inside Zone 1 (PM Card + Golden Combo Card) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {pm ? (
           <article className="of-surface rounded-2xl p-5 flex flex-col justify-between gap-4">
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="of-badge of-badge-neutral">
-                  ◎ Лучшая ставка · Рынок предсказаний
+                  Top Prediction Market Contract
                 </span>
                 {pm.dataStatus === "live_snapshot" ? (
-                  <span className="of-badge of-badge-profit">● Live Snapshot</span>
+                  <span className="of-badge of-badge-profit">Live Snapshot</span>
                 ) : (
-                  <span className="of-badge of-badge-demo">⚑ DEMO SNAPSHOT</span>
+                  <span className="of-badge of-badge-demo">DEMO SNAPSHOT</span>
                 )}
               </div>
 
@@ -75,15 +74,15 @@ export function UnifiedComparisonPanel({
               </h3>
 
               <p className="text-xs md:text-sm m-0" style={{ color: "var(--text-secondary)" }}>
-                Оценка опционного рынка:{" "}
+                Options-implied fair probability:{" "}
                 <strong className="of-num" style={{ color: "var(--text-primary)" }}>
                   {comparison.fairDigitalProbPct.toFixed(1)}%
                 </strong>{" "}
-                (закрытие) ·{" "}
+                (close) vs{" "}
                 <strong className="of-num" style={{ color: "var(--text-primary)" }}>
                   {comparison.oneTouchProbPct.toFixed(1)}%
                 </strong>{" "}
-                (касание One-Touch, ×{comparison.oneTouchRatio.toFixed(2)}). Цена толпы:{" "}
+                (One-Touch, ×{comparison.oneTouchRatio.toFixed(2)}). Binary ask:{" "}
                 <strong className="of-num" style={{ color: "var(--text-primary)" }}>
                   {(pm.allInCostPerShare * 100).toFixed(1)}¢
                 </strong>
@@ -99,7 +98,7 @@ export function UnifiedComparisonPanel({
               >
                 <div>
                   <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                    Вход (All-In)
+                    Entry (All-In)
                   </div>
                   <div className="text-base font-semibold">
                     {(pm.allInCostPerShare * 100).toFixed(1)}¢
@@ -107,7 +106,7 @@ export function UnifiedComparisonPanel({
                 </div>
                 <div>
                   <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                    Выплата при цели
+                    Payout at Target
                   </div>
                   <div className="text-base font-semibold">
                     {formatUsd(pm.payoutAtTargetUsd, 0)}
@@ -115,7 +114,7 @@ export function UnifiedComparisonPanel({
                 </div>
                 <div>
                   <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                    ROI при цели
+                    Target ROI
                   </div>
                   <div
                     className="text-base font-semibold"
@@ -134,20 +133,20 @@ export function UnifiedComparisonPanel({
                   <div className="text-base font-semibold">
                     {pm.kelly.quarterKellyPct > 0
                       ? `${pm.kelly.quarterKellyPct.toFixed(1)}%`
-                      : "0% (нет +EV)"}
+                      : "0% (no +EV)"}
                   </div>
                 </div>
               </div>
             </div>
 
             <div className="flex items-center justify-between gap-2 text-xs" style={{ color: "var(--text-muted)" }}>
-              <span>При недолете до цели бинарная ставка сгорает в $0</span>
+              <span>Miss the level by $1 and the binary pays $0</span>
               <button
                 type="button"
                 onClick={onJumpToScanner}
                 className="of-btn text-xs px-3"
               >
-                Все 10 рынков →
+                All 10 Markets →
               </button>
             </div>
           </article>
@@ -165,10 +164,10 @@ export function UnifiedComparisonPanel({
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="of-badge of-badge-warn">
-                  ★ Найдена вилка / Комбо (+EV)
+                  Cross-Market Lock (+EV)
                 </span>
                 <span className="of-badge of-badge-profit">
-                  Совместимость: {lock.compatibility.score}%
+                  Rule Match: {lock.compatibility.score}%
                 </span>
               </div>
 
@@ -177,15 +176,15 @@ export function UnifiedComparisonPanel({
               </h3>
 
               <p className="text-xs md:text-sm m-0" style={{ color: "var(--text-secondary)" }}>
-                Цена толпы на {lock.pmVenueName}:{" "}
+                {lock.pmVenueName} YES trades at{" "}
                 <strong className="of-num" style={{ color: "var(--text-primary)" }}>
                   {(lock.pmYesPrice * 100).toFixed(1)}¢
                 </strong>{" "}
-                при оценке опционов{" "}
+                vs options-implied{" "}
                 <strong className="of-num" style={{ color: "var(--text-primary)" }}>
                   {(lock.fairEuropeanProb * 100).toFixed(1)}%
                 </strong>
-                . Обе ставки сработают вместе при цене ${lock.lowerStrike}–${lock.upperStrike}.
+                . Both legs pay together if spot finishes between ${lock.lowerStrike} and ${lock.upperStrike}.
               </p>
 
               <div
@@ -197,7 +196,7 @@ export function UnifiedComparisonPanel({
               >
                 <div>
                   <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                    Мин. гарантия
+                    Floor Profit
                   </div>
                   <div className="text-base font-semibold" style={{ color: "var(--signal-profit)" }}>
                     ↗ {formatSignedPct(lock.economics.taker.guaranteedMinProfitPct, 1)}
@@ -213,7 +212,7 @@ export function UnifiedComparisonPanel({
                 </div>
                 <div>
                   <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                    Джекпот середины
+                    Middle Jackpot
                   </div>
                   <div className="text-base font-semibold" style={{ color: "var(--signal-warn)" }}>
                     ↗ {formatSignedPct(lock.economics.taker.goldenMiddleJackpotRoiPct, 0)}
@@ -227,21 +226,21 @@ export function UnifiedComparisonPanel({
               onClick={onJumpToScanner}
               className="of-btn of-btn-primary w-full text-xs"
             >
-              Открыть в Сканере Вилок и Комбо (20 площадок) ↓
+              Inspect in 20-Venue Scanner ↓
             </button>
           </article>
         ) : null}
       </div>
 
-      {/* Unified 4-Instrument Scenario Comparator (Pure Option vs Vertical Spread vs Prediction Market) */}
+      {/* 4-Instrument Payoff Comparator */}
       <section className="of-surface rounded-2xl p-5 md:p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="max-w-2xl">
             <h3 className="text-base md:text-lg font-semibold m-0">
-              Что выгоднее под ваш прогноз: Опцион, Спред или Рынок предсказаний?
+              Which vehicle pays more for this target: Option, Spread, or Binary?
             </h3>
             <p className="text-xs md:text-sm m-0 mt-1" style={{ color: "var(--text-secondary)" }}>
-              <strong style={{ color: "var(--text-primary)" }}>Вердикт:</strong>{" "}
+              <strong style={{ color: "var(--text-primary)" }}>Takeaway:</strong>{" "}
               {comparison.verdictHeadline}. {comparison.verdictExplanation}
             </p>
           </div>
@@ -265,7 +264,7 @@ export function UnifiedComparisonPanel({
                 color: view === "overlay" ? "var(--accent-primary-ink)" : "var(--text-secondary)",
               }}
             >
-              Наложение кривых
+              Curve Overlay
             </button>
             <button
               type="button"
@@ -278,7 +277,7 @@ export function UnifiedComparisonPanel({
                 color: view === "table" ? "var(--accent-primary-ink)" : "var(--text-secondary)",
               }}
             >
-              Таблица сценариев
+              Scenario Table
             </button>
           </div>
         </div>
@@ -288,16 +287,16 @@ export function UnifiedComparisonPanel({
             <div className="flex flex-wrap items-center gap-4 text-xs">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-3 h-0.5 inline-block" style={{ background: "var(--accent-primary)" }} />
-                {comparison.pureOption.label} (чистый опцион)
+                {comparison.pureOption.label} (outright)
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-3 h-0.5 inline-block" style={{ background: "var(--signal-profit)" }} />
-                {comparison.verticalSpread.label} (спред)
+                {comparison.verticalSpread.label} (spread)
               </span>
               {pm ? (
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-3 h-0.5 inline-block" style={{ background: "var(--signal-warn)" }} />
-                  {pm.venueName} YES (ступенька)
+                  {pm.venueName} YES (step payoff)
                 </span>
               ) : null}
               {proMode ? (
@@ -318,7 +317,7 @@ export function UnifiedComparisonPanel({
                 viewBox={`0 0 ${chartW} ${chartH}`}
                 className="w-full h-auto block"
                 role="img"
-                aria-label="Сравнение кривых выплат опциона, спреда и рынка предсказаний"
+                aria-label="Payoff overlay comparing outright option, vertical spread, and prediction market"
               >
                 <line
                   x1={padL}
@@ -338,7 +337,6 @@ export function UnifiedComparisonPanel({
                   {formatSignedUsd(-comparison.budgetUsd, 0)}
                 </text>
 
-                {/* Target Price Vertical */}
                 <line
                   x1={xOf(comparison.targetPrice)}
                   x2={xOf(comparison.targetPrice)}
@@ -356,10 +354,9 @@ export function UnifiedComparisonPanel({
                   fontWeight="600"
                   className="of-mono"
                 >
-                  Цель {formatUsd(comparison.targetPrice, 0)}
+                  Target {formatUsd(comparison.targetPrice, 0)}
                 </text>
 
-                {/* Curves */}
                 <path d={purePath} fill="none" stroke="var(--accent-primary)" strokeWidth="2.5" />
                 <path d={spreadPath} fill="none" stroke="var(--signal-profit)" strokeWidth="2.5" strokeDasharray="6 3" />
                 {pm ? (
@@ -387,13 +384,13 @@ export function UnifiedComparisonPanel({
                   }}
                 >
                   <th className="text-left p-3 font-semibold">
-                    Сценарий ({formatDateRu(comparison.expiryDate)})
+                    Scenario ({formatDateEn(comparison.expiryDate)})
                   </th>
-                  <th className="text-right p-3 font-semibold">Цена {comparison.asset}</th>
+                  <th className="text-right p-3 font-semibold">{comparison.asset} Price</th>
                   <th className="text-right p-3 font-semibold">{comparison.pureOption.label}</th>
                   <th className="text-right p-3 font-semibold">{comparison.verticalSpread.label}</th>
                   <th className="text-right p-3 font-semibold">
-                    {pm ? pm.venueName : "Рынок предсказаний"}
+                    {pm ? pm.venueName : "Prediction Market"}
                   </th>
                 </tr>
               </thead>

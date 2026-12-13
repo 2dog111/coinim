@@ -12,7 +12,7 @@ import {
 import type { AggregatedMarketSnapshot } from "@/lib/venues/aggregator";
 import { TOP_10_VENUES } from "@/lib/venues/registry";
 import {
-  formatShortDateRu,
+  formatShortDateEn,
   formatSignedPct,
   formatUsd,
   formatUsdCompact,
@@ -58,7 +58,6 @@ export function Top10Matrix({
 }: Top10MatrixProps) {
   const [expandedVenueId, setExpandedVenueId] = useState<string | null>(null);
 
-  // Available expiries for current asset + optionType (Google Flights expiry strip)
   const expirySummaries = useMemo(() => {
     const byDate = new Map<
       string,
@@ -80,7 +79,6 @@ export function Top10Matrix({
     const sortedAll = [...byDate.values()].sort((a, b) =>
       a.expiryDate.localeCompare(b.expiryDate),
     );
-    // Keep meaningful corridor expiries (skip cluster of 1-3d dailies if longer expiries exist)
     const nonDaily = sortedAll.filter((e) => {
       const days =
         (Date.parse(`${e.expiryDate}T08:00:00Z`) - snapshot.updatedAtMs) / 86_400_000;
@@ -97,7 +95,6 @@ export function Top10Matrix({
     return picked.sort((a, b) => a.expiryDate.localeCompare(b.expiryDate));
   }, [snapshot.contracts, snapshot.updatedAtMs, selectedOptionType, selectedExpiry]);
 
-  // Available strikes for selected expiry
   const availableStrikes = useMemo(() => {
     const strikes = new Set<number>();
     for (const c of snapshot.contracts) {
@@ -108,7 +105,6 @@ export function Top10Matrix({
     return [...strikes].sort((a, b) => a - b);
   }, [snapshot.contracts, selectedOptionType, selectedExpiry]);
 
-  // Build Top-10 comparison rows: match exact (or nearest) strike & expiry per venue
   const rows = useMemo(() => {
     const evalIntent: ForecastIntent = {
       ...intent,
@@ -140,7 +136,6 @@ export function Top10Matrix({
           chosen = exact;
           matchedExact = true;
         } else {
-          // Pick closest expiry + closest strike so user sees closest comparable instrument
           const targetExpTs =
             Date.parse(`${selectedExpiry}T08:00:00Z`) || snapshot.updatedAtMs;
           chosen = [...venueContracts].sort((a, b) => {
@@ -157,7 +152,6 @@ export function Top10Matrix({
       result.push({ venueMeta, health, valuation, matchedExact });
     }
 
-    // Sort exact-strike CLOB matches first, then nearest-listing CLOB, then RFQ, then offline
     return result.sort((a, b) => {
       const tierOf = (row: (typeof result)[number]) => {
         if (!row.valuation) return 4;
@@ -187,43 +181,39 @@ export function Top10Matrix({
   return (
     <section id="venues" className="scroll-mt-24 space-y-5" aria-labelledby="zone2-heading">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider m-0" style={{ color: "var(--accent-primary)" }}>
-            Зона 2 · Монитор ликвидности декабря 2026
-          </p>
-          <h2 id="zone2-heading" className="text-2xl md:text-3xl font-semibold m-0 mt-1">
-            Топ-10 площадок: где купить выгодно прямо сейчас
+        <div className="max-w-[70ch]">
+          <h2 id="zone2-heading" className="text-2xl md:text-3xl font-semibold m-0">
+            Top-10 Options Venues by Real All-In Price
           </h2>
-          <p className="text-sm m-0 mt-1" style={{ color: "var(--text-secondary)" }}>
-            Ранжирование строго по фактической цене{" "}
-            <TermTooltip termKey="allIn" label="All-In под ваш бюджет" /> (прогон L2-стакана VWAP +{" "}
-            <TermTooltip termKey="feeCap" label="комиссия с кэпом" />
-            ), а не по голой первой строке стакана.
+          <p className="text-sm m-0 mt-1.5" style={{ color: "var(--text-secondary)" }}>
+            Ranked by actual{" "}
+            <TermTooltip termKey="allIn" label="All-In cost for your ticket size" /> (L2 orderbook VWAP plus{" "}
+            <TermTooltip termKey="feeCap" label="capped venue fee" />
+            ), not top-of-book teaser asks.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="of-badge of-badge-profit">● Live: {snapshot.liveVenueCount}</span>
+          <span className="of-badge of-badge-profit">Live: {snapshot.liveVenueCount}</span>
           {snapshot.demoVenueCount > 0 ? (
             <span className="of-badge of-badge-demo">
-              ⚑ Demo/RFQ: {snapshot.demoVenueCount}
+              Demo/RFQ: {snapshot.demoVenueCount}
             </span>
           ) : null}
           {snapshot.offlineVenueCount > 0 ? (
             <span className="of-badge of-badge-neutral">
-              ⊘ Offline: {snapshot.offlineVenueCount}
+              Offline: {snapshot.offlineVenueCount}
             </span>
           ) : null}
         </div>
       </div>
 
-      {/* Google Flights-style Filter Bar (SOLID surface) */}
+      {/* Filter Bar */}
       <div className="of-surface rounded-2xl p-4 md:p-5 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-          {/* Asset selector */}
           <div className="md:col-span-4">
             <span className="block text-xs font-medium mb-1.5" style={{ color: "var(--text-muted)" }}>
-              Монета · спот{" "}
+              Asset · spot{" "}
               <strong className="of-num" style={{ color: "var(--text-primary)" }}>
                 {formatUsd(snapshot.spotUsd, snapshot.spotUsd < 10 ? 3 : 0)}
               </strong>{" "}
@@ -252,10 +242,9 @@ export function Top10Matrix({
             </div>
           </div>
 
-          {/* Put / Call toggle */}
           <div className="md:col-span-3">
             <span className="block text-xs font-medium mb-1.5" style={{ color: "var(--text-muted)" }}>
-              Тип опциона
+              Option Type
             </span>
             <div className="grid grid-cols-2 gap-1.5">
               <button
@@ -276,7 +265,7 @@ export function Top10Matrix({
                   }`,
                 }}
               >
-                ↘ Put (падение)
+                Put (Down)
               </button>
               <button
                 type="button"
@@ -298,22 +287,22 @@ export function Top10Matrix({
                   }`,
                 }}
               >
-                ↗ Call (рост)
+                Call (Up)
               </button>
             </div>
           </div>
 
-          {/* Strike selector */}
           <div className="md:col-span-2">
             <label
               htmlFor="of-strike-select"
               className="block text-xs font-medium mb-1.5"
               style={{ color: "var(--text-muted)" }}
             >
-              Страйк (USD)
+              Strike (USD)
             </label>
             <select
               id="of-strike-select"
+              name="strike"
               value={selectedStrike}
               onChange={(e) => onStrikeChange(Number(e.target.value))}
               className="of-num of-touch w-full px-3 rounded-xl text-sm font-semibold"
@@ -331,19 +320,20 @@ export function Top10Matrix({
             </select>
           </div>
 
-          {/* Dynamic Budget Input (recalculates L2 VWAP slippage) */}
           <div className="md:col-span-3">
             <label
               htmlFor="of-budget-input"
               className="block text-xs font-medium mb-1.5"
               style={{ color: "var(--text-muted)" }}
             >
-              Сумма покупки ($) · пересчет L2 VWAP
+              Ticket Size ($) · sweeps L2 VWAP
             </label>
             <div className="flex items-center gap-1.5">
               <input
                 id="of-budget-input"
+                name="ticketSize"
                 type="number"
+                inputMode="numeric"
                 min={25}
                 max={250000}
                 step={50}
@@ -380,10 +370,9 @@ export function Top10Matrix({
           </div>
         </div>
 
-        {/* Google Flights Expiry Corridor Strip */}
         <div>
           <span className="block text-xs font-medium mb-1.5" style={{ color: "var(--text-muted)" }}>
-            <TermTooltip termKey="expiry" label="Лента дат экспирации" /> (коридор с индикатором ликвидности)
+            <TermTooltip termKey="expiry" label="Expiry Corridor" /> (lowest ask per expiry)
           </span>
           <div className="of-scroll-strip flex gap-2 pb-1">
             {expirySummaries.map((exp) => {
@@ -407,21 +396,21 @@ export function Top10Matrix({
                   }}
                 >
                   <div className="text-xs font-semibold whitespace-nowrap">
-                    {formatShortDateRu(exp.expiryDate)}{" "}
+                    {formatShortDateEn(exp.expiryDate)}{" "}
                     <span className="of-num" style={{ color: "var(--text-muted)" }}>
-                      ({days}д)
+                      ({days}d)
                     </span>
                   </div>
                   <div className="flex items-center gap-2 mt-0.5 text-[11px] of-num">
                     <span style={{ color: "var(--text-secondary)" }}>
-                      от {formatUsd(exp.minAsk, 1)}
+                      from {formatUsd(exp.minAsk, 1)}
                     </span>
                     <span
                       style={{
                         color: exp.liveCount > 0 ? "var(--signal-profit)" : "var(--signal-demo)",
                       }}
                     >
-                      {exp.liveCount > 0 ? "● Live" : "⚑ Demo"}
+                      {exp.liveCount > 0 ? "Live" : "Demo"}
                     </span>
                   </div>
                 </button>
@@ -431,7 +420,7 @@ export function Top10Matrix({
         </div>
       </div>
 
-      {/* Desktop Table (>= 768px) — STRICTLY SOLID SURFACE, zero Liquid Glass */}
+      {/* Desktop Table (>= 768px) — SOLID surface */}
       <div className="hidden md:block of-surface rounded-2xl overflow-hidden">
         <div className="of-scroll-strip">
           <table className={`w-full border-collapse ${proMode ? "text-xs" : "text-sm"}`}>
@@ -443,12 +432,12 @@ export function Top10Matrix({
                   color: "var(--text-secondary)",
                 }}
               >
-                <th className={`text-left font-semibold ${proMode ? "px-2.5 py-3" : "p-3.5"}`}>Площадка</th>
-                <th className={`text-left font-semibold ${proMode ? "px-2 py-3" : "p-3.5"}`}>Расчет</th>
+                <th className={`text-left font-semibold ${proMode ? "px-2.5 py-3" : "p-3.5"}`}>Venue</th>
+                <th className={`text-left font-semibold ${proMode ? "px-2 py-3" : "p-3.5"}`}>Settlement</th>
                 <th className={`text-right font-semibold ${proMode ? "px-2 py-3" : "p-3.5"}`}>All-In / 1</th>
-                <th className={`text-right font-semibold ${proMode ? "px-2 py-3" : "p-3.5"}`}>Комиссия</th>
-                <th className={`text-right font-semibold ${proMode ? "px-2 py-3" : "p-3.5"}`}>Проск.</th>
-                <th className={`text-right font-semibold ${proMode ? "px-2 py-3" : "p-3.5"}`}>Глубина</th>
+                <th className={`text-right font-semibold ${proMode ? "px-2 py-3" : "p-3.5"}`}>Fee</th>
+                <th className={`text-right font-semibold ${proMode ? "px-2 py-3" : "p-3.5"}`}>Slippage</th>
+                <th className={`text-right font-semibold ${proMode ? "px-2 py-3" : "p-3.5"}`}>Depth</th>
                 {proMode ? (
                   <>
                     <th className="text-right px-2 py-3 font-semibold">Bid / Ask</th>
@@ -457,7 +446,7 @@ export function Top10Matrix({
                     <th className="text-right px-2 py-3 font-semibold">OI</th>
                   </>
                 ) : null}
-                <th className={`text-right font-semibold ${proMode ? "px-2.5 py-3" : "p-3.5"}`}>Действие</th>
+                <th className={`text-right font-semibold ${proMode ? "px-2.5 py-3" : "p-3.5"}`}>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -494,37 +483,37 @@ export function Top10Matrix({
                         <strong className={proMode ? "text-xs" : "text-[15px]"}>{venueMeta.name}</strong>
                         <span className="of-badge of-badge-neutral">{venueMeta.type}</span>
                         {isBestClob ? (
-                          <span className="of-badge of-badge-profit">↗ Лучшая All-In</span>
+                          <span className="of-badge of-badge-profit">Best All-In</span>
                         ) : null}
                       </div>
                       <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
                         {valuation?.contract.dataStatus === "live" ? (
                           <span className="of-badge of-badge-profit">
-                            ● Live {health?.latencyMs ? `· ${health.latencyMs}ms` : ""}
+                            Live {health?.latencyMs ? `· ${health.latencyMs}ms` : ""}
                           </span>
                         ) : valuation?.contract.dataStatus === "rfq_only" ? (
                           <>
-                            <span className="of-badge of-badge-warn">◇ RFQ (по запросу)</span>
+                            <span className="of-badge of-badge-warn">RFQ Only</span>
                             <span className="of-badge of-badge-neutral">
-                              Маржинальный (без предоплаты)
+                              Futures Margin
                             </span>
                           </>
                         ) : valuation?.contract.dataStatus === "demo_snapshot" ? (
                           <span className="of-badge of-badge-demo">
-                            ⚑ DEMO SNAPSHOT — не реальный стакан
+                            DEMO SNAPSHOT — indicative curve
                           </span>
                         ) : (
                           <span className="of-badge of-badge-neutral">
-                            ⊘ Offline / Geo-restricted
+                            Offline / Geo-restricted
                           </span>
                         )}
                         {valuation?.execution.lowLiquidity ? (
-                          <span className="of-badge of-badge-warn">▲ Низкая ликвидность</span>
+                          <span className="of-badge of-badge-warn">Thin Book</span>
                         ) : null}
                       </div>
                       {valuation && !matchedExact ? (
                         <div className="text-[11px] mt-1" style={{ color: "var(--text-muted)" }}>
-                          Ближайший листинг: {valuation.contract.symbol}
+                          Nearest listing: {valuation.contract.symbol}
                         </div>
                       ) : null}
                     </td>
@@ -541,15 +530,15 @@ export function Top10Matrix({
                           >
                             {valuation.contract.settlementCurrency} ·{" "}
                             {valuation.contract.settlementType === "inverse"
-                              ? "Инверсный"
-                              : "Линейный"}
+                              ? "Inverse"
+                              : "Linear"}
                           </span>
                           {valuation.contract.settlementType === "inverse" ? (
                             <div
                               className="text-[11px] mt-1 max-w-[160px]"
                               style={{ color: "var(--text-muted)" }}
                             >
-                              Нормализовано в USD; залог в монете
+                              USD-normalized; coin-margined
                             </div>
                           ) : null}
                         </div>
@@ -591,7 +580,7 @@ export function Top10Matrix({
                           </div>
                           <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
                             cap {(venueMeta.feeSchedule.feeCapPct * 100).toFixed(1)}%
-                            {valuation.execution.feeBreakdown.capTriggered ? " ✓" : ""}
+                            {valuation.execution.feeBreakdown.capTriggered ? " hit" : ""}
                           </div>
                         </div>
                       ) : (
@@ -648,7 +637,7 @@ export function Top10Matrix({
                                 className="mt-1 text-[11px] bg-transparent border-0 p-0 cursor-pointer underline"
                                 style={{ color: "var(--accent-primary)" }}
                               >
-                                {isExpanded ? "Скрыть L2" : `L2 (${valuation.contract.asks.length})`}
+                                {isExpanded ? "Hide L2" : `L2 (${valuation.contract.asks.length})`}
                               </button>
                               {isExpanded ? (
                                 <div
@@ -722,12 +711,12 @@ export function Top10Matrix({
                           {valuation.contract.executionMode === "rfq"
                             ? "RFQ"
                             : proMode
-                              ? "Ордер"
-                              : "Подготовить ордер"}
+                              ? "Ticket"
+                              : "Prepare Ticket"}
                         </button>
                       ) : (
                         <span className="text-xs" style={{ color: "var(--text-muted)" }}>
-                          {health?.errorReason ?? "Недоступно"}
+                          {health?.errorReason ?? "Unavailable"}
                         </span>
                       )}
                     </td>
@@ -739,7 +728,7 @@ export function Top10Matrix({
         </div>
       </div>
 
-      {/* Mobile Cards (< 768px) — zero horizontal scroll */}
+      {/* Mobile Cards (< 768px) */}
       <div className="md:hidden space-y-3">
         {rows.map(({ venueMeta, health, valuation }, idx) => {
           const isBestClob = idx === 0 && valuation && valuation.contract.executionMode === "clob";
@@ -757,20 +746,23 @@ export function Top10Matrix({
                     <strong className="text-base">{venueMeta.name}</strong>
                     <span className="of-badge of-badge-neutral">{venueMeta.type}</span>
                     {isBestClob ? (
-                      <span className="of-badge of-badge-profit">↗ Лучшая All-In</span>
+                      <span className="of-badge of-badge-profit">Best All-In</span>
                     ) : null}
                   </div>
                   <div className="flex flex-wrap gap-1.5 mt-1.5">
                     {valuation?.contract.dataStatus === "live" ? (
-                      <span className="of-badge of-badge-profit">● Live</span>
+                      <span className="of-badge of-badge-profit">Live</span>
                     ) : valuation?.contract.dataStatus === "rfq_only" ? (
-                      <span className="of-badge of-badge-warn">◇ RFQ · Маржинальный</span>
+                      <span className="of-badge of-badge-warn">RFQ · Futures Margin</span>
                     ) : valuation?.contract.dataStatus === "demo_snapshot" ? (
-                      <span className="of-badge of-badge-demo whitespace-normal text-left">
-                        ⚑ DEMO SNAPSHOT — не реальный стакан
+                      <span
+                        className="of-badge of-badge-demo text-left"
+                        style={{ whiteSpace: "normal" }}
+                      >
+                        DEMO SNAPSHOT — indicative curve
                       </span>
                     ) : (
-                      <span className="of-badge of-badge-neutral">⊘ Offline</span>
+                      <span className="of-badge of-badge-neutral">Offline</span>
                     )}
                     {valuation ? (
                       <span
@@ -782,8 +774,8 @@ export function Top10Matrix({
                       >
                         {valuation.contract.settlementCurrency} ·{" "}
                         {valuation.contract.settlementType === "inverse"
-                          ? "Инверсный"
-                          : "Линейный"}
+                          ? "Inverse"
+                          : "Linear"}
                       </span>
                     ) : null}
                   </div>
@@ -804,13 +796,13 @@ export function Top10Matrix({
                 <>
                   <div className="grid grid-cols-3 gap-2 text-xs of-num pt-2" style={{ borderTop: "1px solid var(--border-subtle)" }}>
                     <div>
-                      <div style={{ color: "var(--text-muted)" }}>Комиссия</div>
+                      <div style={{ color: "var(--text-muted)" }}>Fee</div>
                       <div className="font-semibold">
                         {formatUsd(valuation.execution.totalFeeUsd, 2)}
                       </div>
                     </div>
                     <div>
-                      <div style={{ color: "var(--text-muted)" }}>Проскальз.</div>
+                      <div style={{ color: "var(--text-muted)" }}>Slippage</div>
                       <div className="font-semibold">
                         {valuation.contract.executionMode === "rfq"
                           ? "RFQ"
@@ -818,7 +810,7 @@ export function Top10Matrix({
                       </div>
                     </div>
                     <div>
-                      <div style={{ color: "var(--text-muted)" }}>В стакане</div>
+                      <div style={{ color: "var(--text-muted)" }}>Book Depth</div>
                       <div className="font-semibold">
                         {formatUsdCompact(valuation.execution.availableDepthUsd)}
                       </div>
@@ -829,13 +821,12 @@ export function Top10Matrix({
                     onClick={() => onPrepareTrade(valuation)}
                     className={`of-btn w-full ${isBestClob ? "of-btn-primary" : ""}`}
                   >
-                    Подготовить ордер ({valuation.execution.filledContracts.toFixed(2)}{" "}
-                    {selectedAsset})
+                    Prepare Ticket ({valuation.execution.filledContracts.toFixed(2)} {selectedAsset})
                   </button>
                 </>
               ) : (
                 <p className="text-xs m-0" style={{ color: "var(--text-muted)" }}>
-                  {health?.errorReason ?? "Площадка недоступна"}
+                  {health?.errorReason ?? "Venue unavailable"}
                 </p>
               )}
             </article>
@@ -843,18 +834,18 @@ export function Top10Matrix({
         })}
       </div>
 
-      {/* Institutional Read-Only Benchmarks Strip */}
+      {/* Institutional Read-Only Benchmarks */}
       <div className="of-surface rounded-2xl p-4 md:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h3 className="text-sm md:text-base font-semibold m-0">
-              Рыночный ориентир (Институциональные бенчмарки · Read-Only)
+              Regulated US Reference Benchmarks (Read-Only)
             </h3>
             <p className="text-xs m-0 mt-0.5" style={{ color: "var(--text-muted)" }}>
-              Справочный слой открытого интереса и перекоса (Put-Call Skew) на регулируемых рынках США. Без кнопки прямой крипто-покупки.
+              Open interest and 25-delta Put-Call skew on regulated US pools for context. No direct retail crypto execution.
             </p>
           </div>
-          <span className="of-badge of-badge-neutral">Только справка</span>
+          <span className="of-badge of-badge-neutral">Read-Only</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

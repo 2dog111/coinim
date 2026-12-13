@@ -8,7 +8,7 @@ import {
   type ForecastIntent,
 } from "@/packages/quant-engine";
 import {
-  formatDateRu,
+  formatDateEn,
   formatSignedPct,
   formatSignedUsd,
   formatUsd,
@@ -75,7 +75,6 @@ export function PayoffVisualizer({
     .map((pt, i) => `${i === 0 ? "M" : "L"}${xOf(pt.priceUsd).toFixed(1)},${yOf(pt.netProfitUsd).toFixed(1)}`)
     .join(" ");
 
-  // Shaded positive area above zero line
   const positiveAreaPath = useMemo(() => {
     if (curve.length < 2) return "";
     const parts = curve.map(
@@ -88,7 +87,6 @@ export function PayoffVisualizer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [curve, minPnl, maxPnl, minPrice, maxPrice]);
 
-  // Target point index
   const targetPointIdx = useMemo(() => {
     let bestIdx = 0;
     let bestDist = Infinity;
@@ -129,29 +127,29 @@ export function PayoffVisualizer({
   return (
     <section
       className="of-surface rounded-2xl p-5 md:p-6"
-      aria-label="Интерактивный график выплат и матрица P&L"
+      aria-label="Payoff curve and P&L matrix"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h3 className="text-base md:text-lg font-semibold m-0">
-            Профиль прибыли и убытка:{" "}
+            Payoff Profile:{" "}
             <span className="of-num">
               {valuation.contract.optionType === "put" ? "Put" : "Call"}{" "}
               {formatUsd(valuation.contract.strike, 0)}
             </span>{" "}
             <span className="text-sm font-normal" style={{ color: "var(--text-secondary)" }}>
-              · {valuation.contract.venueName} · до {formatDateRu(valuation.contract.expiryDate)}
+              · {valuation.contract.venueName} · {formatDateEn(valuation.contract.expiryDate)}
             </span>
           </h3>
           <p className="text-xs md:text-sm m-0 mt-1" style={{ color: "var(--text-secondary)" }}>
-            Ведите курсором или пальцем по графику для точного расчета на любую цену и дату (пересчет &lt;16ms).
+            Scrub across the chart or move the date slider to check resale value before expiry.
           </p>
         </div>
 
         <div
           className="inline-flex p-1 rounded-xl"
           role="tablist"
-          aria-label="Вид визуализации P&L"
+          aria-label="Payoff view mode"
           style={{
             background: "var(--bg-surface-elevated)",
             border: "1px solid var(--border-subtle)",
@@ -168,7 +166,7 @@ export function PayoffVisualizer({
               color: tab === "curve" ? "var(--accent-primary-ink)" : "var(--text-secondary)",
             }}
           >
-            График прибыли
+            Payoff Curve
           </button>
           <button
             type="button"
@@ -181,14 +179,13 @@ export function PayoffVisualizer({
               color: tab === "matrix" ? "var(--accent-primary-ink)" : "var(--text-secondary)",
             }}
           >
-            Таблица Цена × Дата
+            Price × Date Table
           </button>
         </div>
       </div>
 
       {tab === "curve" ? (
         <div>
-          {/* Scrubbing live readout strip */}
           {activePoint ? (
             <div
               className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-xl mb-4"
@@ -199,7 +196,7 @@ export function PayoffVisualizer({
             >
               <div>
                 <div className="text-xs" style={{ color: "var(--text-muted)" }}>
-                  Цена {intent.asset} ({clampedDay === totalDays ? "экспирация" : `день ${clampedDay}`})
+                  {intent.asset} Price ({clampedDay === totalDays ? "expiry" : `day ${clampedDay}`})
                 </div>
                 <div className="of-num text-base font-semibold mt-0.5">
                   {formatUsd(activePoint.priceUsd, 0)}
@@ -207,7 +204,7 @@ export function PayoffVisualizer({
               </div>
               <div>
                 <div className="text-xs" style={{ color: "var(--text-muted)" }}>
-                  Оценка 1 опциона
+                  Est. Value / 1 Option
                 </div>
                 <div className="of-num text-base font-semibold mt-0.5">
                   {formatUsd(activePoint.optionValueUsd, 2)}
@@ -215,7 +212,7 @@ export function PayoffVisualizer({
               </div>
               <div>
                 <div className="text-xs" style={{ color: "var(--text-muted)" }}>
-                  Чистая прибыль / убыток
+                  Net P&amp;L
                 </div>
                 <div
                   className="of-num text-base font-semibold mt-0.5"
@@ -232,7 +229,7 @@ export function PayoffVisualizer({
               </div>
               <div>
                 <div className="text-xs" style={{ color: "var(--text-muted)" }}>
-                  Итоговый ROI
+                  Net ROI
                 </div>
                 <div
                   className="of-num text-base font-semibold mt-0.5"
@@ -248,13 +245,15 @@ export function PayoffVisualizer({
             </div>
           ) : null}
 
-          {/* Smooth single-Y-axis SVG chart (no dual axis, no liquid glass) */}
-          <div className="w-full overflow-hidden rounded-xl" style={{ background: "var(--bg-canvas)", border: "1px solid var(--border-subtle)" }}>
+          <div
+            className="w-full overflow-hidden rounded-xl"
+            style={{ background: "var(--bg-canvas)", border: "1px solid var(--border-subtle)" }}
+          >
             <svg
               viewBox={`0 0 ${chartW} ${chartH}`}
               className="w-full h-auto block select-none touch-none"
               role="img"
-              aria-label={`График прибыли и убытка для ${valuation.contract.symbol}`}
+              aria-label={`Payoff curve for ${valuation.contract.symbol}`}
               onPointerMove={(e) =>
                 handleSvgPointer(e.clientX, e.currentTarget.getBoundingClientRect())
               }
@@ -263,7 +262,6 @@ export function PayoffVisualizer({
               }
               onPointerLeave={() => setHoverIdx(null)}
             >
-              {/* Horizontal grid lines */}
               {yTicks.map((tick, idx) => {
                 const y = yOf(tick);
                 const isZero = Math.abs(tick) < 0.01;
@@ -292,16 +290,10 @@ export function PayoffVisualizer({
                 );
               })}
 
-              {/* Shaded profit zone above $0 */}
               {positiveAreaPath ? (
-                <path
-                  d={positiveAreaPath}
-                  fill="var(--signal-profit)"
-                  fillOpacity="0.16"
-                />
+                <path d={positiveAreaPath} fill="var(--signal-profit)" fillOpacity="0.16" />
               ) : null}
 
-              {/* Vertical marker: Current Spot */}
               <line
                 x1={xOf(intent.currentSpot)}
                 x2={xOf(intent.currentSpot)}
@@ -319,10 +311,9 @@ export function PayoffVisualizer({
                 fontSize="11"
                 className="of-mono"
               >
-                Спот {formatUsd(intent.currentSpot, 0)}
+                Spot {formatUsd(intent.currentSpot, 0)}
               </text>
 
-              {/* Vertical marker: Target Price */}
               <line
                 x1={xOf(intent.targetPrice)}
                 x2={xOf(intent.targetPrice)}
@@ -340,17 +331,15 @@ export function PayoffVisualizer({
                 fontWeight="600"
                 className="of-mono"
               >
-                Цель {formatUsd(intent.targetPrice, 0)}
+                Target {formatUsd(intent.targetPrice, 0)}
               </text>
 
-              {/* Breakeven diamond */}
               {valuation.breakevenUsd > minPrice && valuation.breakevenUsd < maxPrice ? (
                 <g transform={`translate(${xOf(valuation.breakevenUsd)}, ${zeroY})`}>
                   <polygon points="0,-6 6,0 0,6 -6,0" fill="var(--signal-warn)" />
                 </g>
               ) : null}
 
-              {/* Payoff Curve */}
               <path
                 d={linePath}
                 fill="none"
@@ -360,7 +349,6 @@ export function PayoffVisualizer({
                 strokeLinejoin="round"
               />
 
-              {/* Active scrubbed point indicator */}
               {activePoint ? (
                 <g>
                   <line
@@ -387,7 +375,6 @@ export function PayoffVisualizer({
                 </g>
               ) : null}
 
-              {/* X-axis end labels */}
               <text
                 x={padL}
                 y={chartH - 12}
@@ -412,7 +399,6 @@ export function PayoffVisualizer({
           </div>
         </div>
       ) : (
-        /* OptionStrat-style Price x Date P&L Heatmap */
         <div className="of-scroll-strip rounded-xl" style={{ border: "1px solid var(--border-subtle)" }}>
           <table className="w-full border-collapse text-xs md:text-sm of-num">
             <thead>
@@ -421,7 +407,7 @@ export function PayoffVisualizer({
                   className="text-left p-2.5 font-semibold"
                   style={{ borderBottom: "1px solid var(--border-subtle)", color: "var(--text-secondary)" }}
                 >
-                  Цена {intent.asset}
+                  {intent.asset} Price
                 </th>
                 {matrix.dates.map((d) => {
                   const isTargetCol = Math.abs(d.dayOffset - intent.horizonDays) <= 3;
@@ -435,7 +421,6 @@ export function PayoffVisualizer({
                       }}
                     >
                       {d.label}
-                      {isTargetCol ? " ★" : ""}
                     </th>
                   );
                 })}
@@ -456,13 +441,13 @@ export function PayoffVisualizer({
                       {formatUsd(price, 0)}
                       {isTargetRow ? (
                         <span className="ml-1.5 text-[11px]" style={{ color: "var(--accent-primary)" }}>
-                          цель
+                          target
                         </span>
                       ) : null}
                     </td>
                     {matrix.cells[rIdx].map((cell) => {
                       const positive = cell.netProfitUsd >= 0;
-                      const intensity = Math.min(0.32, Math.abs(cell.roiPct) / 600 + 0.08);
+                      const intensity = Math.min(0.28, Math.abs(cell.roiPct) / 600 + 0.07);
                       return (
                         <td
                           key={cell.dayOffset}
@@ -491,14 +476,13 @@ export function PayoffVisualizer({
         </div>
       )}
 
-      {/* Interactive Date & IV Sliders */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-4" style={{ borderTop: "1px solid var(--border-subtle)" }}>
         <div>
           <div className="flex items-center justify-between text-xs md:text-sm mb-1">
             <label htmlFor="of-date-slider" style={{ color: "var(--text-secondary)" }}>
-              Дата оценки:{" "}
+              Valuation Date:{" "}
               <strong className="of-num" style={{ color: "var(--text-primary)" }}>
-                День {clampedDay} из {totalDays} ({formatDateRu(activeDateIso)})
+                Day {clampedDay} of {totalDays} ({formatDateEn(activeDateIso)})
               </strong>
             </label>
             <button
@@ -507,7 +491,7 @@ export function PayoffVisualizer({
               className="text-xs bg-transparent border-0 cursor-pointer underline"
               style={{ color: "var(--accent-primary)" }}
             >
-              На цель ({defaultDay}д)
+              Reset to target ({defaultDay}d)
             </button>
           </div>
           <input
@@ -524,7 +508,7 @@ export function PayoffVisualizer({
         <div>
           <div className="flex items-center justify-between text-xs md:text-sm mb-1">
             <label htmlFor="of-iv-slider" style={{ color: "var(--text-secondary)" }}>
-              <TermTooltip termKey="ivShift" label="Сдвиг IV при досрочной продаже" />:{" "}
+              <TermTooltip termKey="ivShift" label="Early-Exit IV Shift" />:{" "}
               <strong className="of-num" style={{ color: "var(--text-primary)" }}>
                 {formatSignedPct(ivShift * 100, 0)}
               </strong>
@@ -532,11 +516,11 @@ export function PayoffVisualizer({
             {proMode ? (
               <span className="of-mono text-xs" style={{ color: "var(--text-muted)" }}>
                 Mark IV {((valuation.contract.markIv ?? 0.7) * 100).toFixed(1)}% · Δ{" "}
-                {valuation.greeks.delta.toFixed(2)} · Θ {formatUsd(valuation.greeks.thetaPerDay, 2)}/д
+                {valuation.greeks.delta.toFixed(2)} · Θ {formatUsd(valuation.greeks.thetaPerDay, 2)}/d
               </span>
             ) : (
               <span className="text-xs" style={{ color: "var(--text-muted)" }}>
-                Безубыток:{" "}
+                Breakeven:{" "}
                 <strong className="of-num" style={{ color: "var(--signal-warn)" }}>
                   {formatUsd(valuation.breakevenUsd, 0)}
                 </strong>

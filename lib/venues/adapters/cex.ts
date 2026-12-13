@@ -78,6 +78,23 @@ function parseNumeric(value: unknown): number | null {
   return null;
 }
 
+/**
+ * No-arbitrage upper bound guard: a European Call cannot cost more than spot,
+ * and a European Put cannot cost more than its strike. Filters resting stub asks
+ * (e.g., illiquid OKX/CEX quotes like 1,200 BTC) before they pollute tables.
+ */
+function sanitizeOptionUsdPrice(
+  priceUsd: number | null,
+  optionType: OptionType,
+  strike: number,
+  spotUsd: number,
+): number | null {
+  if (priceUsd === null || !Number.isFinite(priceUsd) || priceUsd <= 0) return null;
+  const maxPayoffUsd = optionType === "put" ? strike : spotUsd;
+  if (maxPayoffUsd > 0 && priceUsd > maxPayoffUsd * 1.02) return null;
+  return priceUsd;
+}
+
 function buildDepthFromTop(
   bestAskUsd: number,
   topSize: number,
@@ -160,10 +177,24 @@ export async function fetchDeribitContracts(asset: SupportedAsset): Promise<Adap
       const rawAsk = parseNumeric(row.ask_price);
       const rawBid = parseNumeric(row.bid_price);
       const rawMark = parseNumeric(row.mark_price);
-      const bestAskUsd = rawAsk && rawAsk > 0 ? (isLinearUsdc ? rawAsk : rawAsk * underlying) : null;
-      const bestBidUsd = rawBid && rawBid > 0 ? (isLinearUsdc ? rawBid : rawBid * underlying) : null;
-      const markPriceUsd =
-        rawMark && rawMark > 0 ? (isLinearUsdc ? rawMark : rawMark * underlying) : null;
+      const bestAskUsd = sanitizeOptionUsdPrice(
+        rawAsk && rawAsk > 0 ? (isLinearUsdc ? rawAsk : rawAsk * underlying) : null,
+        optionType,
+        strike,
+        underlying,
+      );
+      const bestBidUsd = sanitizeOptionUsdPrice(
+        rawBid && rawBid > 0 ? (isLinearUsdc ? rawBid : rawBid * underlying) : null,
+        optionType,
+        strike,
+        underlying,
+      );
+      const markPriceUsd = sanitizeOptionUsdPrice(
+        rawMark && rawMark > 0 ? (isLinearUsdc ? rawMark : rawMark * underlying) : null,
+        optionType,
+        strike,
+        underlying,
+      );
 
       if (!bestAskUsd && !markPriceUsd) continue;
       const effectiveAsk = bestAskUsd ?? markPriceUsd!;
@@ -420,8 +451,18 @@ export async function fetchOkxContracts(asset: SupportedAsset): Promise<AdapterF
 
       const askCoin = parseNumeric(row.askPx);
       const bidCoin = parseNumeric(row.bidPx);
-      const bestAskUsd = askCoin && askCoin > 0 ? askCoin * underlying : null;
-      const bestBidUsd = bidCoin && bidCoin > 0 ? bidCoin * underlying : null;
+      const bestAskUsd = sanitizeOptionUsdPrice(
+        askCoin && askCoin > 0 ? askCoin * underlying : null,
+        optionType,
+        strike,
+        underlying,
+      );
+      const bestBidUsd = sanitizeOptionUsdPrice(
+        bidCoin && bidCoin > 0 ? bidCoin * underlying : null,
+        optionType,
+        strike,
+        underlying,
+      );
       if (!bestAskUsd) continue;
 
       const sum = summaryById.get(row.instId);

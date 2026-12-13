@@ -68,7 +68,7 @@ export function LifecycleAgentOps({
     Array<{ at: string; title: string; action: string }>
   >([]);
   const [agentQuery, setAgentQuery] = useState(
-    "Эфириум просядет до 900 за 80 дней, бюджет $500 — как лучше войти и набрать позицию?",
+    "ETH drops to $900 in 80 days, budget $500 — how should I structure entry and exit?",
   );
   const [agentLoading, setAgentLoading] = useState(false);
   const [agentAnswerMd, setAgentAnswerMd] = useState<string | null>(null);
@@ -82,13 +82,15 @@ export function LifecycleAgentOps({
         body: JSON.stringify({ question: agentQuery }),
       });
       if (!res.ok) {
-        setAgentAnswerMd("Требуется операторский токен OPTIFLOW_OPERATOR_KEY.");
+        setAgentAnswerMd(
+          "Protected endpoint: send X-OptiFlow-Key matching OPTIFLOW_OPERATOR_KEY to query /api/agent/advise.",
+        );
         return;
       }
       const json = (await res.json()) as { markdownSummary?: string };
-      setAgentAnswerMd(json.markdownSummary ?? "Готово.");
+      setAgentAnswerMd(json.markdownSummary ?? "Done.");
     } catch {
-      setAgentAnswerMd("Ошибка связи с /api/agent/advise.");
+      setAgentAnswerMd("Network error reaching /api/agent/advise.");
     } finally {
       setAgentLoading(false);
     }
@@ -121,18 +123,12 @@ export function LifecycleAgentOps({
   return (
     <section id="lifecycle" className="scroll-mt-24 space-y-5" aria-labelledby="zone5-heading">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p
-            className="text-xs font-semibold uppercase tracking-wider m-0"
-            style={{ color: "var(--accent-primary)" }}
-          >
-            Зона 5 · Post-Trade Lifecycle, MCP 2026-07-28 &amp; Боевой контур выживания
-          </p>
-          <h2 id="zone5-heading" className="text-2xl md:text-3xl font-semibold m-0 mt-1">
-            Мои позиции и Жизненный цикл (Lifecycle &amp; Agent Ops)
+        <div className="max-w-[70ch]">
+          <h2 id="zone5-heading" className="text-2xl md:text-3xl font-semibold m-0">
+            Position Lifecycle, Survival Controls &amp; Operator MCP
           </h2>
-          <p className="text-sm m-0 mt-1" style={{ color: "var(--text-secondary)" }}>
-            Управление открытыми позициями (Optimal Stopping по APY, Pin Risk, Perp Delta-Hedge), пульт Dead Man&apos;s Switch и закрытый API/MCP-контур для твоих ИИ-агентов (DRY_RUN=true).
+          <p className="text-sm m-0 mt-1.5" style={{ color: "var(--text-secondary)" }}>
+            Tracks Optimal Stopping APY, Pin Risk, and synthetic Perp delta-locks on shadow positions alongside Dead Man&apos;s Switch status and the private operator API / MCP 2026-07-28 contour (DRY_RUN=true).
           </p>
         </div>
 
@@ -145,18 +141,18 @@ export function LifecycleAgentOps({
           aria-pressed={killSwitchActive}
         >
           {killSwitchActive
-            ? "■ KILL-SWITCH АКТИВЕН (Разморозить)"
-            : "■ ЭКСТРЕННАЯ ОСТАНОВКА (KILL-SWITCH)"}
+            ? "Kill-Switch Active (Resume)"
+            : "Emergency Stop (Kill-Switch)"}
         </button>
       </div>
 
-      {/* Unified Survival Health Dashboard */}
+      {/* Survival Health Strip */}
       <div className="of-surface rounded-2xl p-4 md:p-5 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           <div className="of-surface-elevated rounded-xl p-3.5 space-y-1.5">
             <div className="flex items-center justify-between">
               <strong style={{ color: "var(--text-secondary)" }}>Dead Man&apos;s Switch</strong>
-              <span className="of-badge of-badge-profit">Обязателен для Maker</span>
+              <span className="of-badge of-badge-profit">Required for Maker</span>
             </div>
             <div className="flex flex-wrap gap-1.5 pt-1">
               {data.dmsStates.map((d) => {
@@ -190,7 +186,7 @@ export function LifecycleAgentOps({
                     : "of-badge-loss"
                 }`}
               >
-                {data.outageHealth.status === "HEALTHY" ? "● Healthy" : "⊘ Blocked"}
+                {data.outageHealth.status === "HEALTHY" ? "Healthy" : "Blocked"}
               </span>
             </div>
             <p className="m-0 text-xs" style={{ color: "var(--text-primary)" }}>
@@ -202,7 +198,7 @@ export function LifecycleAgentOps({
             <div className="flex items-center justify-between">
               <strong style={{ color: "var(--text-secondary)" }}>Shadow-to-Live Gate</strong>
               <span className="of-badge of-badge-warn of-num">
-                {data.graduation.progressPct}% до Auto
+                {data.graduation.progressPct}% to Auto
               </span>
             </div>
             <div className="font-semibold text-xs">{data.graduation.levelLabel}</div>
@@ -221,7 +217,6 @@ export function LifecycleAgentOps({
           </div>
         </div>
 
-        {/* Sub-Navigation Tabs */}
         <div
           className="inline-flex p-1 rounded-xl"
           role="tablist"
@@ -241,7 +236,7 @@ export function LifecycleAgentOps({
               color: tab === "positions" ? "var(--accent-primary-ink)" : "var(--text-secondary)",
             }}
           >
-            Активные позиции ({data.positions.length})
+            Shadow Positions ({data.positions.length})
           </button>
           <button
             type="button"
@@ -254,7 +249,7 @@ export function LifecycleAgentOps({
               color: tab === "audit_mcp" ? "var(--accent-primary-ink)" : "var(--text-secondary)",
             }}
           >
-            Аудит Саги, MCP 2026-07-28 и API Агентов
+            Saga Audit, MCP &amp; Operator API
           </button>
         </div>
       </div>
@@ -280,10 +275,10 @@ export function LifecycleAgentOps({
                       pos.mode === "LIVE" ? "of-badge-profit" : "of-badge-demo"
                     }`}
                   >
-                    {pos.mode === "LIVE" ? "● LIVE ПОЗИЦИЯ" : "⚑ SHADOW MODE"}
+                    {pos.mode === "LIVE" ? "LIVE POSITION" : "SHADOW MODE"}
                   </span>
                   {pos.pinRiskAlert ? (
-                    <span className="of-badge of-badge-loss">▲ PIN RISK ALERT</span>
+                    <span className="of-badge of-badge-loss">PIN RISK ALERT</span>
                   ) : null}
                 </div>
 
@@ -294,7 +289,6 @@ export function LifecycleAgentOps({
                   </p>
                 </div>
 
-                {/* 4 Key Metrics */}
                 <div
                   className="grid grid-cols-2 gap-2.5 p-3 rounded-xl of-num text-xs"
                   style={{
@@ -303,7 +297,7 @@ export function LifecycleAgentOps({
                   }}
                 >
                   <div>
-                    <div style={{ color: "var(--text-muted)" }}>Текущий P&amp;L (MTM)</div>
+                    <div style={{ color: "var(--text-muted)" }}>MTM P&amp;L</div>
                     <strong
                       className="text-sm block mt-0.5"
                       style={{ color: "var(--signal-profit)" }}
@@ -312,25 +306,25 @@ export function LifecycleAgentOps({
                     </strong>
                   </div>
                   <div>
-                    <div style={{ color: "var(--text-muted)" }}>Захвачено прибыли</div>
+                    <div style={{ color: "var(--text-muted)" }}>Profit Captured</div>
                     <strong className="text-sm block mt-0.5">
                       {pos.optimalStopping
                         ? `${pos.optimalStopping.profitCapturedPct.toFixed(1)}%`
-                        : "Активна"}
+                        : "Open"}
                     </strong>
                   </div>
                   <div>
-                    <div style={{ color: "var(--text-muted)" }}>APY сейчас vs ждать</div>
+                    <div style={{ color: "var(--text-muted)" }}>Exit vs Hold APY</div>
                     <strong className="text-sm block mt-0.5">
                       {pos.optimalStopping
                         ? `${pos.optimalStopping.realizedApyPct.toFixed(1)}% vs ${pos.optimalStopping.marginalRemainingApyPct.toFixed(1)}%`
                         : pos.perpLock
-                          ? `Экон. ${pos.perpLock.savingsPct.toFixed(0)}%`
+                          ? `Saves ${pos.perpLock.savingsPct.toFixed(0)}%`
                           : "—"}
                     </strong>
                   </div>
                   <div>
-                    <div style={{ color: "var(--text-muted)" }}>Уровень Pin Risk</div>
+                    <div style={{ color: "var(--text-muted)" }}>Pin Risk</div>
                     <strong
                       className="text-sm block mt-0.5"
                       style={{
@@ -365,19 +359,18 @@ export function LifecycleAgentOps({
                 ) : null}
               </div>
 
-              {/* Contextual Smart Action Button -> triggers MCP Elicitation HITL Modal */}
               <button
                 type="button"
                 onClick={() =>
                   openElicitation(
                     pos,
                     pos.optimalStopping?.action === "TAKE_PROFIT_EARLY"
-                      ? `Зафиксировать прибыль сейчас (${pos.optimalStopping.realizedApyPct.toFixed(1)}% APY)`
+                      ? `Take profit early (${pos.optimalStopping.realizedApyPct.toFixed(1)}% APY)`
                       : pos.pinRiskAlert
-                        ? "Снять Pin Risk (закрыть или захеджировать)"
+                        ? "Reduce Pin Risk (close or delta-hedge)"
                         : pos.perpLock
-                          ? `Запереть прибыль через Perp (−${pos.perpLock.savingsPct.toFixed(0)}% к расходам)`
-                          : "Проверить позицию",
+                          ? `Lock profit via Perp (−${pos.perpLock.savingsPct.toFixed(0)}% exit cost)`
+                          : "Inspect position",
                   )
                 }
                 className={`of-btn w-full text-xs ${
@@ -385,23 +378,21 @@ export function LifecycleAgentOps({
                 }`}
               >
                 {pos.optimalStopping?.action === "TAKE_PROFIT_EARLY"
-                  ? `Зафиксировать прибыль сейчас (${pos.optimalStopping.realizedApyPct.toFixed(1)}% APY)`
+                  ? `Take Profit Early (${pos.optimalStopping.realizedApyPct.toFixed(1)}% APY)`
                   : pos.pinRiskAlert
-                    ? "Снять Pin Risk сейчас"
+                    ? "Resolve Pin Risk Now"
                     : pos.perpLock
-                      ? `Запереть прибыль через Perp (−${pos.perpLock.savingsPct.toFixed(0)}% к расходам)`
-                      : "Управлять позицией"}
+                      ? `Lock Profit via Perp (−${pos.perpLock.savingsPct.toFixed(0)}% cost)`
+                      : "Manage Position"}
               </button>
             </article>
           ))}
         </div>
       ) : (
-        /* Audit Saga, Shadow Graduation & Private AI-Agent / MCP Quick-Connect */
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {/* Two-Phase Saga Audit Ribbon + Shadow Graduation Gate */}
           <div className="of-surface rounded-2xl p-5 space-y-4">
             <h3 className="text-base font-semibold m-0">
-              Лента Two-Phase Execution Saga ({data.sampleSaga.finalState})
+              Two-Phase Execution Saga Audit ({data.sampleSaga.finalState})
             </h3>
             <ol className="list-none p-0 m-0 space-y-2 text-xs">
               {data.sampleSaga.auditLog.map((ev, i) => (
@@ -426,7 +417,7 @@ export function LifecycleAgentOps({
 
             <div className="pt-3 space-y-2" style={{ borderTop: "1px solid var(--border-subtle)" }}>
               <h4 className="text-sm font-semibold m-0">
-                Критерии допуска Shadow-to-Live (Уровень 3 Auto)
+                Shadow-to-Live Graduation Checklist (Level 3 Auto)
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 {data.graduation.criteria.map((c) => (
@@ -440,7 +431,7 @@ export function LifecycleAgentOps({
                           color: c.passed ? "var(--signal-profit)" : "var(--signal-warn)",
                         }}
                       >
-                        {c.passed ? "✓ " : "○ "}
+                        {c.passed ? "Pass · " : "Open · "}
                       </strong>
                       {c.label}
                     </span>
@@ -453,17 +444,16 @@ export function LifecycleAgentOps({
             </div>
           </div>
 
-          {/* Closed Operator API + MCP 2026-07-28 Quick-Connect for Owner's AI Agents */}
           <div className="of-surface rounded-2xl p-5 space-y-4">
             <div>
               <span className="of-badge of-badge-profit mb-1.5">
-                Закрытый контур для твоих ИИ-агентов · MCP 2026-07-28
+                Private Operator Contour · MCP 2026-07-28
               </span>
               <h3 className="text-base font-semibold m-0">
-                API советника и MCP-сервер (Streamable HTTP + stdio)
+                Advisor API &amp; MCP Server (Streamable HTTP + stdio)
               </h3>
               <p className="text-xs m-0 mt-1" style={{ color: "var(--text-secondary)" }}>
-                Пиши инвест-идеи своему агенту — он дергает <code className="of-mono">POST /api/agent/advise</code> или MCP <code className="of-mono">POST /api/mcp</code> (токен <code className="of-mono">OPTIFLOW_OPERATOR_KEY</code>) и получает готовый план входа, 3 транша набора позиции, режим GEX/SSVI/MJD и правила выхода.
+                Private endpoints <code className="of-mono">POST /api/agent/advise</code> and <code className="of-mono">POST /api/mcp</code> require <code className="of-mono">OPTIFLOW_OPERATOR_KEY</code> and return tranche plans, GEX/SSVI/MJD context, and deterministic exit rules.
               </p>
             </div>
 
@@ -473,12 +463,14 @@ export function LifecycleAgentOps({
                 className="block text-xs font-medium"
                 style={{ color: "var(--text-muted)" }}
               >
-                Проверить ответ API советника прямо сейчас:
+                Test Advisor API payload:
               </label>
               <div className="flex gap-2">
                 <input
                   id="of-agent-api-input"
+                  name="agentAdvisorQuery"
                   type="text"
+                  autoComplete="off"
                   value={agentQuery}
                   onChange={(e) => setAgentQuery(e.target.value)}
                   className="of-touch w-full rounded-xl px-3 text-xs"
@@ -494,7 +486,7 @@ export function LifecycleAgentOps({
                   disabled={agentLoading}
                   className="of-btn of-btn-primary text-xs shrink-0"
                 >
-                  {agentLoading ? "..." : "Спросить API"}
+                  {agentLoading ? "Querying…" : "Query API"}
                 </button>
               </div>
               {agentAnswerMd ? (
@@ -526,7 +518,7 @@ export function LifecycleAgentOps({
 
             {elicitationLog.length > 0 ? (
               <div className="text-xs space-y-1">
-                <strong>Журнал MCP Elicitation ({elicitationLog.length}):</strong>
+                <strong>MCP Elicitation Log ({elicitationLog.length}):</strong>
                 {elicitationLog.map((e, idx) => (
                   <div key={idx} style={{ color: "var(--text-secondary)" }}>
                     [{e.at}] {e.title} → <strong>{e.action}</strong>
@@ -538,7 +530,7 @@ export function LifecycleAgentOps({
         </div>
       )}
 
-      {/* MCP 2026-07-28 Elicitation HITL Modal (Form Mode, zero secrets!) */}
+      {/* MCP 2026-07-28 Elicitation HITL Modal */}
       {elicitation ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -548,13 +540,13 @@ export function LifecycleAgentOps({
         >
           <button
             type="button"
-            aria-label="Закрыть MCP Elicitation"
+            aria-label="Close MCP Elicitation dialog"
             onClick={() => setElicitation(null)}
             className="fixed inset-0 border-0 rounded-none cursor-pointer"
             style={{ background: "oklch(0.05 0.01 255 / 0.68)", borderRadius: 0 }}
           />
           <div
-            className="relative z-10 w-full max-w-lg of-surface rounded-2xl p-6 space-y-4"
+            className="of-modal-panel relative z-10 w-full max-w-lg of-surface rounded-2xl p-6 space-y-4"
             style={{ boxShadow: "var(--shadow-soft)" }}
           >
             <div className="flex items-start justify-between gap-3">
@@ -570,9 +562,9 @@ export function LifecycleAgentOps({
                 type="button"
                 onClick={() => setElicitation(null)}
                 className="of-btn px-3"
-                aria-label="Закрыть"
+                aria-label="Close"
               >
-                ✕
+                Close
               </button>
             </div>
 
@@ -581,22 +573,22 @@ export function LifecycleAgentOps({
               style={{ color: "var(--text-secondary)" }}
             >
               <div>
-                <strong style={{ color: "var(--text-primary)" }}>Сделка:</strong>{" "}
+                <strong style={{ color: "var(--text-primary)" }}>Position:</strong>{" "}
                 {elicitation.summary}
               </div>
               <div>
-                <strong style={{ color: "var(--text-primary)" }}>Макс. издержки / риск:</strong>{" "}
-                {formatUsd(elicitation.maxLossUsd, 2)} (комиссии {formatUsd(elicitation.feesUsd, 2)})
+                <strong style={{ color: "var(--text-primary)" }}>Max cost / risk:</strong>{" "}
+                {formatUsd(elicitation.maxLossUsd, 2)} (est. fees {formatUsd(elicitation.feesUsd, 2)})
               </div>
               <div>
-                <strong style={{ color: "var(--text-primary)" }}>Режим GEX:</strong> {gexRegimeLabel}
+                <strong style={{ color: "var(--text-primary)" }}>GEX Regime:</strong> {gexRegimeLabel}
               </div>
               <div>
                 <strong style={{ color: "var(--text-primary)" }}>Pin Risk:</strong>{" "}
                 {elicitation.pinRisk}
               </div>
               <div style={{ color: "var(--text-muted)" }}>
-                Политика безопасности: Form Mode никогда не запрашивает API-ключи, пароли или приватные ключи.
+                Security rule: Form Mode never requests API keys, passwords, or private keys.
               </div>
             </div>
 
@@ -639,14 +631,14 @@ export function LifecycleAgentOps({
                         : "var(--signal-warn)",
                   }}
                 >
-                  Результат MCP Elicitation: action = &quot;{elicitation.decision}&quot; (зафиксировано в журнале аудита, DRY_RUN=true).
+                  MCP Elicitation result: action = &quot;{elicitation.decision}&quot; (logged in audit trail, DRY_RUN=true).
                 </div>
                 <button
                   type="button"
                   onClick={() => setElicitation(null)}
                   className="of-btn of-btn-primary w-full text-xs"
                 >
-                  Закрыть
+                  Done
                 </button>
               </div>
             )}

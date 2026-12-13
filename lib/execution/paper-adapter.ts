@@ -34,8 +34,8 @@ export class PaperExecutionAdapter implements ExecutionAdapter {
       policyChecks: risk.checks,
       simulationNote:
         ticket.venueType === "DeFi"
-          ? "Фаза 1 (Песочница): пре-симуляция ERC-7715 Session Key пройдена, реальная транзакция не отправлялась."
-          : "Фаза 1 (Песочница): проверка CEX Trade-Only Sub-Account пройдена, реальный ордер не выставлялся.",
+          ? "Phase 1 (Sandbox): ERC-7715 Session Key pre-simulation passed; no on-chain transaction sent."
+          : "Phase 1 (Sandbox): CEX Trade-Only Sub-Account policy check passed; no live order placed.",
     };
 
     return { risk, fill };

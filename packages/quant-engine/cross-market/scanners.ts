@@ -267,8 +267,8 @@ export function scanSuperReplicationLocks(input: {
             : "bullish_call_spread_pm_no",
         title:
           pm.direction === "below"
-            ? `Вилка + Джекпот: Put Spread $${upperStrike}/$${lowerStrike} + ${pm.venueName} NO`
-            : `Вилка + Джекпот: Call Spread $${lowerStrike}/$${upperStrike} + ${pm.venueName} NO`,
+            ? `Lock + Middle Jackpot: Put Spread $${upperStrike}/$${lowerStrike} + ${pm.venueName} NO`
+            : `Lock + Middle Jackpot: Call Spread $${lowerStrike}/$${upperStrike} + ${pm.venueName} NO`,
         asset: pm.asset,
         expiryDate: pm.expiryDate,
         daysToExpiry: Math.round(daysToExpiry),
@@ -289,7 +289,7 @@ export function scanSuperReplicationLocks(input: {
         requiredCapitalUsd: input.budgetUsd,
         economics,
         compatibility,
-        leggingOrder: `Шаг 1: сначала купить тонкую ногу NO на ${pm.venueName} (лимит ≤${(pmNoAsk * 100).toFixed(1)}¢). Шаг 2: сразу закрыть спред на ${exactLeg.venueName}.`,
+        leggingOrder: `Step 1: buy the thinner NO leg on ${pm.venueName} (limit ≤${(pmNoAsk * 100).toFixed(1)}¢). Step 2: immediately hedge with the spread on ${exactLeg.venueName}.`,
         bufferToBreakevenCents,
         isTailReversionWindow,
       });
@@ -374,8 +374,8 @@ export function calculateVolatilityShield(input: {
   });
 
   const verdict = hasPositiveEv
-    ? `Настоящий +EV перекос (+${evEdgePp.toFixed(1)} п.п.): коридор на ${input.pmVenueName} недооценен относительно опционов (${(optionsImpliedRangeProb * 100).toFixed(1)}% vs ${(safeRangePrice * 100).toFixed(1)}¢). Нулевой убыток во флэте + прибыль при пробое.`
-    : `Трансформация профиля риска (без +EV арбитража): ставка на коридор обнуляет убыток в боковике [$${input.putStrike}–$${input.callStrike}], раздвигая безубыток пробоя до $${Math.round(breakoutLowerUsd)} / $${Math.round(breakoutUpperUsd)}.`;
+    ? `Positive EV edge (+${evEdgePp.toFixed(1)} pp): the range contract on ${input.pmVenueName} is cheaper than options imply (${(optionsImpliedRangeProb * 100).toFixed(1)}% vs ${(safeRangePrice * 100).toFixed(1)}¢). Sideways loss drops to $0 while breakouts stay open.`
+    : `Payoff reshaping (no +EV arb): buying the range offsets strangle decay inside [$${input.putStrike}–$${input.callStrike}], shifting breakout breakevens to $${Math.round(breakoutLowerUsd)} / $${Math.round(breakoutUpperUsd)}.`;
 
   return {
     id: `shield:${input.asset}:${input.putStrike}-${input.callStrike}:${input.expiryDate}`,
@@ -579,7 +579,7 @@ export function scanCrossVenueDutchBooks(
           makerNetProfitPct: makerProfitPct,
           makerExcessApyPct: makerApy,
           compatibility,
-          leggingOrder: `Шаг 1: взять более тонкую сторону на ${yesVenue.venueName} (${(yesAsk * 100).toFixed(1)}¢). Шаг 2: закрыть NO на ${noVenue.venueName} (${(noAsk * 100).toFixed(1)}¢).`,
+          leggingOrder: `Step 1: fill the thinner leg on ${yesVenue.venueName} (${(yesAsk * 100).toFixed(1)}¢). Step 2: lock NO on ${noVenue.venueName} (${(noAsk * 100).toFixed(1)}¢).`,
         });
       }
     }
@@ -622,10 +622,10 @@ export function scanMonotonicityViolations(
             id: `mono:strike:${low.id}:${high.id}`,
             kind: "strike_ladder",
             asset: low.asset,
-            description: `Нарушение монотонности: «${low.asset} ≤ $${low.strikePrice}» дороже, чем более вероятный «${low.asset} ≤ $${high.strikePrice}» на ту же дату ${low.expiryDate}.`,
-            cheapLegLabel: `Купить YES ≤ $${high.strikePrice} (${high.venueName})`,
+            description: `Monotonicity break: "${low.asset} ≤ $${low.strikePrice}" trades above the strictly more likely "${low.asset} ≤ $${high.strikePrice}" for ${low.expiryDate}.`,
+            cheapLegLabel: `Buy YES ≤ $${high.strikePrice} (${high.venueName})`,
             cheapPrice: highAsk,
-            expensiveLegLabel: `Продать YES / купить NO ≤ $${low.strikePrice} (${low.venueName})`,
+            expensiveLegLabel: `Sell YES / buy NO ≤ $${low.strikePrice} (${low.venueName})`,
             expensivePrice: lowBid,
             edgeCents: (lowBid - highAsk) * 100,
             venues: [high.venueName, low.venueName],
@@ -660,10 +660,10 @@ export function scanMonotonicityViolations(
             id: `mono:time:${earlier.id}:${later.id}`,
             kind: "time_onetouch",
             asset: earlier.asset,
-            description: `Временная аномалия One-Touch: касание $${earlier.strikePrice} до ${earlier.expiryDate} дороже, чем до более поздней даты ${later.expiryDate}.`,
-            cheapLegLabel: `Купить YES до ${later.expiryDate} (${later.venueName})`,
+            description: `One-Touch time inversion: touching $${earlier.strikePrice} by ${earlier.expiryDate} costs more than touching it by ${later.expiryDate}.`,
+            cheapLegLabel: `Buy YES by ${later.expiryDate} (${later.venueName})`,
             cheapPrice: lateAsk,
-            expensiveLegLabel: `Купить NO до ${earlier.expiryDate} (${earlier.venueName})`,
+            expensiveLegLabel: `Buy NO by ${earlier.expiryDate} (${earlier.venueName})`,
             expensivePrice: earlyBid,
             edgeCents: (earlyBid - lateAsk) * 100,
             venues: [later.venueName, earlier.venueName],
@@ -730,7 +730,7 @@ export function scanTailReversionSignals(input: {
         overpricingPp,
         overpricingRatio: fairProb > 0.005 ? pmYes / fairProb : 1,
         kelly,
-        tag: "Окно перекоса хвоста (исторически схлопывается за ~30 мин)",
+        tag: "Tail skew window (historically reverts in ~30 min)",
       });
     }
   }
@@ -918,16 +918,16 @@ export function buildUnified4InstrumentComparison(input: {
   const scenarioPrices =
     direction === "below"
       ? [
-          { label: "Недолет (+5% выше цели)", priceUsd: Math.round(intent.targetPrice * 1.055) },
-          { label: "Точно в цель", priceUsd: intent.targetPrice },
-          { label: "Перелет (−17% глубже)", priceUsd: Math.round(intent.targetPrice * 0.83) },
-          { label: "Экстрим-хвост (−33%)", priceUsd: Math.round(intent.targetPrice * 0.67) },
+          { label: "Near miss (+5% above target)", priceUsd: Math.round(intent.targetPrice * 1.055) },
+          { label: "Exact target", priceUsd: intent.targetPrice },
+          { label: "Overshoot (−17% deeper)", priceUsd: Math.round(intent.targetPrice * 0.83) },
+          { label: "Tail crash (−33%)", priceUsd: Math.round(intent.targetPrice * 0.67) },
         ]
       : [
-          { label: "Недолет (−5% ниже цели)", priceUsd: Math.round(intent.targetPrice * 0.945) },
-          { label: "Точно в цель", priceUsd: intent.targetPrice },
-          { label: "Перелет (+17% выше)", priceUsd: Math.round(intent.targetPrice * 1.17) },
-          { label: "Экстрим-хвост (+33%)", priceUsd: Math.round(intent.targetPrice * 1.33) },
+          { label: "Near miss (−5% below target)", priceUsd: Math.round(intent.targetPrice * 0.945) },
+          { label: "Exact target", priceUsd: intent.targetPrice },
+          { label: "Overshoot (+17% higher)", priceUsd: Math.round(intent.targetPrice * 1.17) },
+          { label: "Tail rally (+33%)", priceUsd: Math.round(intent.targetPrice * 1.33) },
         ];
 
   const scenarios: ScenarioRow[] = scenarioPrices.map((s) => ({
@@ -966,15 +966,15 @@ export function buildUnified4InstrumentComparison(input: {
       predictionMarketNetUsd: pmPayoutAt(priceUsd) - intent.budgetUsd,
     }));
 
-  // Verdict logic in plain Russian
+  // Direct verdict in plain English
   let winner: UnifiedInstrumentComparison["winner"] = "pure_option";
-  let verdictHeadline = `Обычный ${optionType === "put" ? "Put" : "Call"} $${bestPure.contract.strike} лучше при сильном движении`;
-  let verdictExplanation = `Он сохраняет прибыль при «недолете» и не ограничен сверху в хвосте распределения.`;
+  let verdictHeadline = `Outright $${bestPure.contract.strike} ${optionType === "put" ? "Put" : "Call"} wins on a deeper move`;
+  let verdictExplanation = `It still pays on a near miss and keeps uncapped upside if price overshoots your target.`;
 
   if (bestLock && bestLock.economics.taker.isProfitable) {
     winner = "combo";
-    verdictHeadline = `Обнаружена плюсовая вилка: +${bestLock.economics.taker.guaranteedMinProfitPct.toFixed(1)}% минимум и до +${bestLock.economics.taker.goldenMiddleJackpotRoiPct.toFixed(0)}% в «золотой середине»`;
-    verdictExplanation = `Толпа на ${bestLock.pmVenueName} перегрела хвост (${(bestLock.pmYesPrice * 100).toFixed(1)}¢ против оценки опционов ${(bestLock.fairEuropeanProb * 100).toFixed(1)}%). Покупка спреда на ${bestLock.optionVenueName} + NO на ${bestLock.pmVenueName} фиксирует плюс при любом исходе.`;
+    verdictHeadline = `Positive lock found: +${bestLock.economics.taker.guaranteedMinProfitPct.toFixed(1)}% floor and up to +${bestLock.economics.taker.goldenMiddleJackpotRoiPct.toFixed(0)}% in the middle`;
+    verdictExplanation = `Buyers on ${bestLock.pmVenueName} overpaid for the tail (${(bestLock.pmYesPrice * 100).toFixed(1)}¢ vs ${(bestLock.fairEuropeanProb * 100).toFixed(1)}% implied by options). Pairing the ${bestLock.optionVenueName} spread with ${bestLock.pmVenueName} NO locks in profit across all outcomes.`;
   } else if (
     pmSummary &&
     pmSummary.payoutAtTargetUsd > spreadPayoutAtTarget &&
@@ -982,12 +982,12 @@ export function buildUnified4InstrumentComparison(input: {
     pmSummary.allInCostPerShare <= probBench.europeanProb * 1.35
   ) {
     winner = "prediction_market";
-    verdictHeadline = `Ставка на ${pmSummary.venueName} дает максимальную выплату при достижении $${intent.targetPrice}`;
-    verdictExplanation = `Цена входа (${(pmSummary.allInCostPerShare * 100).toFixed(1)}¢) близка к оценке опционного рынка (${(probBench.europeanProb * 100).toFixed(1)}%), что дает ${Math.round(pmSummary.payoutAtTargetUsd).toLocaleString("en-US")}$ с $${intent.budgetUsd}. Минус: при небольшом недолете выплата равна $0.`;
+    verdictHeadline = `${pmSummary.venueName} pays the most if ${intent.asset} hits $${intent.targetPrice}`;
+    verdictExplanation = `Entry (${(pmSummary.allInCostPerShare * 100).toFixed(1)}¢) sits close to the options benchmark (${(probBench.europeanProb * 100).toFixed(1)}%), turning $${intent.budgetUsd} into $${Math.round(pmSummary.payoutAtTargetUsd).toLocaleString("en-US")}. Trade-off: miss the level by $1 and the binary pays $0.`;
   } else if (spreadPayoutAtTarget > bestPure.settlement.usdNetPayout) {
     winner = "vertical_spread";
-    verdictHeadline = `Вертикальный спред $${upperStrike}/$${lowerStrike} выгоднее чистого опциона и перегретых прогнозов`;
-    verdictExplanation = `Спред дешевле за счет продажи дальнего страйка, выплачивает больше при точном попадании в $${intent.targetPrice} и страхует от недолета (в отличие от бинарной ставки «всё или ничего»).`;
+    verdictHeadline = `Vertical spread $${upperStrike}/$${lowerStrike} beats both the outright option and overpriced binaries`;
+    verdictExplanation = `Selling the far strike cuts entry cost, lifts payout at $${intent.targetPrice}, and still pays partially on a near miss — unlike an all-or-nothing binary.`;
   }
 
   return {

@@ -137,7 +137,7 @@ export async function getAggregatedMarket(
         latencyMs: null,
         liveContractCount: 0,
         demoContractCount: rfqContracts.length,
-        errorReason: "Фаза 1: RFQ-only · маржинальное исполнение",
+        errorReason: "Phase 1: RFQ-only · futures-style margin",
         protocolNote: meta.apiProtocolNote,
         updatedAtMs: nowMs,
       });
@@ -176,7 +176,7 @@ export async function getAggregatedMarket(
         latencyMs: res?.latencyMs ?? null,
         liveContractCount: 0,
         demoContractCount: demoContracts.length,
-        errorReason: res?.errorReason ?? "Нет публичного стакана — DEMO SNAPSHOT",
+        errorReason: res?.errorReason ?? "No public orderbook — DEMO SNAPSHOT",
         protocolNote: meta.apiProtocolNote,
         updatedAtMs: nowMs,
       });
@@ -194,7 +194,7 @@ export async function getAggregatedMarket(
           res?.errorReason ??
           (meta.supportedAssets.includes(asset)
             ? "Offline / Geo-restricted"
-            : `${asset} не торгуется на площадке`),
+            : `${asset} not listed on this venue`),
         protocolNote: meta.apiProtocolNote,
         updatedAtMs: nowMs,
       });

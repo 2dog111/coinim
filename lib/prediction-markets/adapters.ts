@@ -142,7 +142,7 @@ export async function fetchPolymarketOnDemand(
         contracts: [],
         status: "live_snapshot",
         latencyMs: Date.now() - started,
-        note: `Live Gamma API ok · активных крипто-рынков по ${asset} не найдено`,
+        note: `Live Gamma API ok · no active ${asset} price markets found`,
       };
     }
 
@@ -218,8 +218,8 @@ export async function fetchPolymarketOnDemand(
         oracleSource: meta.oracleDefault,
         resolutionRuleSummary:
           m.terms.payoffType === "one_touch_hit"
-            ? "One-Touch касание по свече Binance/Chainlink до даты экспирации"
-            : "Закрытие по оракулу UMA/Binance на дату экспирации",
+            ? "One-Touch hit on Binance/Chainlink candle before expiry"
+            : "Close on UMA/Binance oracle at expiry",
         yesBids,
         yesAsks,
         noBids,
@@ -240,7 +240,7 @@ export async function fetchPolymarketOnDemand(
       contracts,
       status: "live_snapshot",
       latencyMs: Date.now() - started,
-      note: `Live Snapshot (${contracts.length} рынков · batch CLOB)`,
+      note: `Live Snapshot (${contracts.length} markets · batch CLOB)`,
     };
   } catch (err) {
     const info = classifyError(err);
@@ -265,7 +265,7 @@ export async function fetchKalshiOnDemand(asset: SupportedAsset): Promise<PmAdap
       contracts: [],
       status: "auth_required",
       latencyMs: 0,
-      note: "Требуется KALSHI_PERSONAL_MODE=1 / BYOK (Agreement v1.1 запрещает кэширование третьим лицам)",
+      note: "Requires KALSHI_PERSONAL_MODE=1 / BYOK (Agreement v1.1 prohibits third-party caching)",
     };
   }
 
@@ -324,7 +324,7 @@ export async function fetchKalshiOnDemand(asset: SupportedAsset): Promise<PmAdap
         expiryDate: new Date(expMs).toISOString().slice(0, 10),
         payoffType: terms.payoffType,
         oracleSource: meta.oracleDefault,
-        resolutionRuleSummary: "CFTC регулируемый расчет по CF Benchmarks (USD)",
+        resolutionRuleSummary: "CFTC-regulated settlement on CF Benchmarks (USD)",
         ...parsedBook,
         makerFeeRate: meta.makerFeeRate,
         makerRebateNote: meta.makerRebateNote,
@@ -342,7 +342,7 @@ export async function fetchKalshiOnDemand(asset: SupportedAsset): Promise<PmAdap
       contracts,
       status: "live_snapshot",
       latencyMs: Date.now() - started,
-      note: `Live Personal Snapshot (${contracts.length} рынков)`,
+      note: `Live Personal Snapshot (${contracts.length} markets)`,
     };
   } catch (err) {
     const info = classifyError(err);
@@ -428,7 +428,7 @@ export async function fetchHyperliquidHip4OnDemand(
         expiryDate: tomorrow06.toISOString().slice(0, 10),
         payoffType: candidate.terms.payoffType,
         oracleSource: meta.oracleDefault,
-        resolutionRuleSummary: "Расчет в 06:00 UTC по HyperCore Mark Price (0% протокольная комиссия)",
+        resolutionRuleSummary: "06:00 UTC settlement on HyperCore Mark Price (0% protocol fee)",
         ...inverted,
         makerFeeRate: 0,
         makerRebateNote: meta.makerRebateNote,
@@ -447,8 +447,8 @@ export async function fetchHyperliquidHip4OnDemand(
       latencyMs: Date.now() - started,
       note:
         contracts.length > 0
-          ? `Live HIP-4 Snapshot (${contracts.length} рынков)`
-          : "Live /info ok · активных HIP-4 бинаров по этому активу сейчас нет",
+          ? `Live HIP-4 Snapshot (${contracts.length} markets)`
+          : "Live /info ok · no active HIP-4 binaries for this asset",
     };
   } catch (err) {
     const info = classifyError(err);
@@ -544,8 +544,8 @@ export async function fetchLimitlessOnDemand(
       latencyMs: Date.now() - started,
       note:
         contracts.length > 0
-          ? `Live Snapshot (${contracts.length} рынков · YES-инверсия)`
-          : `Live REST ok · активных рынков по ${asset} на Base сейчас нет`,
+          ? `Live Snapshot (${contracts.length} markets · YES-inverted)`
+          : `Live REST ok · no active ${asset} markets on Base`,
     };
   } catch (err) {
     const info = classifyError(err);
@@ -576,7 +576,7 @@ export async function fetchWave2Adapter(
     status: "auth_required",
     latencyMs: Date.now() - started,
     note: hasKey
-      ? `${meta.name}: настроен адаптер (ожидает живой листинг)`
-      : `Auth/Geo Required (${envKeys[venueId]} не задан · используется Demo Snapshot)`,
+      ? `${meta.name}: adapter ready (awaiting live listing)`
+      : `Auth/Geo Required (${envKeys[venueId]} unset · using Demo Snapshot)`,
   };
 }

@@ -88,7 +88,7 @@ export function evaluateAntiPaperArbFilters(params: {
   // 1. Two-Tick Persistence
   if (!twoTickPersisted) {
     rejectReasons.push(
-      `Two-Tick Persistence не пройден (${persistenceMs}ms < 1800ms — защита от мигающих котировок).`,
+      `Two-Tick Persistence not met (${persistenceMs}ms < 1800ms — anti-spoofing filter).`,
     );
   }
 
@@ -116,29 +116,29 @@ export function evaluateAntiPaperArbFilters(params: {
   const afterFriction = new Decimal(opportunity.worstCaseNetUsd).minus(friction);
 
   if (totalCap < minExec) {
-    rejectReasons.push(`Объём $${totalCap.toFixed(0)} ниже минимума $${minExec}.`);
+    rejectReasons.push(`Notional $${totalCap.toFixed(0)} below minimum $${minExec}.`);
   }
 
   // 3. Strict Compatibility & Oracle Gate
   if (opportunity.oracleRiskTier === 3) {
-    rejectReasons.push("Oracle Risk Tier 3 (UMA prose): заблокировано.");
+    rejectReasons.push("Oracle Risk Tier 3 (UMA prose): blocked.");
   }
   if (opportunity.tier === "TIER_A_ZERO_LOSS") {
     if (opportunity.compatibilityScore < 95) {
-      rejectReasons.push(`Tier-A требует Compatibility >= 95% (факт ${opportunity.compatibilityScore}%).`);
+      rejectReasons.push(`Tier-A requires compatibility >= 95% (got ${opportunity.compatibilityScore}%).`);
     }
     if (expiryDeltaMin > 15) {
-      rejectReasons.push(`Tier-A запрещает разрыв экспирации >15 мин (факт ${expiryDeltaMin} мин).`);
+      rejectReasons.push(`Tier-A forbids expiry gap >15m (got ${expiryDeltaMin}m).`);
     }
     if (new Decimal(opportunity.fullGridMinNetUsd).lte(0)) {
-      rejectReasons.push("Запрет фальшивого Tier-A: обнаружена точка с неположительной выплатой.");
+      rejectReasons.push("Fake Tier-A guard: found grid point with non-positive payout.");
     }
   } else if (opportunity.tier === "TIER_B_BOUNDED_MICRO_RISK") {
     if (opportunity.compatibilityScore < 85) {
-      rejectReasons.push(`Tier-B требует Compatibility >= 85% (факт ${opportunity.compatibilityScore}%).`);
+      rejectReasons.push(`Tier-B requires compatibility >= 85% (got ${opportunity.compatibilityScore}%).`);
     }
   } else {
-    rejectReasons.push("Отбраковано MILP-солвером.");
+    rejectReasons.push("Rejected by MILP solver.");
   }
 
   const takerNet = new Decimal(opportunity.worstCaseNetUsd);

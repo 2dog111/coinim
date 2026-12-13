@@ -26,10 +26,10 @@ export function assessResolutionCompatibility(
       status: "INCOMPATIBLE_PAYOFF",
       isArbitrageAllowed: false,
       expiryDiffHours,
-      headline: "Несовместимо: One-Touch vs European",
+      headline: "Blocked: One-Touch vs European mismatch",
       details: [
-        `Механика расчета не совпадает (${input.legAPayoffType} vs ${input.legBPayoffType}).`,
-        "Барьерный One-Touch может сработать до экспирации и затем откатиться — безрисковая вилка математически невозможна.",
+        `Settlement rules do not match (${input.legAPayoffType} vs ${input.legBPayoffType}).`,
+        "A One-Touch barrier can trigger intramonth and revert before expiry — a zero-loss lock is mathematically impossible.",
       ],
     };
   }
@@ -40,16 +40,16 @@ export function assessResolutionCompatibility(
   if (expiryDiffHours > 24) {
     score -= 45;
     details.push(
-      `Разрыв экспирации ${expiryDiffHours.toFixed(1)} ч (высокий Pin Risk — цена может пересечь страйк между закрытиями).`,
+      `Expiry gap of ${expiryDiffHours.toFixed(1)}h (high Pin Risk — spot can cross the strike between settlements).`,
     );
   } else if (expiryDiffHours > 1) {
     const penalty = Math.min(35, Math.round(expiryDiffHours * 4));
     score -= penalty;
     details.push(
-      `Квази-арбитраж: разрыв времени экспирации ${expiryDiffHours.toFixed(1)} ч (Pin Risk).`,
+      `Quasi-arbitrage: ${expiryDiffHours.toFixed(1)}h expiry gap (Pin Risk).`,
     );
   } else {
-    details.push("Время экспирации совпадает в пределах 1 часа.");
+    details.push("Expiry timestamps align within 1 hour.");
   }
 
   // Oracle basis comparison
@@ -63,10 +63,10 @@ export function assessResolutionCompatibility(
   if (!sameOracle) {
     score -= 8;
     details.push(
-      `Разные оракулы (${input.legAOracle} vs ${input.legBOracle}) — возможен минимальный базис на границе страйка.`,
+      `Different reference oracles (${input.legAOracle} vs ${input.legBOracle}) — slight basis risk right on the strike.`,
     );
   } else {
-    details.push(`Согласованный источник цены (${input.legAOracle}).`);
+    details.push(`Matched reference price source (${input.legAOracle}).`);
   }
 
   score = Math.max(0, Math.min(100, score));
@@ -77,7 +77,7 @@ export function assessResolutionCompatibility(
       status: "QUASI_ARBITRAGE",
       isArbitrageAllowed: true,
       expiryDiffHours,
-      headline: `Квази-арбитраж: разрыв экспирации ${expiryDiffHours.toFixed(1)} ч (Pin Risk)`,
+      headline: `Quasi-arb: ${expiryDiffHours.toFixed(1)}h expiry gap (Pin Risk)`,
       details,
     };
   }
@@ -87,7 +87,7 @@ export function assessResolutionCompatibility(
     status: "COMPATIBLE",
     isArbitrageAllowed: true,
     expiryDiffHours,
-    headline: `Чистое совпадение правил (${score}%)`,
+    headline: `Rules matched (${score}%)`,
     details,
   };
 }

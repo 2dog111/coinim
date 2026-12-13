@@ -34,10 +34,10 @@ export function formatSignedPct(value: number, decimals = 1): string {
   return `${sign}${Math.abs(value).toFixed(decimals)}%`;
 }
 
-export function formatDateRu(isoDate: string): string {
+export function formatDateEn(isoDate: string): string {
   const ts = Date.parse(`${isoDate}T08:00:00Z`);
   if (!Number.isFinite(ts)) return isoDate;
-  return new Intl.DateTimeFormat("ru-RU", {
+  return new Intl.DateTimeFormat("en-US", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -45,55 +45,70 @@ export function formatDateRu(isoDate: string): string {
   }).format(new Date(ts));
 }
 
-export function formatShortDateRu(isoDate: string): string {
+export function formatShortDateEn(isoDate: string): string {
   const ts = Date.parse(`${isoDate}T08:00:00Z`);
   if (!Number.isFinite(ts)) return isoDate;
-  return new Intl.DateTimeFormat("ru-RU", {
+  return new Intl.DateTimeFormat("en-US", {
     day: "numeric",
     month: "short",
     timeZone: "UTC",
   }).format(new Date(ts));
 }
 
+export function formatUtcTime(epochMs: number): string {
+  if (!Number.isFinite(epochMs)) return "—";
+  return new Intl.DateTimeFormat("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+    timeZone: "UTC",
+  }).format(new Date(epochMs));
+}
+
+// Keep legacy aliases exported so any external import remains type-safe
+export const formatDateRu = formatDateEn;
+export const formatShortDateRu = formatShortDateEn;
+
 export const PLAIN_GLOSSARY: Record<string, { title: string; body: string }> = {
   put: {
-    title: "Ставка на падение (Put)",
-    body: "Право продать актив по цене страйка. Чем ниже падает рынок ниже страйка, тем больше выплата. Максимальный убыток ограничен ценой покупки опциона.",
+    title: "Put Option (Downside Bet)",
+    body: "Pays the difference when spot finishes below the strike at expiry. Your maximum loss is fixed to the premium paid upfront.",
   },
   call: {
-    title: "Ставка на рост (Call)",
-    body: "Право купить актив по цене страйка. Растет в цене, когда рынок поднимается выше страйка. Максимальный риск — только уплаченная премия.",
+    title: "Call Option (Upside Bet)",
+    body: "Pays the difference when spot finishes above the strike at expiry. Your maximum loss is fixed to the premium paid upfront.",
   },
   expiry: {
-    title: "Дата закрытия (Экспирация)",
-    body: "День, когда контракт рассчитывается и прекращает действие. Вы можете продать опцион досрочно в любой день до экспирации.",
+    title: "Expiry Date",
+    body: "The date the option settles at 08:00 UTC. You do not have to wait until expiry — you can sell the contract earlier on the orderbook.",
   },
   breakeven: {
-    title: "Цена старта прибыли (Безубыток)",
-    body: "Цена актива на дату экспирации, начиная с которой ваша чистая прибыль выходит в плюс с учетом стоимости опциона и комиссий.",
+    title: "Breakeven Price",
+    body: "The spot price at expiry where net profit reaches $0 after entry premium and exchange fees.",
   },
   allIn: {
-    title: "Итоговая цена All-In",
-    body: "Реальная средняя цена 1 опциона под ваш бюджет: прогон по глубине стакана L2 (VWAP) плюс точная комиссия биржи с учетом ее потолка (Fee Cap).",
+    title: "All-In Price (L2 VWAP + Fee Cap)",
+    body: "Actual average cost per contract for your ticket size: sweeps live L2 orderbook depth and adds the exchange fee with its premium cap applied.",
   },
   feeCap: {
-    title: "Потолок комиссии (Fee Cap)",
-    body: "Максимальная доля от цены опциона, которую биржа берет комиссией (0% на Paradex, 3.5% на Delta India, 7% на OKX/Bybit, 10% на Binance, 12.5% на Deribit/Derive/Aevo).",
+    title: "Exchange Fee Cap",
+    body: "Maximum share of option premium an exchange charges in fees: 0% on Paradex retail, 3.5% on Delta India, 7% on OKX/Bybit, 10% on Binance, 12.5% on Deribit/Derive/Aevo.",
   },
   inverse: {
-    title: "Инверсный расчет (в ETH / BTC)",
-    body: "Оплата и выплата идут в самой монете. При падении рынка доходность в ETH/BTC растет быстрее, но свободный залог в этой монете дешевеет в долларах.",
+    title: "Inverse Settlement (ETH / BTC)",
+    body: "Premium and payout settle in the coin itself. Coin ROI rises faster in a crash, but idle coin collateral on your account loses USD value.",
   },
   linear: {
-    title: "Линейный расчет (USDT / USDC)",
-    body: "Цена покупки и итоговая выплата полностью номинированы в стейблкоинах — понятный долларовый учет без валютного риска залога.",
+    title: "Linear Settlement (USDT / USDC)",
+    body: "Premium and payout settle in stablecoins — straightforward USD accounting with no coin-collateral drag.",
   },
   probability: {
-    title: "Рыночная вероятность",
-    body: "Шанс выйти в прибыль к экспирации, который прямо сейчас закладывают опционные цены рынка (оценка по подразумеваемой волатильности IV).",
+    title: "Implied Hit Probability",
+    body: "The probability of finishing past breakeven currently priced into option implied volatility (IV).",
   },
   ivShift: {
-    title: "Поправка волатильности (IV)",
-    body: "При резком падении рынка волатильность обычно растет, что увеличивает цену досрочной продажи опциона до экспирации по модели Блэка–Шоулза.",
+    title: "Early-Exit IV Shift",
+    body: "Sharp selloffs usually push implied volatility higher, raising the Black-Scholes resale value of an option sold before expiry.",
   },
 };

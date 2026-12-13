@@ -54,7 +54,7 @@ export class DeadManSwitchManager {
       armed: false,
       timeoutSec: 15,
       endpointNote: "scheduleCancel (>=5s ahead, max 10/UTC day)",
-      warning: "Внимание: Hyperliquid scheduleCancel также отменяет защитные stop-ордера!",
+      warning: "Warning: Hyperliquid scheduleCancel also cancels protective stop orders.",
       dailyTriggersUsed: 0,
       dailyTriggerLimit: 10,
       lastHeartbeatMs: null,
@@ -155,8 +155,8 @@ export class PostOutageRefillGuard {
       refillRatioPct: Math.min(100, ratio * 100),
       status: blocked ? "OUTAGE_BLOCKED" : "HEALTHY",
       reason: blocked
-        ? `Post-Outage Guard: глубина L2 на ${venueId} составила ${(ratio * 100).toFixed(1)}% от предсбойной медианы (<85%) — исполнение заблокировано.`
-        : `Глубина стакана восстановлена (${(ratio * 100).toFixed(0)}% ≥ 85%).`,
+        ? `Post-Outage Guard: L2 depth on ${venueId} is ${(ratio * 100).toFixed(1)}% of pre-outage median (<85%) — execution blocked.`
+        : `Orderbook depth recovered (${(ratio * 100).toFixed(0)}% ≥ 85%).`,
     };
   }
 }
@@ -234,34 +234,34 @@ export function evaluateShadowGraduationGate(
 ): GraduationGateReport {
   const criteria = [
     {
-      label: "Минимум 20 сделок в Shadow Mode",
+      label: "At least 20 Shadow Mode trades",
       passed: metrics.shadowTradesCount >= 20,
       detail: `${metrics.shadowTradesCount} / 20`,
     },
     {
-      label: "Brier Score лучше рыночного бенчмарка",
+      label: "Brier Score beats market benchmark",
       passed: metrics.brierScore > 0 && metrics.brierScore < metrics.marketBenchmarkBrier,
-      detail: `${metrics.brierScore.toFixed(3)} vs бенчмарк ${metrics.marketBenchmarkBrier.toFixed(3)}`,
+      detail: `${metrics.brierScore.toFixed(3)} vs ${metrics.marketBenchmarkBrier.toFixed(3)} benchmark`,
     },
     {
-      label: "0 «осиротевших» ног (Orphan Legs)",
+      label: "0 orphaned legs",
       passed: metrics.orphanLegCount === 0,
-      detail: `${metrics.orphanLegCount} ошибок`,
+      detail: `${metrics.orphanLegCount} errors`,
     },
     {
-      label: "0 ошибок реконсиляции",
+      label: "0 reconciliation errors",
       passed: metrics.reconciliationErrors === 0,
-      detail: `${metrics.reconciliationErrors} ошибок`,
+      detail: `${metrics.reconciliationErrors} errors`,
     },
     {
-      label: "Пройден тест Kill-Switch",
+      label: "Kill-Switch drill passed",
       passed: metrics.killSwitchDrillPassed,
-      detail: metrics.killSwitchDrillPassed ? "Пройден" : "Не пройден",
+      detail: metrics.killSwitchDrillPassed ? "Passed" : "Pending",
     },
     {
-      label: "Пройден тест Dead Man's Switch",
+      label: "Dead Man's Switch drill passed",
       passed: metrics.dmsDrillPassed,
-      detail: metrics.dmsDrillPassed ? "Пройден" : "Не пройден",
+      detail: metrics.dmsDrillPassed ? "Passed" : "Pending",
     },
   ];
 
@@ -280,10 +280,10 @@ export function evaluateShadowGraduationGate(
   }
 
   const labels: Record<GraduationLevel, string> = {
-    0: "Уровень 0: Paper",
-    1: "Уровень 1: Shadow Mode (Инкубатор)",
-    2: "Уровень 2: Micro-Live HITL ($100–$500)",
-    3: "Уровень 3: Policy-Capped Auto",
+    0: "Level 0: Paper",
+    1: "Level 1: Shadow Mode",
+    2: "Level 2: Micro-Live HITL ($100–$500)",
+    3: "Level 3: Policy-Capped Auto",
   };
 
   return {

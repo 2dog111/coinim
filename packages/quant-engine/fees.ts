@@ -11,7 +11,7 @@ export const VENUE_FEE_SCHEDULES: Record<VenueId, VenueFeeSchedule> = {
     takerRate: 0.0003,
     feeCapPct: 0.125,
     expiryRate: 0.00015,
-    promoNote: "0 bps maker на дневные USDC-опционы (кроме пятницы) до 31 янв 2027",
+    promoNote: "0 bps maker on non-Friday daily USDC options through Jan 31, 2027",
   },
   okx: {
     venueId: "okx",
@@ -21,7 +21,7 @@ export const VENUE_FEE_SCHEDULES: Record<VenueId, VenueFeeSchedule> = {
     feeCapPct: 0.07,
     expiryRate: 0.0002,
     dailyExpiryRate: 0,
-    promoNote: "0% комиссия экспирации на дневных контрактах",
+    promoNote: "0% delivery fee on daily options",
   },
   bybit: {
     venueId: "bybit",
@@ -30,7 +30,7 @@ export const VENUE_FEE_SCHEDULES: Record<VenueId, VenueFeeSchedule> = {
     takerRate: 0.0003,
     feeCapPct: 0.07,
     expiryRate: 0.00015,
-    promoNote: "Bybit EU сворачивает USDT-линейку с 14 дек 2026 (MiCA)",
+    promoNote: "Bybit EU sunsets USDT pairs on Dec 14, 2026 (MiCA)",
   },
   binance: {
     venueId: "binance",
@@ -39,7 +39,7 @@ export const VENUE_FEE_SCHEDULES: Record<VenueId, VenueFeeSchedule> = {
     takerRate: 0.00024,
     feeCapPct: 0.1,
     expiryRate: 0.00015,
-    promoNote: "0.024% promo (0.03% base), cap 10% от премии",
+    promoNote: "0.024% promo (0.03% base), capped at 10% of option premium",
   },
   derive: {
     venueId: "derive",
@@ -49,7 +49,7 @@ export const VENUE_FEE_SCHEDULES: Record<VenueId, VenueFeeSchedule> = {
     feeCapPct: 0.125,
     expiryRate: 0.00015,
     flatTakerUsd: 0.5,
-    promoNote: "$0.50 базовый сбор retail taker + 0.035% (cap 12.5%)",
+    promoNote: "$0.50 retail taker base fee + 0.035% (12.5% cap)",
   },
   delta: {
     venueId: "delta",
@@ -58,7 +58,7 @@ export const VENUE_FEE_SCHEDULES: Record<VenueId, VenueFeeSchedule> = {
     takerRate: 0.0001,
     feeCapPct: 0.035,
     expiryRate: 0.0001,
-    promoNote: "0.01% от номинала, cap 3.5% (тариф Delta India)",
+    promoNote: "0.01% of notional, 3.5% premium cap (Delta India schedule)",
   },
   paradex: {
     venueId: "paradex",
@@ -67,7 +67,7 @@ export const VENUE_FEE_SCHEDULES: Record<VenueId, VenueFeeSchedule> = {
     takerRate: 0,
     feeCapPct: 0,
     expiryRate: 0,
-    promoNote: "0% комиссия для retail (Pro/API: 0.003% / 0.035–0.045%)",
+    promoNote: "0% retail fee (Pro/API: 0.003% maker / 0.035–0.045% taker)",
   },
   coincall: {
     venueId: "coincall",
@@ -79,7 +79,7 @@ export const VENUE_FEE_SCHEDULES: Record<VenueId, VenueFeeSchedule> = {
     feeCapPct: 0.125,
     expiryRate: 0.00015,
     dailyExpiryRate: 0,
-    promoNote: "0.08% BTC/ETH, 0.06% альты; дневные экспирации 0%",
+    promoNote: "0.08% BTC/ETH, 0.06% altcoins; 0% daily delivery fee",
   },
   aevo: {
     venueId: "aevo",
@@ -97,7 +97,7 @@ export const VENUE_FEE_SCHEDULES: Record<VenueId, VenueFeeSchedule> = {
     takerRate: 0,
     feeCapPct: 0,
     expiryRate: 0,
-    promoNote: "Фаза 1: RFQ-only, комиссия заложена в котировку (futures-style margin)",
+    promoNote: "Phase 1: RFQ-only, fee baked into quote (futures-style margin)",
   },
 };
 

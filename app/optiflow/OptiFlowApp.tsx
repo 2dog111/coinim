@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   defaultEarlyExitIvShift,
   optimizeContractsForIntent,
@@ -20,11 +20,12 @@ import {
 } from "@/lib/execution/types";
 import { AgentSandbox } from "./AgentSandbox";
 import {
-  formatDateRu,
+  formatDateEn,
   formatSignedPct,
   formatSignedUsd,
   formatUsd,
   formatUsdCompact,
+  formatUtcTime,
 } from "./format";
 import { PayoffVisualizer } from "./PayoffVisualizer";
 import { TermTooltip } from "./TermTooltip";
@@ -36,20 +37,48 @@ import { RegimeCompass, type RegimeCompassData } from "./RegimeCompass";
 import { LifecycleAgentOps, type LifecycleOpsSnapshot } from "./LifecycleAgentOps";
 import { TelegramDaemonPanel } from "./TelegramDaemonPanel";
 
-type ThemeMode = "dark" | "light" | "high-contrast";
+type ThemeMode = "light" | "dark" | "high-contrast";
+
+const THEME_STORAGE_KEY = "optiflow-theme";
+const THEME_EVENT = "optiflow:theme-change";
+
+function subscribeTheme(callback: () => void): () => void {
+  window.addEventListener("storage", callback);
+  window.addEventListener(THEME_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(THEME_EVENT, callback);
+  };
+}
+
+function getClientThemeSnapshot(): ThemeMode {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "light" || saved === "dark" || saved === "high-contrast") {
+      return saved;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return "light";
+}
+
+function getServerThemeSnapshot(): ThemeMode {
+  return "light";
+}
 
 const PRESETS = [
   {
-    label: "ETH → $900 за 80 дней ($500)",
-    query: "Эфириум через 80 дней будет стоить 900 долларов, бюджет 500$",
+    label: "ETH to $900 in 80d ($500)",
+    query: "ETH drops to $900 in 80 days, budget $500",
   },
   {
-    label: "BTC рост +25% за месяц ($1,000)",
-    query: "BTC рост +25% за месяц, бюджет $1000",
+    label: "BTC +25% in 30d ($1,000)",
+    query: "BTC +25% in 30 days, budget $1000",
   },
   {
-    label: "Защитить 1 ETH от падения",
-    query: "Защитить 1 ETH от падения -25% за 60 дней",
+    label: "Hedge 1 ETH against -25%",
+    query: "Hedge 1 ETH against -25% drop in 60 days",
   },
 ];
 
@@ -62,14 +91,21 @@ interface OptiFlowAppProps {
   initialLifecycle: LifecycleOpsSnapshot;
 }
 
+const AUTO_REFRESH_MS = 60_000;
+
 export function OptiFlowApp({
   initialSnapshot,
   initialCrossMarket,
   initialRegime,
   initialLifecycle,
 }: OptiFlowAppProps) {
-  const [theme, setTheme] = useState<ThemeMode>("dark");
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    getClientThemeSnapshot,
+    getServerThemeSnapshot,
+  );
   const [proMode, setProMode] = useState(false);
+  const [autoRefresh, setAutoRefresh] = useState(true);
 
   const [snapshot, setSnapshot] = useState<AggregatedMarketSnapshot>(initialSnapshot);
   const [crossMarket, setCrossMarket] = useState<CrossMarketScanResult | null>(initialCrossMarket);
@@ -88,7 +124,6 @@ export function OptiFlowApp({
   );
   const [activeCardIdx, setActiveCardIdx] = useState(0);
 
-  // Derive Zone 2 defaults cleanly without cascading setState effects
   const [monitorOverride, setMonitorOverride] = useState<{
     asset: SupportedAsset;
     optionType?: OptionType;
@@ -96,13 +131,17 @@ export function OptiFlowApp({
     strike?: number;
   } | null>(null);
 
-  // Zone 3 Agent sandbox state
   const [policy, setPolicy] = useState<AgentSessionPolicy>(() =>
     createDefaultAgentPolicy(initialSnapshot.updatedAtMs),
   );
   const [paperFills, setPaperFills] = useState<PaperOrderFill[]>([]);
   const [drawerValuation, setDrawerValuation] = useState<ContractValuation | null>(null);
   const [staleWsAgeMs, setStaleWsAgeMs] = useState<number>(0);
+
+  const snapshotRef = useRef(snapshot);
+  useEffect(() => {
+    snapshotRef.current = snapshot;
+  }, [snapshot]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -120,15 +159,15 @@ export function OptiFlowApp({
   const isFeedStale = staleWsAgeMs > 2000;
 
   const handleThemeChange = (next: ThemeMode) => {
-    setTheme(next);
     try {
-      window.localStorage.setItem("optiflow-theme", next);
+      window.localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
       // ignore
     }
+    window.dispatchEvent(new Event(THEME_EVENT));
   };
 
-  // Load market data when asset changes or manual refresh clicked
+  // Load market data when asset changes, manual refresh clicked, or 60s timer ticks
   const fetchMarketForAsset = useCallback(
     async (asset: SupportedAsset, forceRefresh = false) => {
       setLoadingMarket(true);
@@ -150,7 +189,33 @@ export function OptiFlowApp({
     [],
   );
 
-  // Run deterministic optimization (<16ms local recalculation)
+  // Automatic 60-second live refresh — runs only while the tab is visible
+  useEffect(() => {
+    if (!autoRefresh) return;
+
+    const tick = () => {
+      if (document.visibilityState !== "visible") return;
+      void fetchMarketForAsset(snapshotRef.current.asset, false);
+    };
+
+    const intervalId = window.setInterval(tick, AUTO_REFRESH_MS);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        const ageMs = Date.now() - snapshotRef.current.updatedAtMs;
+        if (ageMs >= AUTO_REFRESH_MS) {
+          void fetchMarketForAsset(snapshotRef.current.asset, false);
+        }
+      }
+    };
+
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [autoRefresh, fetchMarketForAsset]);
+
+  // Deterministic optimization (<16ms local recalculation)
   const optimization = useMemo(
     () =>
       optimizeContractsForIntent(snapshot.contracts, intent, {
@@ -219,7 +284,6 @@ export function OptiFlowApp({
     [],
   );
 
-  // Apply natural-language query immediately (deterministic <1ms) + load asset if switched
   const applyNaturalQuery = async (text: string) => {
     setQueryInput(text);
     const parsed = parseForecastDeterministic(text, {
@@ -318,9 +382,18 @@ export function OptiFlowApp({
       ? ((intent.targetPrice - intent.currentSpot) / intent.currentSpot) * 100
       : 0;
 
+  const updatedUtc = formatUtcTime(snapshot.updatedAtMs);
+
   return (
     <div className="of-root" data-theme={theme}>
-      {/* Floating Sticky Header (Restrained Liquid Glass permitted here) */}
+      <a
+        href="#forecast"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 of-btn of-btn-primary text-xs"
+      >
+        Skip to main content
+      </a>
+
+      {/* Floating Sticky Header */}
       <header
         className="of-glass sticky top-0 z-40"
         style={{ borderBottom: "1px solid var(--border-subtle)" }}
@@ -329,6 +402,7 @@ export function OptiFlowApp({
           <div className="flex items-center gap-2 min-w-0">
             <a
               href="#top"
+              translate="no"
               className="inline-flex items-center gap-2 no-underline shrink-0"
               style={{ color: "var(--text-primary)" }}
             >
@@ -351,15 +425,15 @@ export function OptiFlowApp({
             </a>
 
             <nav
-              aria-label="Разделы платформы"
+              aria-label="Primary sections"
               className="hidden lg:flex items-center gap-0.5 ml-2"
             >
               {[
-                { href: "#forecast", label: "AI-Подбор" },
-                { href: "#cross-market", label: "Вилки и Комбо" },
-                { href: "#venues", label: "Топ-10 опционов" },
-                { href: "#lifecycle", label: "Позиции & MCP" },
-                { href: "#agent", label: "Песочница" },
+                { href: "#forecast", label: "Matcher" },
+                { href: "#cross-market", label: "Arb" },
+                { href: "#venues", label: "Top-10" },
+                { href: "#lifecycle", label: "Lifecycle" },
+                { href: "#agent", label: "Sandbox" },
               ].map((item) => (
                 <a
                   key={item.href}
@@ -373,13 +447,12 @@ export function OptiFlowApp({
             </nav>
           </div>
 
-          {/* Controls: Plain / Pro Mode + 3 Themes + Live Refresh */}
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Plain vs Pro Mode Switch */}
+          {/* Controls: Plain / Pro Mode + 3 Themes + Auto-60s Live Refresh */}
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
             <div
               className="inline-flex p-0.5 rounded-xl"
               role="group"
-              aria-label="Режим интерфейса"
+              aria-label="Display density"
               style={{
                 background: "var(--bg-surface-elevated)",
                 border: "1px solid var(--border-subtle)",
@@ -395,7 +468,7 @@ export function OptiFlowApp({
                   color: !proMode ? "var(--accent-primary-ink)" : "var(--text-secondary)",
                 }}
               >
-                Понятный
+                Plain
               </button>
               <button
                 type="button"
@@ -411,11 +484,10 @@ export function OptiFlowApp({
               </button>
             </div>
 
-            {/* 3-Theme Switcher (Dark / Light / High-Contrast) */}
             <div
               className="inline-flex p-0.5 rounded-xl"
               role="group"
-              aria-label="Тема оформления"
+              aria-label="Color theme"
               style={{
                 background: "var(--bg-surface-elevated)",
                 border: "1px solid var(--border-subtle)",
@@ -423,8 +495,8 @@ export function OptiFlowApp({
             >
               {(
                 [
-                  { id: "dark", label: "Dark" },
                   { id: "light", label: "Light" },
+                  { id: "dark", label: "Dark" },
                   { id: "high-contrast", label: "HC" },
                 ] as const
               ).map((t) => (
@@ -433,9 +505,7 @@ export function OptiFlowApp({
                   type="button"
                   onClick={() => handleThemeChange(t.id)}
                   aria-pressed={theme === t.id}
-                  title={
-                    t.id === "high-contrast" ? "High-Contrast (максимальный контраст)" : t.label
-                  }
+                  title={t.id === "high-contrast" ? "High Contrast" : t.label}
                   className="of-touch px-2.5 rounded-[10px] text-xs font-semibold border-0 cursor-pointer"
                   style={{
                     background:
@@ -453,12 +523,26 @@ export function OptiFlowApp({
 
             <button
               type="button"
+              onClick={() => setAutoRefresh((v) => !v)}
+              aria-pressed={autoRefresh}
+              title={
+                autoRefresh
+                  ? `Auto-refresh every 60s while tab is active (last updated ${updatedUtc} UTC). Click to pause.`
+                  : `Auto-refresh paused (last updated ${updatedUtc} UTC). Click to resume.`
+              }
+              className="of-btn text-xs px-2.5 whitespace-nowrap of-num"
+            >
+              {autoRefresh ? "Auto 60s" : "Paused"}
+            </button>
+
+            <button
+              type="button"
               onClick={() => void fetchMarketForAsset(snapshot.asset, true)}
               disabled={loadingMarket}
-              className="of-btn text-xs px-3"
-              title="Обновить котировки с площадок"
+              className="of-btn text-xs px-3 whitespace-nowrap of-num"
+              title={`Updated ${updatedUtc} UTC — click to refresh all 10 exchanges now`}
             >
-              {loadingMarket ? "Обновляю..." : `↻ Live (${snapshot.liveVenueCount}/10)`}
+              {loadingMarket ? "Updating…" : `Live ${snapshot.liveVenueCount}/10`}
             </button>
           </div>
         </div>
@@ -480,7 +564,7 @@ export function OptiFlowApp({
             }}
           >
             <span>
-              ▲ УСТАРЕВШИЙ СТАКАН (WS STALE {(staleWsAgeMs / 1000).toFixed(1)}s &gt; 2.0s): отправка ордеров заблокирована до ресинка.
+              STALE ORDERBOOK (WS lag {(staleWsAgeMs / 1000).toFixed(1)}s &gt; 2.0s): order submission locked until resync.
             </span>
             <button
               type="button"
@@ -488,47 +572,36 @@ export function OptiFlowApp({
                 setStaleWsAgeMs(0);
                 void fetchMarketForAsset(snapshot.asset, true);
               }}
-              className="of-btn of-btn-danger text-xs py-1 px-3 min-h-[34px]"
+              className="of-btn of-btn-danger text-xs py-1 px-3 min-h-[36px]"
             >
-              Пересинхронизировать
+              Resync Book
             </button>
           </div>
         </div>
       ) : null}
 
-      {/* Main Cohesive Single-Space Workspace */}
+      {/* Main Workspace */}
       <main id="top" className="max-w-[1280px] mx-auto px-4 md:px-6 py-6 md:py-10 space-y-12">
-        {/* Compact Market Regime Compass (GEX / Gamma Flip / SSVI / MJD) */}
         <RegimeCompass data={initialRegime} proMode={proMode} />
 
-        {/* =================================================================
-         * ZONE 1 (HERO): AI FORECAST MATCHER + TOP-3 + PAYOFF VISUALIZER
-         * =============================================================== */}
-        <section id="forecast" className="space-y-6" aria-labelledby="hero-title">
-          <div className="max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 mb-2.5">
-              <span className="of-badge of-badge-profit">
-                ● Топ-10 площадок · декабрь 2026
-              </span>
-              <span className="of-badge of-badge-neutral">
-                Детерминированный Black-Scholes + L2 VWAP
-              </span>
-            </div>
+        {/* ZONE 1: FORECAST MATCHER + TOP-3 + PAYOFF CURVE */}
+        <section id="forecast" className="scroll-mt-24 space-y-6" aria-labelledby="hero-title">
+          <div className="max-w-[70ch]">
             <h1
               id="hero-title"
               className="text-3xl md:text-4xl font-semibold tracking-tight m-0 leading-tight"
             >
-              Найдите самый выгодный криптоопцион под ваш прогноз за 10 секунд
+              Compare crypto options and prediction markets by real all-in cost
             </h1>
             <p
-              className="text-base md:text-lg m-0 mt-2.5"
+              className="text-base md:text-lg m-0 mt-3"
               style={{ color: "var(--text-secondary)" }}
             >
-              Введите цель по цене и сроку обычными словами — система прогонит бюджет по глубине стакана L2, учтет кэпы комиссий всех 10 бирж и покажет 3 понятных варианта без ловушек.
+              Enter a price target, horizon, and budget. OptiFlow sweeps L2 orderbooks across 10 options exchanges and 10 prediction markets, applies each venue&apos;s fee cap, and flags strike traps before you place a trade.
             </p>
           </div>
 
-          {/* Liquid Glass AI Intent Bar (allowed by design system) */}
+          {/* Forecast Intent Bar */}
           <form
             onSubmit={handleIntentSubmit}
             className="of-glass rounded-2xl p-2.5 md:p-3 flex flex-col sm:flex-row gap-2.5"
@@ -538,14 +611,16 @@ export function OptiFlowApp({
             }}
           >
             <label htmlFor="of-intent-input" className="sr-only">
-              Опишите ваш прогноз по криптовалюте
+              Describe your crypto price forecast, timeframe, and budget
             </label>
             <input
               id="of-intent-input"
+              name="forecastQuery"
               type="text"
+              autoComplete="off"
               value={queryInput}
               onChange={(e) => setQueryInput(e.target.value)}
-              placeholder="Опишите ваш прогноз, например: Эфириум через 80 дней будет стоить 900 долларов, бюджет 500$"
+              placeholder="ETH drops to $900 in 80 days, budget $500…"
               className="w-full bg-transparent border-0 px-3.5 py-3 text-base md:text-lg outline-none"
               style={{ color: "var(--text-primary)", minHeight: "48px" }}
             />
@@ -553,14 +628,14 @@ export function OptiFlowApp({
               type="submit"
               className="of-btn of-btn-primary shrink-0 px-5 text-sm md:text-base"
             >
-              Подобрать опцион ↗
+              Find Contracts
             </button>
           </form>
 
-          {/* Quick Clickable Presets */}
+          {/* Quick Presets */}
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>
-              Быстрые сценарии:
+              Examples:
             </span>
             {PRESETS.map((preset) => (
               <button
@@ -579,44 +654,43 @@ export function OptiFlowApp({
             ))}
           </div>
 
-          {/* Generative UI — Editable Interactive Chips (<16ms local recalculation) */}
+          {/* Interactive Scenario Chips (<16ms local recalculation) */}
           <div
             className="of-surface rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"
-            aria-label="Параметры сценария (редактируемые чипы)"
+            aria-label="Scenario parameters"
           >
-            {/* Chip 1: Asset */}
             <div className="of-surface-elevated rounded-xl p-2.5">
               <label
                 htmlFor="chip-asset"
                 className="block text-[11px] font-medium mb-1"
                 style={{ color: "var(--text-muted)" }}
               >
-                Актив · спот{" "}
+                Asset · spot{" "}
                 <span className="of-num">{formatUsd(intent.currentSpot, intent.currentSpot < 10 ? 2 : 0)}</span>
               </label>
               <select
                 id="chip-asset"
+                name="asset"
                 value={intent.asset}
                 onChange={(e) => void handleAssetChipChange(e.target.value as SupportedAsset)}
                 className="w-full bg-transparent border-0 text-sm font-semibold outline-none cursor-pointer"
                 style={{ color: "var(--text-primary)", minHeight: "32px" }}
               >
                 {CHIP_ASSETS.map((a) => (
-                  <option key={a} value={a} style={{ color: "#111" }}>
+                  <option key={a} value={a}>
                     {a}
                   </option>
                 ))}
               </select>
             </div>
 
-            {/* Chip 2: Target Price */}
             <div className="of-surface-elevated rounded-xl p-2.5">
               <label
                 htmlFor="chip-target"
                 className="flex justify-between text-[11px] font-medium mb-1"
                 style={{ color: "var(--text-muted)" }}
               >
-                <span>Цель (USD)</span>
+                <span>Target Price (USD)</span>
                 <span
                   className="of-num font-semibold"
                   style={{
@@ -629,7 +703,9 @@ export function OptiFlowApp({
               </label>
               <input
                 id="chip-target"
+                name="targetPrice"
                 type="number"
+                inputMode="decimal"
                 min={0.01}
                 step={intent.currentSpot > 5000 ? 500 : intent.currentSpot > 200 ? 25 : 1}
                 value={intent.targetPrice}
@@ -648,19 +724,20 @@ export function OptiFlowApp({
               />
             </div>
 
-            {/* Chip 3: Horizon */}
             <div className="of-surface-elevated rounded-xl p-2.5">
               <label
                 htmlFor="chip-horizon"
                 className="flex justify-between text-[11px] font-medium mb-1"
                 style={{ color: "var(--text-muted)" }}
               >
-                <span>Горизонт (дней)</span>
-                <span className="of-num">~{formatDateRu(intent.targetDate)}</span>
+                <span>Horizon (days)</span>
+                <span className="of-num">{formatDateEn(intent.targetDate)}</span>
               </label>
               <input
                 id="chip-horizon"
+                name="horizonDays"
                 type="number"
+                inputMode="numeric"
                 min={1}
                 max={365}
                 value={intent.horizonDays}
@@ -676,18 +753,19 @@ export function OptiFlowApp({
               />
             </div>
 
-            {/* Chip 4: Budget */}
             <div className="of-surface-elevated rounded-xl p-2.5">
               <label
                 htmlFor="chip-budget"
                 className="block text-[11px] font-medium mb-1"
                 style={{ color: "var(--text-muted)" }}
               >
-                Бюджет / макс. риск ($)
+                Budget / Max Loss ($)
               </label>
               <input
                 id="chip-budget"
+                name="budgetUsd"
                 type="number"
+                inputMode="numeric"
                 min={25}
                 max={250000}
                 step={50}
@@ -703,17 +781,17 @@ export function OptiFlowApp({
               />
             </div>
 
-            {/* Chip 5: Settlement Preference */}
             <div className="of-surface-elevated rounded-xl p-2.5">
               <label
                 htmlFor="chip-settlement"
                 className="block text-[11px] font-medium mb-1"
                 style={{ color: "var(--text-muted)" }}
               >
-                Валюта расчета
+                Settlement Currency
               </label>
               <select
                 id="chip-settlement"
+                name="settlementPreference"
                 value={intent.settlementPreference}
                 onChange={(e) =>
                   setIntent((prev) => ({
@@ -724,53 +802,38 @@ export function OptiFlowApp({
                 className="w-full bg-transparent border-0 text-sm font-semibold outline-none cursor-pointer"
                 style={{ color: "var(--text-primary)", minHeight: "32px" }}
               >
-                <option value="any" style={{ color: "#111" }}>
-                  Все (USDT/USDC + Монета)
-                </option>
-                <option value="stablecoin" style={{ color: "#111" }}>
-                  Только USDT / USDC
-                </option>
-                <option value="coin" style={{ color: "#111" }}>
-                  Только инверсные (ETH/BTC)
-                </option>
+                <option value="any">All (Stablecoin + Coin)</option>
+                <option value="stablecoin">Linear only (USDT / USDC)</option>
+                <option value="coin">Inverse only (ETH / BTC)</option>
               </select>
             </div>
           </div>
 
-          {/* Anti-Trap Guardrail Banner */}
+          {/* Strike Trap Guardrail */}
           {optimization.trapAdvisory.triggered ? (
             <aside
-              className="rounded-2xl p-4 md:p-5 flex items-start gap-3.5"
+              className="rounded-2xl p-4 md:p-5 space-y-1 text-sm"
               style={{
                 background: "var(--signal-warn-soft)",
                 border: "1px solid color-mix(in oklch, var(--signal-warn) 48%, transparent)",
               }}
-              aria-label="Советник Anti-Trap Guardrail"
+              aria-label="Strike trap warning"
             >
-              <span
-                aria-hidden="true"
-                className="text-lg leading-none mt-0.5 shrink-0"
-                style={{ color: "var(--signal-warn)" }}
-              >
-                ▲
-              </span>
-              <div className="space-y-1 text-sm">
-                <strong className="block" style={{ color: "var(--signal-warn)" }}>
-                  {optimization.trapAdvisory.headline}
-                </strong>
-                <p className="m-0" style={{ color: "var(--text-primary)" }}>
-                  {optimization.trapAdvisory.explanation}
+              <strong className="block" style={{ color: "var(--signal-warn)" }}>
+                {optimization.trapAdvisory.headline}
+              </strong>
+              <p className="m-0 max-w-[74ch]" style={{ color: "var(--text-primary)" }}>
+                {optimization.trapAdvisory.explanation}
+              </p>
+              {optimization.trapAdvisory.expiryComparison ? (
+                <p className="m-0 text-xs md:text-sm max-w-[74ch]" style={{ color: "var(--text-secondary)" }}>
+                  {optimization.trapAdvisory.expiryComparison}
                 </p>
-                {optimization.trapAdvisory.expiryComparison ? (
-                  <p className="m-0 text-xs md:text-sm" style={{ color: "var(--text-secondary)" }}>
-                    {optimization.trapAdvisory.expiryComparison}
-                  </p>
-                ) : null}
-              </div>
+              ) : null}
             </aside>
           ) : null}
 
-          {/* Top-3 Recommended Deals Grid */}
+          {/* Top-3 Contracts Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {optimization.cards.map((card, idx) => {
               const v = card.valuation;
@@ -793,23 +856,13 @@ export function OptiFlowApp({
                   }}
                 >
                   <div className="space-y-3">
-                    {/* Tier header + status badges */}
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <span
                           className={`of-badge ${
-                            card.tier === "max_roi"
-                              ? "of-badge-profit"
-                              : card.tier === "balanced"
-                                ? "of-badge-neutral"
-                                : "of-badge-neutral"
+                            card.tier === "max_roi" ? "of-badge-profit" : "of-badge-neutral"
                           }`}
                         >
-                          {card.tier === "max_roi"
-                            ? "↗ "
-                            : card.tier === "balanced"
-                              ? "◆ "
-                              : "◎ "}
                           {card.tierLabel}
                         </span>
                         <p className="text-xs m-0 mt-1" style={{ color: "var(--text-muted)" }}>
@@ -827,38 +880,33 @@ export function OptiFlowApp({
                       </span>
                     </div>
 
-                    {/* Venue & Data provenance */}
                     <div className="flex flex-wrap items-center gap-1.5 text-xs">
                       <strong>{v.contract.venueName}</strong>
-                      <span className="of-badge of-badge-profit">Лучшая All-In</span>
+                      <span className="of-badge of-badge-profit">Lowest All-In</span>
                       {v.contract.dataStatus === "live" ? (
-                        <span className="of-badge of-badge-profit">● Live</span>
+                        <span className="of-badge of-badge-profit">Live</span>
                       ) : (
-                        <span className="of-badge of-badge-demo">
-                          ⚑ DEMO SNAPSHOT
-                        </span>
+                        <span className="of-badge of-badge-demo">DEMO SNAPSHOT</span>
                       )}
                     </div>
 
-                    {/* Human Title */}
                     <h3 className="text-base md:text-lg font-semibold m-0 leading-snug">
                       <TermTooltip
                         termKey={v.contract.optionType}
-                        label={v.contract.optionType === "put" ? "↘ Put" : "↗ Call"}
+                        label={v.contract.optionType === "put" ? "Put" : "Call"}
                       />{" "}
-                      <span className="of-num">{formatUsd(v.contract.strike, 0)}</span> · до{" "}
-                      {formatDateRu(v.contract.expiryDate)}
+                      <span className="of-num">{formatUsd(v.contract.strike, 0)}</span> ·{" "}
+                      {formatDateEn(v.contract.expiryDate)}
                       <span
                         className="block text-xs font-normal mt-0.5"
                         style={{ color: "var(--text-secondary)" }}
                       >
                         {v.valuationMode === "bs_early_exit"
-                          ? `Досрочная продажа на ${intent.horizonDays}-й день (+${Math.round(v.remainingDaysAfterTarget)} дн. запаса)`
-                          : `Удержание до экспирации (${Math.round(v.daysToExpiry)} дн.)`}
+                          ? `Early exit on day ${intent.horizonDays} (+${Math.round(v.remainingDaysAfterTarget)}d remaining)`
+                          : `Hold to expiry (${Math.round(v.daysToExpiry)}d)`}
                       </span>
                     </h3>
 
-                    {/* 4 Key Large Numbers (Webby 2026 Clarity Pattern) */}
                     <div
                       className="grid grid-cols-2 gap-3 p-3.5 rounded-xl of-num"
                       style={{
@@ -868,7 +916,7 @@ export function OptiFlowApp({
                     >
                       <div>
                         <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                          Потрачу всего
+                          Total Outlay
                         </div>
                         <div className="text-lg font-semibold mt-0.5">
                           {formatUsd(v.execution.totalSpentUsd, 0)}
@@ -881,19 +929,19 @@ export function OptiFlowApp({
 
                       <div>
                         <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                          Получу при {formatUsd(intent.targetPrice, 0)}
+                          Payout at {formatUsd(intent.targetPrice, 0)}
                         </div>
                         <div className="text-lg font-semibold mt-0.5">
                           {formatUsd(v.settlement.usdNetPayout, 0)}
                         </div>
                         <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                          после комиссий
+                          after exit fees
                         </div>
                       </div>
 
                       <div>
                         <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                          Чистая прибыль
+                          Net Profit
                         </div>
                         <div
                           className="text-lg font-semibold mt-0.5"
@@ -916,18 +964,17 @@ export function OptiFlowApp({
 
                       <div>
                         <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                          <TermTooltip termKey="breakeven" label="Безубыток" />
+                          <TermTooltip termKey="breakeven" label="Breakeven" />
                         </div>
                         <div className="text-lg font-semibold mt-0.5">
                           {formatUsd(v.breakevenUsd, 0)}
                         </div>
                         <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                          Макс. риск = {formatUsd(v.execution.totalSpentUsd, 0)}
+                          Max loss = {formatUsd(v.execution.totalSpentUsd, 0)}
                         </div>
                       </div>
                     </div>
 
-                    {/* Inverse coin-ROI callout when applicable */}
                     {v.settlement.coinRoiPct !== null ? (
                       <p
                         className="text-[11px] m-0 p-2.5 rounded-xl"
@@ -936,24 +983,23 @@ export function OptiFlowApp({
                           color: "var(--signal-warn)",
                         }}
                       >
-                        ▲ Инверсный ({v.contract.settlementCurrency}): доходность в монете{" "}
+                        Inverse ({v.contract.settlementCurrency}): coin return{" "}
                         <strong className="of-num">
                           {formatSignedPct(v.settlement.coinRoiPct, 1)}
                         </strong>
-                        , но свободный залог в монете меняется на{" "}
+                        , while idle coin collateral moves{" "}
                         <strong className="of-num">
                           {formatSignedPct(v.settlement.collateralUsdChangePct ?? 0, 1)}
                         </strong>{" "}
-                        в $.
+                        in USD.
                       </p>
                     ) : null}
 
-                    {/* Probability & Liquidity Bars */}
                     <div className="space-y-2 text-xs of-num">
                       <div>
                         <div className="flex justify-between mb-1">
                           <span style={{ color: "var(--text-secondary)" }}>
-                            <TermTooltip termKey="probability" label="Рыночная вероятность" />
+                            <TermTooltip termKey="probability" label="Implied Hit Rate" />
                           </span>
                           <strong>~{probClamped.toFixed(0)}%</strong>
                         </div>
@@ -973,11 +1019,9 @@ export function OptiFlowApp({
 
                       <div>
                         <div className="flex justify-between mb-1">
-                          <span style={{ color: "var(--text-secondary)" }}>
-                            Глубина ликвидности
-                          </span>
+                          <span style={{ color: "var(--text-secondary)" }}>Orderbook Depth</span>
                           <strong>
-                            {formatUsdCompact(v.execution.availableDepthUsd)} · проск.{" "}
+                            {formatUsdCompact(v.execution.availableDepthUsd)} · slip{" "}
                             {v.execution.slippagePct.toFixed(2)}%
                           </strong>
                         </div>
@@ -1009,13 +1053,12 @@ export function OptiFlowApp({
                         <span>IV {((v.contract.markIv ?? 0.7) * 100).toFixed(1)}%</span>
                         <span>Δ {v.greeks.delta.toFixed(2)}</span>
                         <span>Γ {v.greeks.gamma.toFixed(4)}</span>
-                        <span>Θ {formatUsd(v.greeks.thetaPerDay, 2)}/д</span>
+                        <span>Θ {formatUsd(v.greeks.thetaPerDay, 2)}/d</span>
                         <span>Vega {formatUsd(v.greeks.vegaPer1Pct, 2)}</span>
                       </div>
                     ) : null}
                   </div>
 
-                  {/* Card Actions */}
                   <div className="grid grid-cols-2 gap-2 pt-2">
                     <button
                       type="button"
@@ -1025,7 +1068,7 @@ export function OptiFlowApp({
                       }}
                       className="of-btn text-xs px-3"
                     >
-                      Сравнить 10 бирж
+                      Compare 10 Venues
                     </button>
                     <button
                       type="button"
@@ -1035,7 +1078,7 @@ export function OptiFlowApp({
                       }}
                       className="of-btn of-btn-primary text-xs px-3"
                     >
-                      Подготовить сделку
+                      Prepare Ticket
                     </button>
                   </div>
                 </article>
@@ -1043,7 +1086,6 @@ export function OptiFlowApp({
             })}
           </div>
 
-          {/* Interactive Payoff Curve + P&L Heatmap for active card */}
           {activeCard ? (
             <PayoffVisualizer
               valuation={activeCard.valuation}
@@ -1054,7 +1096,6 @@ export function OptiFlowApp({
             />
           ) : null}
 
-          {/* Cross-Market Unified Comparison (Options vs Spread vs Prediction Markets) */}
           {crossMarket?.unifiedComparison ? (
             <UnifiedComparisonPanel
               comparison={crossMarket.unifiedComparison}
@@ -1067,9 +1108,6 @@ export function OptiFlowApp({
           ) : null}
         </section>
 
-        {/* =================================================================
-         * ZONE 4: CROSS-MARKET ARBITRAGE & COMBO SCANNER (20 VENUES)
-         * =============================================================== */}
         <CrossMarketScanner
           scan={crossMarket}
           scanning={scanningCross}
@@ -1087,9 +1125,6 @@ export function OptiFlowApp({
           onInspectLockInAgent={handleInspectLockInAgent}
         />
 
-        {/* =================================================================
-         * ZONE 2: TOP-10 VENUES ALL-IN MONITOR + INSTITUTIONAL BENCHMARKS
-         * =============================================================== */}
         <Top10Matrix
           snapshot={snapshot}
           intent={intent}
@@ -1108,9 +1143,6 @@ export function OptiFlowApp({
           onPrepareTrade={(val) => setDrawerValuation(val)}
         />
 
-        {/* =================================================================
-         * ZONE 5: POSITION LIFECYCLE, SURVIVAL OPS & MCP 2026-07-28
-         * =============================================================== */}
         <LifecycleAgentOps
           data={initialLifecycle}
           killSwitchActive={policy.killSwitchActive}
@@ -1123,12 +1155,8 @@ export function OptiFlowApp({
           gexRegimeLabel={initialRegime.gex.regimeLabelRu}
         />
 
-        {/* Telegram Radar (@dronbanbot) & MILP Clever Arbitrage Sync Panel */}
         <TelegramDaemonPanel asset={snapshot.asset} />
 
-        {/* =================================================================
-         * ZONE 3: AI AUTO-BUY AGENT SANDBOX (PHASE 2 CONTOUR)
-         * =============================================================== */}
         <AgentSandbox
           policy={policy}
           fills={paperFills}
@@ -1136,7 +1164,6 @@ export function OptiFlowApp({
         />
       </main>
 
-      {/* Clean Minimal Footer (no legacy cases clutter) */}
       <footer
         className="mt-12 py-8"
         style={{ borderTop: "1px solid var(--border-subtle)" }}
@@ -1146,19 +1173,19 @@ export function OptiFlowApp({
           style={{ color: "var(--text-muted)" }}
         >
           <div>
-            <strong style={{ color: "var(--text-secondary)" }}>coin.im · OptiFlow</strong> —
-            детерминированный агрегатор криптоопционов Топ-10 (Фаза 1: аналитика + Paper Trading
-            песочница).
+            <strong translate="no" style={{ color: "var(--text-secondary)" }}>
+              coin.im · OptiFlow
+            </strong>{" "}
+            — deterministic crypto options and prediction-market pricing engine (Phase 1: analytics and paper sandbox).
           </div>
-          <div className="flex items-center gap-4">
-            <span>Данные обновляются серверным агрегатором</span>
+          <div className="flex items-center gap-3 of-num">
+            <span>Auto-refresh every 60s on active tab</span>
             <span>·</span>
-            <span>Фаза 1: Paper Trading</span>
+            <span>Updated {updatedUtc} UTC</span>
           </div>
         </div>
       </footer>
 
-      {/* Slide-Over Trade Ticket Drawer */}
       <TradeTicketDrawer
         key={drawerValuation?.contract.id ?? "closed"}
         valuation={drawerValuation}

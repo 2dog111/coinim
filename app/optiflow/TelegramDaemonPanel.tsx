@@ -51,26 +51,17 @@ export function TelegramDaemonPanel({ asset }: TelegramDaemonPanelProps) {
   };
 
   return (
-    <div
+    <section
       className="of-surface rounded-2xl p-5 space-y-4"
       aria-labelledby="tg-radar-title"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="of-badge of-badge-profit">
-              ● @dronbanbot · Bot API 10.5 (Push-Only Safe)
-            </span>
-            <span className="of-badge of-badge-neutral">
-              MILP Static Super-Replication · 2-Stage Radar
-            </span>
-          </div>
+        <div className="max-w-[70ch]">
           <h3 id="tg-radar-title" className="text-base md:text-lg font-semibold m-0">
-            Синхронизация с Telegram-радаром @dronbanbot и MILP-поиском вилок
+            MILP Static Super-Replication &amp; Telegram Radar Sync
           </h3>
           <p className="text-xs m-0 mt-1" style={{ color: "var(--text-secondary)" }}>
-            Двухступенчатый радар (45с срез + мгновенный триггер при импульсе &gt;0.6%, Two-Tick 1.8s,
-            NTP-контроль &lt;500ms). Общий @dronbanbot работает строго через sendMessage без getUpdates.
+            Two-stage radar checks discrete lot rounding, venue fee floors, Two-Tick persistence (1.8s), and NTP drift (&lt;500ms) before pushing alerts to @dronbanbot via push-only Bot API 10.5.
           </p>
         </div>
 
@@ -80,26 +71,24 @@ export function TelegramDaemonPanel({ asset }: TelegramDaemonPanelProps) {
           disabled={scanning}
           className="of-btn of-btn-primary text-xs shrink-0"
         >
-          {scanning ? "MILP-скан..." : "Запустить MILP-скан сейчас"}
+          {scanning ? "Running MILP…" : "Run MILP Scan"}
         </button>
       </div>
 
-      {/* Micro-Risk Epsilon Threshold Switcher (0% Tier-A only .. 2% Tier-B) */}
-      <div
-        className="of-surface-elevated rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs of-num"
-      >
+      {/* Micro-Risk Epsilon Threshold Switcher */}
+      <div className="of-surface-elevated rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs of-num">
         <div className="space-y-0.5">
           <strong style={{ color: "var(--text-primary)" }}>
-            Порог микро-риска ε (Tier-A vs Tier-B): {epsilonPct.toFixed(1)}%
+            Micro-Risk Cap ε (Tier-A vs Tier-B): {epsilonPct.toFixed(1)}%
           </strong>
           <div style={{ color: "var(--text-muted)" }}>
             {epsilonPct === 0
-              ? "Только 🟢 Tier-A (Zero-Loss во всех точках [0 .. 3·S₀])"
-              : `🟢 Tier-A + 🟡 Tier-B (макс. просадка ≤ ${epsilonPct.toFixed(1)}%, P(убытка) < 10%, Джекпот/Риск ≥ 12:1)`}
+              ? "Tier-A only: strictly positive net payout across every grid point [0 .. 3·S₀]"
+              : `Tier-A + Tier-B: worst-case drawdown ≤ ${epsilonPct.toFixed(1)}%, P(loss) < 10%, Jackpot/Risk ≥ 12:1`}
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5" role="group" aria-label="Порог микро-риска ε">
+        <div className="flex items-center gap-1.5" role="group" aria-label="Micro-risk cap epsilon">
           {[0, 0.5, 0.8, 1.5, 2.0].map((v) => (
             <button
               key={v}
@@ -121,7 +110,6 @@ export function TelegramDaemonPanel({ asset }: TelegramDaemonPanelProps) {
         </div>
       </div>
 
-      {/* Recent MILP / Radar Signals */}
       {lastResult ? (
         <div className="space-y-2.5 text-xs">
           {lastResult.opportunities.map((opp) => (
@@ -141,21 +129,21 @@ export function TelegramDaemonPanel({ asset }: TelegramDaemonPanelProps) {
                     }`}
                   >
                     {opp.tier === "TIER_A_ZERO_LOSS"
-                      ? "🟢 Tier-A Zero-Loss"
+                      ? "Tier-A Zero-Loss"
                       : opp.tier === "TIER_B_BOUNDED_MICRO_RISK"
-                        ? `🟡 Tier-B ε-Замок (${opp.worstCaseRoiPct}%)`
-                        : "Отбраковано MILP"}
+                        ? `Tier-B ε-Lock (${opp.worstCaseRoiPct}%)`
+                        : "Rejected by MILP"}
                   </span>
                   <strong>{opp.title}</strong>
                 </div>
                 <span style={{ color: "var(--text-muted)" }}>
-                  Совместимость: {opp.compatibilityScore}% · Oracle Tier {opp.oracleRiskTier}
+                  Match: {opp.compatibilityScore}% · Oracle Tier {opp.oracleRiskTier}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                 <div>
-                  <span style={{ color: "var(--text-muted)" }}>Худший исход: </span>
+                  <span style={{ color: "var(--text-muted)" }}>Worst-Case: </span>
                   <strong
                     style={{
                       color:
@@ -168,7 +156,7 @@ export function TelegramDaemonPanel({ asset }: TelegramDaemonPanelProps) {
                   </strong>
                 </div>
                 <div>
-                  <span style={{ color: "var(--text-muted)" }}>Джекпот: </span>
+                  <span style={{ color: "var(--text-muted)" }}>Jackpot: </span>
                   <strong style={{ color: "var(--signal-profit)" }}>
                     +${opp.jackpotNetUsd} (+{opp.jackpotRoiPct}%)
                   </strong>
@@ -189,11 +177,11 @@ export function TelegramDaemonPanel({ asset }: TelegramDaemonPanelProps) {
           ))}
           {lastResult.calendarExplanation ? (
             <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-              Барьерная доминация (T₁ &lt; T₂): {lastResult.calendarExplanation}
+              Calendar barrier check (T₁ &lt; T₂): {lastResult.calendarExplanation}
             </div>
           ) : null}
         </div>
       ) : null}
-    </div>
+    </section>
   );
 }

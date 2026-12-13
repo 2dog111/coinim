@@ -160,29 +160,29 @@ export function computeDealerGexProfile(
 
   const regimeLabelRu =
     regime === "positive_dampening"
-      ? "Демпфирование волатильности (Позитивная гамма)"
+      ? "Volatility dampening (Positive Gamma)"
       : regime === "negative_breakout"
-        ? "Усиление пробоев (Негативная гамма)"
-        : "Нейтральный баланс дилеров";
+        ? "Breakout amplification (Negative Gamma)"
+        : "Neutral dealer positioning";
 
   const regimeSummaryRu =
     regime === "positive_dampening"
-      ? "Маркет-мейкеры гасят резкие движения (продают рост, выкупают просадки). Приоритет: Щит Волатильности (Range), вертикальные спреды и продажа перегретых хвостов на рынках предсказаний."
+      ? "Dealers sell rallies and buy dips to stay hedged, which pins spot inside a range. Vertical spreads, Range Shields, and selling overpriced prediction-market tails carry better economics here."
       : regime === "negative_breakout"
-        ? "Дилерское хеджирование ускоряет тренд и пробои. Приоритет: чистые длинные Put/Call, барьеры One-Touch; избегайте коротких непокрытых крыльев."
-        : "Баланс гаммы близок к нулю. Выбирайте стратегию строго по All-In цене и перекосу IV/MJD.";
+        ? "Dealer delta-hedging chases moves and accelerates breakouts. Long Put/Call options and One-Touch contracts benefit; avoid uncovered short wings."
+        : "Dealer gamma sits near zero. Pick the contract strictly by all-in cost and IV/MJD skew.";
 
   const preferredStrategies =
     regime === "positive_dampening"
-      ? ["Щит Волатильности (Range)", "Вертикальные спреды", "Вилка Put/Call Spread + PM NO"]
+      ? ["Range Volatility Shield", "Vertical spreads", "Spread + PM NO lock"]
       : regime === "negative_breakout"
-        ? ["Чистые длинные Put / Call", "Барьерные One-Touch контракты", "Gamma Scalping на пробое"]
-        : ["Вертикальные спреды", "Сравнение All-In Топ-20 площадок"];
+        ? ["Outright long Put / Call", "One-Touch barriers", "Breakout Gamma Scalping"]
+        : ["Vertical spreads", "20-venue All-In comparison"];
 
   const cautionNote =
     regime === "negative_breakout"
-      ? "Осторожно с продажей дальних крыльев: при отрицательном GEX пробой Put Wall ускоряет падение."
-      : "Следите за переходом спота через Gamma Flip — смена знака гаммы резко меняет волатильность.";
+      ? "Avoid short far wings: under negative GEX, a break below the Put Wall accelerates selling."
+      : "Watch spot near Gamma Flip — crossing the sign flip changes realized volatility quickly.";
 
   const topStrikes = [...strikes]
     .sort((a, b) => Math.abs(b.netGexUsdM) - Math.abs(a.netGexUsdM))

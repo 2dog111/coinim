@@ -107,7 +107,7 @@ test("Merton Jump-Diffusion 30d deep crash tail (ETH $1,465 -> $800) exceeds BS 
     direction: "below",
   });
   assert.equal(sanity.isFalseEdge, true);
-  assert.ok(sanity.warning?.includes("Ложный перекос"));
+  assert.ok(sanity.warning?.includes("False edge"));
 });
 
 test("Dealer GEX Engine detects Positive vs Negative GEX regimes, Call Wall, Put Wall, and Gamma Flip", () => {

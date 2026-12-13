@@ -85,8 +85,8 @@ export function evaluatePerpSyntheticLock(
 
   const explanationRu =
     recommendedAction === "SYNTHETIC_PERP_LOCK"
-      ? `Синтетический замок (${perpSide === "long" ? "Long" : "Short"} ${perpSizeUnderlying.toFixed(2)} перпа на ${perpVenueName}) стоит $${perpSyntheticLockCostUsd.toFixed(2)} против $${directOptionCloseCostUsd.toFixed(2)} при прямой продаже в стакан — экономия $${savingsUsd.toFixed(2)} (${savingsPct.toFixed(1)}%).`
-      : `Спред в опционном стакане узкий (${optionSpreadPct.toFixed(1)}%) — проще закрыть опцион напрямую ($${directOptionCloseCostUsd.toFixed(2)}).`;
+      ? `A synthetic lock (${perpSide === "long" ? "Long" : "Short"} ${perpSizeUnderlying.toFixed(2)} perp on ${perpVenueName}) costs $${perpSyntheticLockCostUsd.toFixed(2)} vs $${directOptionCloseCostUsd.toFixed(2)} to hit the option bid — saving $${savingsUsd.toFixed(2)} (${savingsPct.toFixed(1)}%).`
+      : `Option bid-ask spread is tight (${optionSpreadPct.toFixed(1)}%) — closing the option directly ($${directOptionCloseCostUsd.toFixed(2)}) is simpler.`;
 
   return {
     recommendedAction,
@@ -120,8 +120,8 @@ export function evaluateGammaScalping(input: GammaScalpingInput): GammaScalpingS
   const bandHigh = Number(Math.min(0.12, bandLow + 0.04).toFixed(2));
 
   const verdictRu = isProfitableToScalp
-    ? `Gamma Scalping в плюсе: реализованная RV (${input.realizedVolPct.toFixed(1)}%) выше порога безубытка (${requiredRvBreakevenPct.toFixed(1)}%). Ребалансируйте дельту в полосе ±${bandLow}..${bandHigh}.`
-    : `Gamma Scalping не окупает тету и комиссии: RV (${input.realizedVolPct.toFixed(1)}%) ниже порога ${requiredRvBreakevenPct.toFixed(1)}% (нужно +${frictionHurdlePp.toFixed(1)} п.п. к IV). Избегайте частой ребалансировки.`;
+    ? `Gamma scalping is positive: realized RV (${input.realizedVolPct.toFixed(1)}%) clears the ${requiredRvBreakevenPct.toFixed(1)}% hurdle. Rebalance delta inside ±${bandLow}..${bandHigh}.`
+    : `Gamma scalping does not cover theta and fees: RV (${input.realizedVolPct.toFixed(1)}%) sits below the ${requiredRvBreakevenPct.toFixed(1)}% hurdle (needs +${frictionHurdlePp.toFixed(1)} pp over IV). Hold off on frequent re-hedging.`;
 
   return {
     requiredRvBreakevenPct,

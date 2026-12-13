@@ -164,10 +164,10 @@ export function buildAnchoredDemoContractsForVenue(
           feeSchedule: meta.feeSchedule,
           dataStatus: isRfq ? "rfq_only" : "demo_snapshot",
           statusNote: isRfq
-            ? "RFQ (котировка по запросу) · Маржинальный (без предоплаты премии)"
+            ? "RFQ quote-on-request · Futures-style margin (no upfront premium)"
             : reason
-              ? `DEMO SNAPSHOT — не реальный стакан (${reason})`
-              : "DEMO SNAPSHOT — не реальный стакан (ориентир по живому споту)",
+              ? `DEMO SNAPSHOT — indicative curve, not a live book (${reason})`
+              : "DEMO SNAPSHOT — indicative curve anchored to live spot",
           venueUrl: meta.url,
           updatedAtMs: nowMs,
         });

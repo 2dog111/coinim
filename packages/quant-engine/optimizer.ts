@@ -141,17 +141,17 @@ export function evaluateContractForIntent(
   const warnings: string[] = [];
   if (trap) {
     warnings.push(
-      `Ловушка страйка: при цене $${intent.targetPrice.toLocaleString("en-US")} к экспирации ${contract.expiryDate} опцион сгорит в $0 (−100%).`,
+      `Strike trap: if price finishes at $${intent.targetPrice.toLocaleString("en-US")} on ${contract.expiryDate}, this contract expires at $0 (−100%).`,
     );
   }
   if (execution.lowLiquidity) {
-    warnings.push("Низкая ликвидность (тонкий стакан под бюджет или спред > 5%).");
+    warnings.push("Thin orderbook for this ticket size or bid-ask spread > 5%.");
   }
   if (contract.executionMode === "rfq") {
-    warnings.push("RFQ (котировка по запросу) — не классический стакан CLOB.");
+    warnings.push("RFQ quote-on-request, not a resting CLOB book.");
   }
   if (contract.marginStyle === "futures_margin") {
-    warnings.push("Маржинальный (без предоплаты премии).");
+    warnings.push("Futures-style margin (no upfront premium payment).");
   }
   if (settlement.inverseWarning) {
     warnings.push(settlement.inverseWarning);
@@ -241,7 +241,7 @@ function buildTrapAdvisory(
     ? Math.round(postTargetContracts[0].daysToExpiry)
     : null;
 
-  const betterDirectionWord = optionType === "put" ? "выше" : "ниже";
+  const betterDirectionWord = optionType === "put" ? "above" : "below";
   const optionLabel = optionType === "put" ? "Put" : "Call";
   const targetStr = `$${intent.targetPrice.toLocaleString("en-US")}`;
   const suggestedExample =
@@ -251,9 +251,9 @@ function buildTrapAdvisory(
 
   const expiryComparison =
     preExpiry && postExpiry && preDays !== null && postDays !== null
-      ? `Экспирация ${preExpiry} (${preDays} дн.) дает пиковый ROI при раннем движении, но сгорает до ${intent.horizonDays}-го дня; ${postExpiry} (${postDays} дн.) оставляет +${postDays - intent.horizonDays} дн. запаса и продается досрочно по Black-Scholes.`
+      ? `${preExpiry} (${preDays}d) gives higher leverage on an early move, but expires before day ${intent.horizonDays}. ${postExpiry} (${postDays}d) keeps +${postDays - intent.horizonDays}d of time value so you can sell before expiry.`
       : scannedExpiries.length > 0
-        ? `Сканируемый коридор экспираций: ${scannedExpiries.join(", ")}.`
+        ? `Expiries scanned: ${scannedExpiries.join(", ")}.`
         : null;
 
   return {
@@ -262,8 +262,8 @@ function buildTrapAdvisory(
     naiveExpiryDate: naiveCandidate?.contract.expiryDate ?? preExpiry,
     naiveDaysToExpiry: naiveCandidate ? Math.round(naiveCandidate.daysToExpiry) : preDays,
     naiveRoiPct: hasTrap ? -100 : naiveCandidate?.settlement.usdRoiPct ?? -100,
-    headline: `Анти-ловушка новичка: не берите ${optionLabel} ${targetStr} под цель ${targetStr}`,
-    explanation: `Если ${intent.asset} дойдет ровно до ${targetStr} к экспирации, ${optionLabel} со страйком ${targetStr} сгорит в $0 (−100% бюджета). Чтобы заработать на движении к ${targetStr}, берите страйк ${betterDirectionWord} цели (например, около ${suggestedExample}).`,
+    headline: `Strike trap: do not buy a ${targetStr} ${optionLabel} for a ${targetStr} target`,
+    explanation: `If ${intent.asset} finishes right at ${targetStr} on expiry day, a ${targetStr} ${optionLabel} pays $0 (−100%). To profit from a move to ${targetStr}, buy a strike ${betterDirectionWord} the target — around ${suggestedExample}.`,
     expiryComparison,
   };
 }
@@ -381,8 +381,8 @@ export function optimizeContractsForIntent(
   if (maxRoiPick) {
     cards.push({
       tier: "max_roi",
-      tierLabel: "Макс. доходность",
-      tierSubtitle: "Пиковый Net ROI при достижении целевой цены",
+      tierLabel: "Max Payout",
+      tierSubtitle: "Highest net return if price reaches your target",
       valuation: maxRoiPick.best,
       bestAllInSavingsUsd: maxRoiPick.savingsUsd,
       bestAllInSavingsPct: maxRoiPick.savingsPct,
@@ -391,11 +391,11 @@ export function optimizeContractsForIntent(
   if (balancedPick && (!maxRoiPick || keyOf(balancedPick.best) !== keyOf(maxRoiPick.best))) {
     cards.push({
       tier: "balanced",
-      tierLabel: "Золотая середина",
+      tierLabel: "Balanced",
       tierSubtitle:
         balancedPick.best.remainingDaysAfterTarget > 0
-          ? `Запас +${Math.round(balancedPick.best.remainingDaysAfterTarget)} дн. после цели · досрочная продажа`
-          : "Оптимальный баланс ROI, ликвидности и безубытка",
+          ? `+${Math.round(balancedPick.best.remainingDaysAfterTarget)}d buffer after target · early exit priced in`
+          : "Balance of net payout, orderbook depth, and breakeven",
       valuation: balancedPick.best,
       bestAllInSavingsUsd: balancedPick.savingsUsd,
       bestAllInSavingsPct: balancedPick.savingsPct,
@@ -407,8 +407,8 @@ export function optimizeContractsForIntent(
   ) {
     cards.push({
       tier: "high_prob",
-      tierLabel: "Выше шанс успеха",
-      tierSubtitle: "Ближний страйк · комфортная точка безубытка",
+      tierLabel: "Higher Hit Rate",
+      tierSubtitle: "Closer strike · lower breakeven hurdle",
       valuation: highProbPick.best,
       bestAllInSavingsUsd: highProbPick.savingsUsd,
       bestAllInSavingsPct: highProbPick.savingsPct,
@@ -526,10 +526,10 @@ export function buildPayoffMatrix(
     const dateIso = new Date(ts).toISOString().slice(0, 10);
     const label =
       dayOffset === 0
-        ? "Сегодня"
+        ? "Today"
         : dayOffset === totalDays
-          ? `Эксп. (${dayOffset}д)`
-          : `${dayOffset}д`;
+          ? `Exp (${dayOffset}d)`
+          : `${dayOffset}d`;
     return { dayOffset, dateIso, label };
   });
 

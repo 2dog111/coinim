@@ -61,21 +61,16 @@ export function RegimeCompass({ data, proMode }: RegimeCompassProps) {
         className="w-full bg-transparent border-0 p-0 text-left cursor-pointer flex flex-wrap items-center justify-between gap-2.5"
         style={{ color: "var(--text-primary)" }}
       >
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs md:text-sm min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs md:text-sm min-w-0 flex-1">
           <span
             className={`of-badge ${toneClass} text-left max-w-full`}
             style={{ whiteSpace: "normal", lineHeight: 1.3 }}
           >
-            {gex.regime === "negative_breakout"
-              ? "▲ "
-              : gex.regime === "positive_dampening"
-                ? "● "
-                : "◆ "}
-            Режим рынка: {gex.regimeLabelRu}
+            Dealer Regime: {gex.regimeLabelRu}
           </span>
           {gex.putWallUsd ? (
             <span className="of-num" style={{ color: "var(--text-secondary)" }}>
-              Стена падения:{" "}
+              Put Wall:{" "}
               <strong style={{ color: "var(--text-primary)" }}>
                 {formatUsd(gex.putWallUsd, 0)}
               </strong>
@@ -83,7 +78,7 @@ export function RegimeCompass({ data, proMode }: RegimeCompassProps) {
           ) : null}
           {gex.callWallUsd ? (
             <span className="of-num" style={{ color: "var(--text-secondary)" }}>
-              · Стена роста:{" "}
+              · Call Wall:{" "}
               <strong style={{ color: "var(--text-primary)" }}>
                 {formatUsd(gex.callWallUsd, 0)}
               </strong>
@@ -103,7 +98,7 @@ export function RegimeCompass({ data, proMode }: RegimeCompassProps) {
           className="text-xs font-semibold shrink-0"
           style={{ color: "var(--accent-primary)" }}
         >
-          {open ? "Скрыть GEX / SSVI / MJD ▲" : "Открыть профиль GEX, SSVI и MJD ▼"}
+          {open ? "Hide GEX & Vol Surface" : "Inspect GEX, SSVI & MJD"}
         </span>
       </button>
 
@@ -112,13 +107,13 @@ export function RegimeCompass({ data, proMode }: RegimeCompassProps) {
           className="mt-4 pt-4 space-y-4"
           style={{ borderTop: "1px solid var(--border-subtle)" }}
         >
-          <p className="text-xs md:text-sm m-0" style={{ color: "var(--text-secondary)" }}>
+          <p className="text-xs md:text-sm m-0 max-w-[72ch]" style={{ color: "var(--text-secondary)" }}>
             {gex.regimeSummaryRu}
           </p>
 
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3 of-num text-xs">
             <div className="of-surface-elevated rounded-xl p-3">
-              <div style={{ color: "var(--text-muted)" }}>Total Net GEX (1%)</div>
+              <div style={{ color: "var(--text-muted)" }}>Net GEX (per 1% move)</div>
               <strong
                 className="text-base block mt-0.5"
                 style={{
@@ -148,7 +143,7 @@ export function RegimeCompass({ data, proMode }: RegimeCompassProps) {
               </strong>
             </div>
             <div className="of-surface-elevated rounded-xl p-3">
-              <div style={{ color: "var(--text-muted)" }}>Поверхность SSVI</div>
+              <div style={{ color: "var(--text-muted)" }}>SSVI Surface</div>
               <strong
                 className="text-base block mt-0.5"
                 style={{
@@ -157,17 +152,17 @@ export function RegimeCompass({ data, proMode }: RegimeCompassProps) {
                     : "var(--signal-warn)",
                 }}
               >
-                {ssviSummary.allSlicesValid ? "✓ 0 арбитража" : "Проверка"}
+                {ssviSummary.allSlicesValid ? "Arbitrage-Free" : "Check Skew"}
               </strong>
               <span style={{ color: "var(--text-muted)" }}>
                 {proMode
-                  ? `min g(k)=${ssviSummary.minDurrlemanG.toFixed(2)} · ${ssviSummary.slicesCount} ср.`
-                  : `${ssviSummary.slicesCount} экспираций`}
+                  ? `min g(k)=${ssviSummary.minDurrlemanG.toFixed(2)} · ${ssviSummary.slicesCount} slices`
+                  : `${ssviSummary.slicesCount} expiries fitted`}
               </span>
             </div>
             <div className="of-surface-elevated rounded-xl p-3">
               <div style={{ color: "var(--text-muted)" }}>
-                Хвост MJD (${mjdSummary.tailStrikeUsd})
+                MJD Jump Tail (${mjdSummary.tailStrikeUsd})
               </div>
               <strong className="text-base block mt-0.5" style={{ color: "var(--signal-warn)" }}>
                 {mjdSummary.mjdProbPct.toFixed(2)}% (×{mjdSummary.tailMultiplier.toFixed(1)})
@@ -178,11 +173,10 @@ export function RegimeCompass({ data, proMode }: RegimeCompassProps) {
             </div>
           </div>
 
-          {/* Compact GEX Bar Profile by Strike */}
           {gex.strikes.length > 0 ? (
             <div className="space-y-1.5">
               <div className="text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
-                Профиль чистой дилерской гаммы (Net GEX по страйкам, $M):
+                Net dealer gamma by strike ($M per 1% spot move)
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 of-num text-[11px]">
                 {displayedStrikes.map((bar) => {

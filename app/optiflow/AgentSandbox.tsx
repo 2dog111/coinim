@@ -60,15 +60,12 @@ export function AgentSandbox({ policy, fills, onPolicyChange }: AgentSandboxProp
   return (
     <section id="agent" className="scroll-mt-24 space-y-5" aria-labelledby="zone3-heading">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider m-0" style={{ color: "var(--accent-primary)" }}>
-            Зона 3 · Фаза 2 (Контур безопасного AI-агента · Paper Trading)
-          </p>
-          <h2 id="zone3-heading" className="text-2xl md:text-3xl font-semibold m-0 mt-1">
-            AI-Агент автопокупки: песочница и политики безопасности
+        <div className="max-w-[70ch]">
+          <h2 id="zone3-heading" className="text-2xl md:text-3xl font-semibold m-0">
+            Paper Trading Sandbox &amp; Execution Guardrails
           </h2>
-          <p className="text-sm m-0 mt-1" style={{ color: "var(--text-secondary)" }}>
-            Фаза 1 работает строго в режиме симуляции: реальные API-ключи не запрашиваются, кошельки не подписываются, средства не тратятся. Все лимиты проверяет детерминированный серверный шлюз <code className="of-mono text-xs">RiskEngineGate</code> (принцип наименьших привилегий POLA).
+          <p className="text-sm m-0 mt-1.5" style={{ color: "var(--text-secondary)" }}>
+            Phase 1 runs strictly in simulation: no exchange keys are requested, no wallets are signed, and no real funds move. Every ticket passes the deterministic <code className="of-mono text-xs">RiskEngineGate</code> (POLA least-privilege rules).
           </p>
         </div>
 
@@ -83,25 +80,25 @@ export function AgentSandbox({ policy, fills, onPolicyChange }: AgentSandboxProp
           aria-pressed={policy.killSwitchActive}
         >
           {policy.killSwitchActive
-            ? "■ KILL-SWITCH АКТИВЕН (Снять блокировку)"
-            : "■ Экстренная остановка (Kill-Switch)"}
+            ? "Kill-Switch Active (Resume)"
+            : "Emergency Stop (Kill-Switch)"}
         </button>
       </div>
 
-      {/* Tara + Robinhood Agents Capital Isolation Split */}
+      {/* Capital Isolation Split */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="of-surface rounded-2xl p-5 flex flex-col justify-between gap-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="of-badge of-badge-neutral mb-2">🔒 Вне доступа агента</span>
-              <h3 className="text-lg font-semibold m-0">Основной портфель</h3>
+              <span className="of-badge of-badge-neutral mb-2">Outside Agent Scope</span>
+              <h3 className="text-lg font-semibold m-0">Main Portfolio</h3>
               <p className="text-sm m-0 mt-1" style={{ color: "var(--text-secondary)" }}>
-                Холодный кошелек и основной счет биржи полностью изолированы. Агент никогда не получает корневой приватный ключ или права на вывод средств (<code className="of-mono text-xs">Withdrawals: OFF</code>).
+                Cold storage and main exchange balances stay isolated. The agent never receives root private keys or withdrawal permissions (<code className="of-mono text-xs">Withdrawals: OFF</code>).
               </p>
             </div>
             <div className="text-right of-num shrink-0">
               <div className="text-xs" style={{ color: "var(--text-muted)" }}>
-                Демо-баланс
+                Demo Balance
               </div>
               <div className="text-xl font-semibold">$25,000</div>
             </div>
@@ -116,15 +113,14 @@ export function AgentSandbox({ policy, fills, onPolicyChange }: AgentSandboxProp
             }}
           >
             <div>
-              <strong>CEX-контур (Фаза 2):</strong> {policy.cexScope.subAccountLabel} · ключ{" "}
-              <span className="of-mono">{policy.cexScope.keyAlgorithm}</span> Trade-Only ·
-              IP-Allowlist сервера · вывод отключен.
+              <strong>CEX Contour (Phase 2):</strong> {policy.cexScope.subAccountLabel} ·{" "}
+              <span className="of-mono">{policy.cexScope.keyAlgorithm}</span> trade-only key ·
+              server IP allowlist · withdrawals disabled.
             </div>
             <div>
-              <strong>DeFi-контур (Фаза 2):</strong> {policy.defiScope.standard} Session Keys ·{" "}
+              <strong>DeFi Contour (Phase 2):</strong> {policy.defiScope.standard} Session Keys ·{" "}
               <span className="of-mono">allowedTargets</span> /{" "}
-              <span className="of-mono">allowedSelectors</span> · обязательная пре-симуляция ·
-              запрет бессрочных делегирований.
+              <span className="of-mono">allowedSelectors</span> · mandatory pre-simulation · no perpetual delegations.
             </div>
           </div>
         </div>
@@ -145,20 +141,20 @@ export function AgentSandbox({ policy, fills, onPolicyChange }: AgentSandboxProp
                 }`}
               >
                 {policy.killSwitchActive
-                  ? "⊘ Сейф заморожен (Kill-Switch)"
-                  : "● Изолированный сейф агента (Paper)"}
+                  ? "Vault Frozen (Kill-Switch)"
+                  : "Isolated Agent Vault (Paper)"}
               </span>
               <h3 className="text-lg font-semibold m-0">
                 Sub-Account / Smart Session
               </h3>
               <p className="text-sm m-0 mt-1" style={{ color: "var(--text-secondary)" }}>
-                Отдельный лимитированный бюджет на сделки. Срок действия сессии до{" "}
+                Capped per-trade and daily budget. Session expires on{" "}
                 <strong className="of-mono">{policy.validUntil.slice(0, 10)}</strong>.
               </p>
             </div>
             <div className="text-right of-num shrink-0">
               <div className="text-xs" style={{ color: "var(--text-muted)" }}>
-                Дневной лимит
+                Daily Cap
               </div>
               <div className="text-xl font-semibold">{formatUsd(policy.dailyCapUsd, 0)}</div>
             </div>
@@ -166,12 +162,9 @@ export function AgentSandbox({ policy, fills, onPolicyChange }: AgentSandboxProp
 
           <div>
             <div className="flex justify-between text-xs mb-1.5 of-num">
-              <span style={{ color: "var(--text-secondary)" }}>
-                Использовано сегодня (Paper)
-              </span>
+              <span style={{ color: "var(--text-secondary)" }}>Used Today (Paper)</span>
               <span>
-                {formatUsd(policy.dailySpentUsd, 2)} / {formatUsd(policy.dailyCapUsd, 0)} (
-                {dailyPct}%)
+                {formatUsd(policy.dailySpentUsd, 2)} / {formatUsd(policy.dailyCapUsd, 0)} ({dailyPct}%)
               </span>
             </div>
             <div
@@ -179,7 +172,7 @@ export function AgentSandbox({ policy, fills, onPolicyChange }: AgentSandboxProp
               style={{ background: "var(--bg-surface-elevated)" }}
             >
               <div
-                className="h-full rounded-full transition-all"
+                className="h-full rounded-full transition-[width] duration-200"
                 style={{
                   width: `${dailyPct}%`,
                   background:
@@ -195,10 +188,10 @@ export function AgentSandbox({ policy, fills, onPolicyChange }: AgentSandboxProp
       <div className="of-surface rounded-2xl p-5 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-base md:text-lg font-semibold m-0">
-            Конструктор жестких правил (Policy Guardrails · POLA)
+            Policy Guardrails (POLA)
           </h3>
           <span className="of-badge of-badge-profit">
-            ✓ Только покупка Put/Call (запрет непокрытых продаж)
+            Long Put/Call Only (Uncovered Shorts Blocked)
           </span>
         </div>
 
@@ -209,7 +202,7 @@ export function AgentSandbox({ policy, fills, onPolicyChange }: AgentSandboxProp
               className="flex justify-between text-xs font-medium mb-1"
               style={{ color: "var(--text-secondary)" }}
             >
-              <span>Макс. сумма на 1 сделку</span>
+              <span>Max Single Ticket</span>
               <strong className="of-num" style={{ color: "var(--text-primary)" }}>
                 {formatUsd(policy.maxTradeUsd, 0)}
               </strong>
@@ -234,7 +227,7 @@ export function AgentSandbox({ policy, fills, onPolicyChange }: AgentSandboxProp
               className="flex justify-between text-xs font-medium mb-1"
               style={{ color: "var(--text-secondary)" }}
             >
-              <span>Макс. проскальзывание L2</span>
+              <span>Max L2 Slippage</span>
               <strong className="of-num" style={{ color: "var(--text-primary)" }}>
                 {policy.maxSlippagePct.toFixed(1)}%
               </strong>
@@ -256,7 +249,7 @@ export function AgentSandbox({ policy, fills, onPolicyChange }: AgentSandboxProp
           <div className="of-surface-elevated rounded-xl p-3.5 flex flex-col justify-between gap-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold">
-                Подтверждать каждую сделку вручную
+                Manual Confirmation (HITL)
               </span>
               <button
                 type="button"
@@ -283,19 +276,18 @@ export function AgentSandbox({ policy, fills, onPolicyChange }: AgentSandboxProp
                   }`,
                 }}
               >
-                {policy.requireManualApproval ? "ВКЛ (Реком.)" : "ВЫКЛ (Авто)"}
+                {policy.requireManualApproval ? "ON (Recommended)" : "OFF (Auto)"}
               </button>
             </div>
             <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-              ВКЛ по умолчанию: агент готовит чек-лист ордера, человек подтверждает 1 кликом.
+              ON by default: the agent prepares the checklist, and you approve in one click.
             </span>
           </div>
         </div>
 
-        {/* Whitelist checkboxes */}
         <div>
           <span className="block text-xs font-medium mb-2" style={{ color: "var(--text-muted)" }}>
-            Разрешенные площадки (Whitelist):
+            Allowed Venues (Whitelist):
           </span>
           <div className="flex flex-wrap gap-2">
             {TOP_10_VENUES.map((v) => {
@@ -315,7 +307,6 @@ export function AgentSandbox({ policy, fills, onPolicyChange }: AgentSandboxProp
                     }`,
                   }}
                 >
-                  {checked ? "✓ " : ""}
                   {v.shortName}
                 </button>
               );
@@ -323,20 +314,19 @@ export function AgentSandbox({ policy, fills, onPolicyChange }: AgentSandboxProp
           </div>
         </div>
 
-        {/* Deterministic POLA Verification Demo */}
         <div
           className="pt-4 flex flex-wrap items-center justify-between gap-3"
           style={{ borderTop: "1px solid var(--border-subtle)" }}
         >
           <div className="text-xs" style={{ color: "var(--text-secondary)" }}>
-            Проверить, что <code className="of-mono">RiskEngineGate</code> детерминированно блокирует опасные стратегии (продажу непокрытого опциона):
+            Verify that <code className="of-mono">RiskEngineGate</code> rejects uncovered option selling deterministically:
           </div>
           <button
             type="button"
             onClick={runUncoveredShortTest}
             className="of-btn text-xs"
           >
-            Протестировать блокировку непокрытого шорта
+            Test Uncovered Short Block
           </button>
         </div>
 
@@ -349,7 +339,7 @@ export function AgentSandbox({ policy, fills, onPolicyChange }: AgentSandboxProp
               color: "var(--signal-loss)",
             }}
           >
-            <strong>▲ Заблокировано шлюзом RiskEngineGate (status: {shortTestResult.status})</strong>
+            <strong>Blocked by RiskEngineGate (status: {shortTestResult.status})</strong>
             {shortTestResult.blockReasons.map((reason) => (
               <div key={reason}>{reason}</div>
             ))}
@@ -360,11 +350,11 @@ export function AgentSandbox({ policy, fills, onPolicyChange }: AgentSandboxProp
       {/* Paper Portfolio Log */}
       <div className="of-surface rounded-2xl p-5">
         <h3 className="text-base font-semibold m-0 mb-3">
-          Журнал исполненных сделок в песочнице ({fills.length})
+          Paper Sandbox Fill Log ({fills.length})
         </h3>
         {fills.length === 0 ? (
           <p className="text-sm m-0" style={{ color: "var(--text-muted)" }}>
-            Пока нет симулированных ордеров. Нажмите «Подготовить сделку» на любой карточке Топ-3 или в таблице Топ-10, чтобы открыть шторку ордера и выполнить безопасный Paper Trade.
+            No simulated fills yet. Click &ldquo;Prepare Ticket&rdquo; on any contract above to test the checklist and execute a paper trade.
           </p>
         ) : (
           <div className="space-y-2.5">
@@ -375,7 +365,7 @@ export function AgentSandbox({ policy, fills, onPolicyChange }: AgentSandboxProp
               >
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="of-badge of-badge-profit">✓ Paper Fill</span>
+                    <span className="of-badge of-badge-profit">Paper Fill</span>
                     <strong className="of-mono text-xs">{fill.ticket.symbol}</strong>
                     <span className="text-xs" style={{ color: "var(--text-secondary)" }}>
                       {fill.ticket.venueName}
@@ -391,7 +381,7 @@ export function AgentSandbox({ policy, fills, onPolicyChange }: AgentSandboxProp
                     {fill.ticket.asset})
                   </div>
                   <div className="text-xs" style={{ color: "var(--text-muted)" }}>
-                    Макс. убыток = {formatUsd(fill.maxPossibleLossUsd, 2)} · ID {fill.fillId}
+                    Max loss = {formatUsd(fill.maxPossibleLossUsd, 2)} · ID {fill.fillId}
                   </div>
                 </div>
               </div>

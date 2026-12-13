@@ -228,7 +228,7 @@ test("Inverse vs Linear settlement normalization preserves USD parity and surfac
   assert.ok(inverse.coinRoiPct !== null);
   assert.equal(Number(inverse.coinRoiPct!.toFixed(1)), 398.8);
   assert.equal(Number(inverse.collateralUsdChangePct!.toFixed(1)), -38.6);
-  assert.ok(inverse.inverseWarning && inverse.inverseWarning.includes("залог в этой монете"));
+  assert.ok(inverse.inverseWarning && inverse.inverseWarning.includes("coin collateral"));
 });
 
 test("Cyrillic intent parser detects биткоин / 36 000 / 70 дней as bearish BTC", () => {

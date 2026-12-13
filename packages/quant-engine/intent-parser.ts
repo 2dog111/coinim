@@ -174,7 +174,7 @@ export function parseForecastDeterministic(
   const targetDate = addUtcDays(nowMs, horizonDays);
 
   return {
-    rawQuery: text || "Эфириум через 80 дней будет стоить 900 долларов, бюджет 500$",
+    rawQuery: text || "ETH drops to $900 in 80 days, budget $500",
     asset,
     currentSpot,
     targetPrice,
