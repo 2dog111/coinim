@@ -1,7 +1,7 @@
 # AUDIT-LEDGER.md — coin.im (OptiFlow)
 
 <!-- audit-coverage:start -->
-**Покрытие аудита на 13.12.2026:** проверено 113 из 165 файлов кода (68 %), по строкам 72 %; частично 0; изменилось после проверки 0; не проверено 52. Считает `~/.claude/bin/audit-coverage.py status`; что дальше — `next`.
+**Покрытие аудита на 13.12.2026:** проверено 128 из 170 файлов кода (75 %), по строкам 77 %; частично 0; изменилось после проверки 0; не проверено 42. Считает `~/.claude/bin/audit-coverage.py status`; что дальше — `next`.
 <!-- audit-coverage:end -->
 
 Журнал проверок, найденных дефектов, исправлений, доказательств и открытых рисков проекта `coin.im` (`OptiFlow`, Next.js 16 + TypeScript + Institutional Quant/Risk/Execution/MCP).
@@ -88,3 +88,18 @@
   7. `lib/server.ts`: при >5000 уникальных IP `buckets.set()` сначала писал новую запись в `Map` и лишь потом бросал `RATE` (неограниченный рост памяти); `emit()` в `catch` при закрытом потоке мог выбросить необработанную ошибку. Исправлено.
   8. `app/cases/[slug]/page.tsx`: ключ абзаца `paragraph.slice(0, 40)` мог давать дубликаты React key при совпадении префикса; заменён на `${index}-${paragraph.slice(0, 24)}`.
 - **Доказательства:** `npm run typecheck && npm run lint && npm test && npm run test:pbt && npm run test:dst && npm run test:contracts && npm run test:security && npm run build` — **EXIT 0** (91/91 unit/integration, 7/7 PBT, 500/500 DST, 4/4 contracts, 4/4 security, 395/395 страниц).
+
+
+## 2026-12-13 — Аудит порции (10 файлов: legacy trade/plan/checkout/proxy/UI) + 2 новые функции (Implied Distribution Radar + 3-Tranche & 2× Exit Playbook + Shareable URLs)
+- **Проверенные файлы (10 из очереди `audit-coverage.py next`):** `lib/trade.ts`, `lib/plan.ts`, `app/binance-breakdown.tsx`, `app/coin-checkout.tsx`, `proxy.ts`, `app/google-analytics.tsx`, `app/blog/page.tsx`, `app/coin-home.tsx`, `app/site-chrome.tsx`, `app/cases-chrome.tsx`.
+- **Найденные и исправленные баги (3):**
+  1. `app/binance-breakdown.tsx`: счётчик в `<summary>` был захардкожен на `Open 38 source entries`, хотя массив `sources` содержит `39` записей — заменено на динамическое `Open {sources.length} source entries`.
+  2. `app/coin-checkout.tsx`: (a) обращения к `sessionStorage` не были обёрнуты в `try/catch` (риск `SecurityError` в строгом Safari/iframe); (b) при пустом/невалидном вводе кнопка CTA рендерила `"Buy COIN for  USDT"` — теперь показывает `"Enter a valid USDT amount"`.
+  3. `lib/trade.ts`: убрано лишнее дублирующее создание `new Date(year, month, day)` внутри `calendarDate`.
+- **Внедрённые 2 новые функции (100% EN, стиль Горного, `Decimal`, без новых npm-зависимостей):**
+  1. **Market-Implied Price Distribution & Tail Edge Radar** (`packages/quant-engine/advanced/implied-distribution.ts`, `app/optiflow/ImpliedDistributionPanel.tsx`): восстанавливает риск-нейтральное распределение цены на горизонт пользователя через дифференцирование Бридена–Литценбергера по калиброванной SSVI-поверхности (с BS ATM fallback), показывает `±1σ` ход, квантили `P10/P25/P50/P75/P90`, сравнение вероятностей European Close и One-Touch (по SSVI IV на страйке цели), перекос хвостов и интерактивный SVG-график плотности с подсвеченным целевым хвостом.
+  2. **3-Tranche Entry, Theta Bleed & 2× Early-Exit Playbook + Shareable Scenario Permalink** (`packages/quant-engine/advanced/tranche-planner.ts`, `app/optiflow/ExecutionPlaybookPanel.tsx`, `app/page.tsx`, `app/optiflow/OptiFlowApp.tsx`): точная `Decimal`-разбивка бюджета на 3 транша с адаптацией весов под живой режим дилерской гаммы GEX (`50/30/20` при отрицательной GEX, `35/40/25` при положительной, `40/35/25` при нейтральной), расчёт дневной теты в долларах, дня ускорения распада (`Theta Cliff`), точного спота для `2×` фиксации в середине срока (бисекция Black-Scholes) и прямых ссылок `/?asset=...&target=...&days=...&budget=...` с SSR-инициализацией и кнопкой `Copy Scenario Link`.
+- **Доказательства:**
+  - `npm run typecheck && npm run lint && npm test && npm run test:pbt && npm run test:dst && npm run test:contracts && npm run test:security && npm run build` — **EXIT 0** (94/94 unit/integration, включая 3 новых теста в `tests/distribution-and-playbook.test.ts`, 7/7 PBT, 500/500 DST, 4/4 contracts, 4/4 security, 395/395 страниц).
+  - `impeccable detect --json --changed` — `[]` (0 замечаний).
+  - Playwright QA (`1440×900` Light ETH, `1440×900` Dark BTC deep-link, `390×844` Chromium emulation): `cyrCount = 0`, `overflowX = 0`, `CLS = 0.00`, `0` ошибок консоли/сети, кнопка `Copy Scenario Link` проверена, все 4 скриншота новых панелей проверены визуально (исправлено пересечение подписи `Target` с вертикальной линией и расчёт One-Touch IV по SSVI).

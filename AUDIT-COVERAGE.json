@@ -108,17 +108,53 @@
    "date": "2026-12-13",
    "lines": 21
   },
+  "app/binance-breakdown.tsx": {
+   "blob": "fbf9b238afffec8fc8f7d9fa3a9b7adf9dd3ca9f",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 301
+  },
+  "app/blog/page.tsx": {
+   "blob": "ebdc6335af7b2e88ba117c48d011957e914af677",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 65
+  },
+  "app/cases-chrome.tsx": {
+   "blob": "d4d65d3a12d366202de2bcd9d16943ecd24d61a4",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 44
+  },
   "app/cases/[slug]/page.tsx": {
    "blob": "37843b4194dc2444d9c1fae648e2af1bd5c6013e",
    "by": "antigravity",
    "date": "2026-12-13",
    "lines": 73
   },
+  "app/coin-checkout.tsx": {
+   "blob": "cd3a7a5b7d5ed6b948849ad6d6c196911e2cc666",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 132
+  },
+  "app/coin-home.tsx": {
+   "blob": "16f91c3f6574ce1b9cadce7c78b5819dc6bcafd5",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 64
+  },
   "app/crypto-forecasts/page.tsx": {
    "blob": "726e30e53734e073b2d2670242efc04cd690d96e",
    "by": "antigravity",
    "date": "2026-12-13",
    "lines": 78
+  },
+  "app/google-analytics.tsx": {
+   "blob": "0913c937039a76bf536a3f231793fafa2f69c799",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 47
   },
   "app/layout.tsx": {
    "blob": "8b0f4e5538e0de9190e2b0d658b6451e8eb1160d",
@@ -151,6 +187,18 @@
    "date": "2026-12-13",
    "lines": 643
   },
+  "app/optiflow/ExecutionPlaybookPanel.tsx": {
+   "blob": "c85ab6d0925c011a14b05c1acf6afca27f9ddb27",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 205
+  },
+  "app/optiflow/ImpliedDistributionPanel.tsx": {
+   "blob": "83927f431d141b092a4759cf89a1aa520fc23614",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 399
+  },
   "app/optiflow/LifecycleAgentOps.tsx": {
    "blob": "16589852d1ec70535ed8871969dc8f6f37658a1f",
    "by": "antigravity",
@@ -158,10 +206,10 @@
    "lines": 650
   },
   "app/optiflow/OptiFlowApp.tsx": {
-   "blob": "270d95e0a5238bafea9ad8a26622c42ca86550c0",
+   "blob": "cd5e29a5343d45f247ffdedd213b9b06fc334854",
    "by": "antigravity",
    "date": "2026-12-13",
-   "lines": 1199
+   "lines": 1373
   },
   "app/optiflow/PayoffVisualizer.tsx": {
    "blob": "84018c87444ce1df16ac74398fc73c40607fe94a",
@@ -213,10 +261,16 @@
    "lines": 114
   },
   "app/page.tsx": {
-   "blob": "713f2090dbfe4d8a5c1720e195fe25ff4fba481d",
+   "blob": "3afeee75c1e18ec488ec99e126d7f5f38990f9e3",
    "by": "antigravity",
    "date": "2026-12-13",
-   "lines": 223
+   "lines": 307
+  },
+  "app/site-chrome.tsx": {
+   "blob": "f6db6d415947967839981a2ea6764ce5da1b4a92",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 64
   },
   "contracts/ERC7715SessionEnforcer.sol": {
    "blob": "50571a90d38fd1e572a2e5c7fdf69034dd134fff",
@@ -299,6 +353,12 @@
    "date": "2026-12-13",
    "lines": 113
   },
+  "lib/plan.ts": {
+   "blob": "e341e471367c86123e92a5e1ff07030a3d72c5b7",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 296
+  },
   "lib/prediction-markets/adapters.ts": {
    "blob": "752eae7adc7beec580b09647dcfc97184827dbbf",
    "by": "antigravity",
@@ -334,6 +394,12 @@
    "by": "antigravity",
    "date": "2026-12-13",
    "lines": 529
+  },
+  "lib/trade.ts": {
+   "blob": "a01388e818b1839d1b3730e71769880d28cd54aa",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 345
   },
   "lib/venues/adapters/cex.ts": {
    "blob": "2dcd7b409a15097b066e5c60885b65264cc5c711",
@@ -506,12 +572,17 @@
    "date": "2026-12-13",
    "lines": 212
   },
-  "packages/quant-engine/advanced/index.ts": {
-   "blob": "1c403eb5f91b1479ddfeaaf2b6d106a294ce0748",
+  "packages/quant-engine/advanced/implied-distribution.ts": {
+   "blob": "fc8cd9c9b13fcb8a9fd719297840c389e7fc443b",
    "by": "antigravity",
    "date": "2026-12-13",
-   "lines": 4,
-   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+   "lines": 220
+  },
+  "packages/quant-engine/advanced/index.ts": {
+   "blob": "f883e4cc471a98e8984b6fe59511d0fef7bcba93",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 6
   },
   "packages/quant-engine/advanced/mjd.ts": {
    "blob": "4f471f250adef6b32a8442d5b0df17f63337ea3b",
@@ -525,6 +596,12 @@
    "date": "2026-12-13",
    "lines": 476,
    "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/advanced/tranche-planner.ts": {
+   "blob": "2f7ed137c3a182934e497356a2745c736a0dddf2",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 237
   },
   "packages/quant-engine/black-scholes.ts": {
    "blob": "bbe1ea838a04eb1583831b76661cab45c6e1d4c9",
@@ -714,6 +791,12 @@
    "lines": 3,
    "note": "Prompt #5 MILP clever arb, Telegram Bot API 10.5, 2-stage radar & live self-test verified (90/90 tests)"
   },
+  "proxy.ts": {
+   "blob": "8d325b1fbc37e1a79c3f1a243532a3268bbc21ad",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 54
+  },
   "scripts/deploy/deploy.sh": {
    "blob": "6af29b60371d8be4c7ff85cad4c07db88808d663",
    "by": "antigravity",
@@ -726,6 +809,12 @@
    "by": "antigravity",
    "date": "2026-12-13",
    "lines": 292
+  },
+  "tests/distribution-and-playbook.test.ts": {
+   "blob": "a37cb06e09f2609401b0625d8a8016b8c6b641ef",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 161
   },
   "tests/prompt3-quant-lifecycle-execution.test.ts": {
    "blob": "771b49c1f5d76cb50d788a815352c982d46e7c3a",
