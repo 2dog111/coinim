@@ -1,5 +1,9 @@
 # AUDIT-LEDGER.md — coin.im (OptiFlow)
 
+<!-- audit-coverage:start -->
+**Покрытие аудита на 13.12.2026:** проверено 66 из 147 файлов кода (45 %), по строкам 52 %; частично 0; изменилось после проверки 0; не проверено 81. Считает `~/.claude/bin/audit-coverage.py status`; что дальше — `next`.
+<!-- audit-coverage:end -->
+
 Журнал проверок, найденных дефектов, исправлений, доказательств и открытых рисков проекта `coin.im` (`OptiFlow`, Next.js 16 + TypeScript + Institutional Quant/Risk/Execution/MCP).
 
 ## Сессия аудита 2026-12-13 (Промты №1–№4 + Пре-релизный аудит)

@@ -1,0 +1,476 @@
+{
+ "exclude": [],
+ "files": {
+  "app/api/agent/advise/route.ts": {
+   "blob": "d8801e97461fddb6f084fc66217ddd36c2cc2613",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 54,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/api/agent/intent-check/route.ts": {
+   "blob": "aed588b0ff84066295fd22b8498a82f5e1250dab",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 124,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/api/intent/route.ts": {
+   "blob": "4afc98f1b0e8eecfe60d373f45da322762a1dddd",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 35,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/api/ledger/reconcile/route.ts": {
+   "blob": "18998095ee01dd992caff7fd999d01f36968429b",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 71,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/api/lifecycle/positions/route.ts": {
+   "blob": "c106f1ad9e36a9decdbca8a02c2ccbbf3973478a",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 205,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/api/mcp/route.ts": {
+   "blob": "6a875bd39b202036452eea9e8c0ba5e5594a4df7",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 63,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/api/options/market/route.ts": {
+   "blob": "a7992eaa56061b0bd5f36e0e185fb296843c75f8",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 36,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/api/options/orderbook/route.ts": {
+   "blob": "3c2eea5208399fd2d83cff90924b653ae9b1d988",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 46,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/api/sandbox/simulate/route.ts": {
+   "blob": "8fb2611c453a835cb50f0c976956ab6a36786ebd",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 85,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/api/scan/cross-market/route.ts": {
+   "blob": "f65ec2731c9d6e55057ebd2e85d9284906781465",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 39,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/old/page.tsx": {
+   "blob": "7489cdb70c8ea36572eb74c1cbb6d99ae15f37d5",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 78,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/optiflow.css": {
+   "blob": "549e56d71b77aeac74e9b384c604e2f8bf28ffd7",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 275,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/optiflow/AgentSandbox.tsx": {
+   "blob": "7f7dd5f148ba7b5676058ff59414afeaee990f90",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 404,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/optiflow/CrossMarketScanner.tsx": {
+   "blob": "d83c67a4a58d2bfae534e7a7eb7b1762d0aed765",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 661,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/optiflow/LifecycleAgentOps.tsx": {
+   "blob": "c79aaec3a5b073940241600852ea0f018d1bd57d",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 658,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/optiflow/OptiFlowApp.tsx": {
+   "blob": "72227275e3f660b65f4ee72dd7d2a308246f5ce0",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 1168,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/optiflow/PayoffVisualizer.tsx": {
+   "blob": "c126ada2e8ad987449685fcb864079cd553ae53b",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 560,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/optiflow/RegimeCompass.tsx": {
+   "blob": "0a992077815d00a18a2d0a55a50380a2240c7a71",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 232,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/optiflow/TermTooltip.tsx": {
+   "blob": "ae0d84aa21384d1b256c175b76a6dd6843749ac7",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 62,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/optiflow/Top10Matrix.tsx": {
+   "blob": "5c15a3f658692a8b8be352aa427e37fa443cf733",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 899,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/optiflow/TradeTicketDrawer.tsx": {
+   "blob": "797d3628a5c7282957b1658210fc11b9a4e06394",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 364,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/optiflow/UnifiedComparisonPanel.tsx": {
+   "blob": "6c3a478bb95014a5327f02eca231c0679c4bf9c3",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 422,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/optiflow/format.ts": {
+   "blob": "d2a5db4c607f4a757516114a068b97e3e39deec9",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 99,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "app/page.tsx": {
+   "blob": "7ea318b7b24775e5ca7241527474dea3b38ff5fe",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 223,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "contracts/ERC7715SessionEnforcer.sol": {
+   "blob": "50571a90d38fd1e572a2e5c7fdf69034dd134fff",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 148,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "lib/agent-advisor.ts": {
+   "blob": "3e602472dc89fd2bffe228979b428559b5cb2c38",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 359,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "lib/agent-auth.ts": {
+   "blob": "a6d474c84913e80deb3b2d8e2d544f001bbd1de8",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 55,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/execution-engine/dst-simulator.ts": {
+   "blob": "1a4d148b2000db279345a972acecb9cc5d46c176",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 309,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/execution-engine/index.ts": {
+   "blob": "39c3d16ee8ec073c31d350c001097eded2fd7e66",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 7,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/execution-engine/microstructure-guard.ts": {
+   "blob": "bc13124466ee92cdc728aa252f50129c78c998f2",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 263,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/execution-engine/saga.ts": {
+   "blob": "1636bef481277445ca9fb9438321ce542cfd0796",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 240,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/execution-engine/survival.ts": {
+   "blob": "19cbf211fcc0eef85f3388837c4911e6518e0f81",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 296,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/execution-engine/v2-protocols.ts": {
+   "blob": "b1b6cb445e42d8965b3188a01bf0da5e66c89590",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 325,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/execution-engine/venue-traps-2026.ts": {
+   "blob": "422506390374b93745a207c7fcb70403ac5d429f",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 552,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/execution-engine/zero-trust-security.ts": {
+   "blob": "d374584ef0836ea51a4fb8b5d93c32a8a4580658",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 279,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/ledger-engine/double-entry.ts": {
+   "blob": "d4ef0e2b9ea43073805b1a7fc910f081ef7b3fd0",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 363,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/ledger-engine/index.ts": {
+   "blob": "2012e1924ee955c630011766a7efb301b974498a",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 1,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/lifecycle-engine/binary-greeks.ts": {
+   "blob": "908d05d46762bb7d2bca1f0f53407f7a2da8a5eb",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 128,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/lifecycle-engine/index.ts": {
+   "blob": "55f5c66e0cce4a54585ec4287936842ea1719a42",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 3,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/lifecycle-engine/optimal-stopping.ts": {
+   "blob": "1073863ca7e76309aee958f6187ba5b45b4d1aed",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 96,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/lifecycle-engine/perp-hedge.ts": {
+   "blob": "8f150f4b06a700d6f585debd739fb5b259667bd6",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 133,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/mcp-server/protocol.ts": {
+   "blob": "a3a36bc58b8b0ff6bf979917b7e5f924ea5cdea6",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 484,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/mcp-server/stdio.ts": {
+   "blob": "c8ac1061418eda506dfcc5c7fd8e6eba8957ea54",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 32,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/advanced/event-variance.ts": {
+   "blob": "f65c5b431016c7efe5d8691227b30e3afe5c0604",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 234,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/advanced/gex.ts": {
+   "blob": "86e6eb25f23f66121b9a949d637ed60c2d100490",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 212,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/advanced/index.ts": {
+   "blob": "1c403eb5f91b1479ddfeaaf2b6d106a294ce0748",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 4,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/advanced/mjd.ts": {
+   "blob": "9a844cd145964df8a12b2f6426a51e91dc6b6bed",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 198,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/advanced/ssvi.ts": {
+   "blob": "06014e40107f8f4435954486479afec2889d4fde",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 476,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/black-scholes.ts": {
+   "blob": "bbe1ea838a04eb1583831b76661cab45c6e1d4c9",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 224,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/cross-market/compatibility.ts": {
+   "blob": "23fa40932a9d07550ebf47414ace23c64424ce3b",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 93,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/cross-market/index.ts": {
+   "blob": "093d9435b9eb64259b1cbd005c15c448e9bd0aad",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 5,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/cross-market/pm-fees.ts": {
+   "blob": "f8bce5ca00f0e4b10a506165f5a93d1fbd4429e6",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 255,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/cross-market/probabilities.ts": {
+   "blob": "584587b5df921cbb8fb21dac44dcbca6d2b071ef",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 196,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/cross-market/scanners.ts": {
+   "blob": "184f420dd23d824eaec1a6de983a20d8fc66b983",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 1026,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/cross-market/types.ts": {
+   "blob": "d6a6174e04d1964a5837520ab09a9c51a32ba912",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 313,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/fees.ts": {
+   "blob": "030e8937102c780ea639549c6e31c687c8d21a3e",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 195,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/index.ts": {
+   "blob": "30340ccc524ededa44197cf3db96ce3ec956fd0e",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 9,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/intent-parser.ts": {
+   "blob": "1be51ea0ad290a19e24456a71aeeaa32d1c4bd5a",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 190,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/optimizer.ts": {
+   "blob": "fd9a22e2a5e10c0a50e56a1672e2392547f2e092",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 591,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/orderbook.ts": {
+   "blob": "b860d147e53a77440ebce5b8133180d8c67dfe35",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 161,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/settlement.ts": {
+   "blob": "78622625d7874122cb83fcf42e58de520aab3c6e",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 83,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/quant-engine/types.ts": {
+   "blob": "a48e1ca15e70089878926c2389b1c0f261c658f1",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 227,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/risk-engine/index.ts": {
+   "blob": "0a763d512ab1732b78f1c878e98247664f8524c0",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 3,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/risk-engine/margin-adl.ts": {
+   "blob": "866c1724e5052802c5ef89ddbc297a79ea7d191c",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 348,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/risk-engine/oracle-audit.ts": {
+   "blob": "2be4c9f64c06fadee29ac7b17ccc845279454f36",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 173,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "packages/risk-engine/portfolio-cvar-kelly.ts": {
+   "blob": "e180e02f7b98346cc262b0809d321955b4ae7308",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 201,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  },
+  "scripts/deploy/deploy.sh": {
+   "blob": "6af29b60371d8be4c7ff85cad4c07db88808d663",
+   "by": "antigravity",
+   "date": "2026-12-13",
+   "lines": 78,
+   "note": "OptiFlow Prompts 1-4 audit & fixes verified (84 tests + PBT/DST/Contracts/Security/Playwright)"
+  }
+ },
+ "updated": "2026-12-13",
+ "version": 1
+}
