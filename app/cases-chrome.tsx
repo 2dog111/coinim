@@ -2,11 +2,15 @@ import Link from "next/link";
 
 export function SaleNotice() {
   return (
-    <div className="cx-notice">
+    <div className="cx-notice" role="region" aria-label="Domain for sale">
       <p>
-        The domain coin.im is for sale · <a href="mailto:8@111.bz?subject=coin.im%20domain%20purchase%20inquiry">8@111.bz</a>
-        {" · "}
+        <span className="cx-notice-lead">
+          Domain <strong>coin.im</strong> is for sale — <strong>$20,000</strong>
+        </span>
+        <span className="cx-notice-sep" aria-hidden="true">·</span>
         <a href="https://t.me/simvim" rel="noopener noreferrer">Telegram @simvim</a>
+        <span className="cx-notice-sep" aria-hidden="true">·</span>
+        <a href="mailto:8@111.bz?subject=coin.im%20domain%20purchase%20inquiry">8@111.bz</a>
       </p>
     </div>
   );

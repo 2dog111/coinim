@@ -21,6 +21,7 @@ import {
   runTwoPhaseExecutionSaga,
 } from "@/packages/execution-engine";
 import { TrafficSignals } from "./traffic-signals";
+import { SaleNotice } from "./cases-chrome";
 import { recordPageVisit } from "@/lib/insights";
 import { getAggregatedMarket } from "@/lib/venues/aggregator";
 import { runOnDemandCrossMarketScan } from "@/lib/prediction-markets/aggregator";
@@ -232,6 +233,7 @@ export default async function HomePage({
 
   return (
     <>
+      <SaleNotice />
       <TrafficSignals />
       <OptiFlowApp
         initialSnapshot={initialSnapshot}

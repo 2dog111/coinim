@@ -341,3 +341,53 @@ footer {
 .wordmark { display: inline-flex; align-items: center; gap: 8px; }
 .wordmark img { display: block; }
 .blog-index-head { background: #f0dede; border-radius: 32px; padding: 48px; }
+
+.cx-notice {
+  background: #111310;
+  color: #f4f3ef;
+  border-bottom: 1px solid #000;
+  font-family: var(--font-hanken), Arial, Helvetica, sans-serif;
+}
+.cx-notice p {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #f4f3ef;
+  text-align: center;
+}
+.cx-notice-lead {
+  font-weight: 500;
+  letter-spacing: 0.1px;
+}
+.cx-notice-lead strong {
+  font-weight: 700;
+  color: #ffffff;
+}
+.cx-notice-sep {
+  opacity: 0.45;
+}
+.cx-notice a {
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 2px 4px;
+}
+.cx-notice a:hover {
+  opacity: 0.8;
+}
+.cx-notice a:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}

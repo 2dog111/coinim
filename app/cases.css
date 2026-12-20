@@ -21,10 +21,6 @@ body:has(.cx) { background: #f4f3ef; }
 .cx-skip { position: absolute; left: 16px; top: -100px; background: #fff; padding: 10px 14px; z-index: 10; }
 .cx-skip:focus { top: 8px; }
 
-.cx-notice { border-bottom: 1px solid var(--cx-rule); }
-.cx-notice p { max-width: 760px; margin: 0 auto; padding: 6px 16px; font-size: 14px; line-height: 1.4; color: var(--cx-muted); text-align: center; }
-.cx-notice a { text-decoration: underline; text-underline-offset: 2px; display: inline-block; padding: 6px 0; }
-
 .cx-header, .cx main, .cx-footer { width: calc(100% - 32px); max-width: 728px; margin: 0 auto; }
 .cx-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; border-bottom: 1px solid var(--cx-rule); }
 .cx-wordmark { font-size: 26px; font-weight: 600; letter-spacing: -1.2px; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }

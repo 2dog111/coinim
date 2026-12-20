@@ -6,10 +6,10 @@ export function DomainSaleBanner() {
     <a
       className="domain-sale-banner"
       href="mailto:8@111.bz?subject=coin.im%20domain%20purchase%20inquiry"
-      aria-label="This domain is for sale for $70,000. Contact the owner."
+      aria-label="This domain is for sale for $20,000. Contact the owner."
     >
       <span>Domain for sale</span>
-      <strong>$70,000</strong>
+      <strong>$20,000</strong>
     </a>
   );
 }
